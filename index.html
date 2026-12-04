@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quy trình nguồn cầu khí</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: bộ slide trình bày dự thảo quy trình cho các Ban/Đơn vị
+   IDEA bảng điều khiển của trung tâm điều độ: chuỗi khí chạy liên tục, mỗi ô là một màn hình chuyên đề
+   PICTURE chuỗi khí động từ giàn khai thác đến hộ tiêu thụ, ĐĐK ở trung tâm phát tín hiệu
+   COLOUR nền trắng, xanh lá đậm #0b7a3b dẫn dắt, xanh nhạt làm nền phụ, đỏ chỉ cho thiếu hụt
+   TYPE Times New Roman (dự phòng Tinos) cho toàn bộ
+   LAYOUT laptop: tiêu đề + công văn trên, chuỗi khí, lưới 4x3 ô; điện thoại: xếp dọc, lưới 2 cột */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130c);--ink:light-dark(#0f2418,#e8f3ec);--mut:light-dark(#47604f,#a3bcac);--g:light-dark(#0b7a3b,#41cf7e);--gd:light-dark(#064a24,#b6f2cd);--gl:light-dark(#eaf6ef,#0f2519);--gm:light-dark(#bfe3cc,#1f4b33);--line:light-dark(#d3e6da,#1e3628);--card:light-dark(#ffffff,#0b1c13);--bar:light-dark(#0a6431,#0e2c1c);--red:light-dark(#c2362a,#ff8577);--redl:light-dark(#fbe3e0,#3a1512);--amb:light-dark(#9a6200,#f3c14b);--f:"Times New Roman",Times,Tinos,"Liberation Serif",serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--f);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--f);color:var(--gd);letter-spacing:-.01em;line-height:1.1;margin:0}
+p{margin:0}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.top{display:flex;align-items:center;gap:12px;background:var(--bar);color:#fff;padding:8px max(3vw,16px,env(safe-area-inset-right,0px)) 8px max(3vw,16px,env(safe-area-inset-left,0px));padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.top .ttl{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{background:transparent;border:1px solid #ffffff66;color:#fff;border-radius:8px;min-width:40px;height:36px;padding:0 10px;cursor:pointer}
+.top button:hover,.top button:focus-visible{background:#ffffff22;outline:none}
+.cnt{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#stage{position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;outline:none;padding:22px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+.slide.on{display:block}
+.slide.fr{animation:fr .45s cubic-bezier(.2,.7,.2,1)}
+.slide.fl{animation:fl .45s cubic-bezier(.2,.7,.2,1)}
+.slide.zm{animation:zm .5s cubic-bezier(.2,.7,.2,1);transform-origin:var(--ox,50%) var(--oy,50%)}
+.slide.bk{animation:bk .4s ease-out}
+@keyframes fr{from{opacity:0;transform:translateX(56px)}}
+@keyframes fl{from{opacity:0;transform:translateX(-56px)}}
+@keyframes zm{from{opacity:0;transform:scale(.3)}}
+@keyframes bk{from{opacity:0;transform:scale(1.05)}}
+.wrap{max-width:1240px;margin:0 auto}
+.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line);padding:6px max(3vw,16px) calc(6px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--mut)}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots button{width:11px;height:11px;border-radius:50%;border:1px solid var(--g);background:transparent;padding:0;cursor:pointer}
+.dots button.on{background:var(--g)}
+/* tổng quan */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(28px,3.3vw,44px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{border:1px solid var(--gm);background:var(--gl);color:var(--gd);border-radius:999px;padding:2px 12px;font-size:15px}
+.cv{border:2px solid var(--g);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
+.cv .big{font-size:30px;font-weight:700;color:var(--g);line-height:1.1}
+.cv p{font-size:15px;color:var(--mut)}
+.chain{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:16px 0 18px;padding-top:54px}
+.chain::before{content:"";position:absolute;left:8%;right:8%;top:84px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--g) 0 16px,var(--gm) 16px 32px);background-size:32px 8px;animation:flow 1.1s linear infinite}
+@keyframes flow{to{background-position:32px 0}}
+.hub{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--bar);color:#fff;border-radius:999px;padding:5px 16px;font-size:15px;white-space:nowrap;z-index:2}
+.hub::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid var(--g);animation:ping 2s ease-out infinite}
+@keyframes ping{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+.node{display:grid;justify-items:center;text-align:center;gap:6px;position:relative;z-index:1}
+.node svg{width:min(64px,100%);aspect-ratio:1;background:var(--bg);border-radius:50%;border:2px solid var(--g);padding:9px}
+.node span{font-size:14px;line-height:1.2}
+.ic{fill:none;stroke:var(--g);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ic .fl{fill:var(--amb);stroke:none;transform-origin:34px 10px;animation:flick .6s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scaleY(.65)}}
+.ic .spin{transform-origin:24px 24px;animation:spin 4s linear infinite}
+.ic .sw{transform-origin:24px 30px;animation:sw 1.6s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sw{from{transform:rotate(-40deg)}to{transform:rotate(40deg)}}
+.ic .bl{animation:blink 1.2s steps(2) infinite;fill:var(--amb);stroke:none}
+@keyframes blink{50%{opacity:.2}}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:grid;gap:4px;align-content:start;transition:transform .2s,border-color .2s,background .2s}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);border-color:var(--g);background:var(--gl);outline:none}
+.tile:focus-visible{box-shadow:0 0 0 3px var(--gm)}
+.tile .k{font-size:14px;color:var(--mut)}
+.tile .n{font-size:28px;font-weight:700;color:var(--g);line-height:1}
+.tile b{font-size:19px;color:var(--gd);line-height:1.2}
+.tile p{font-size:15px;color:var(--mut);line-height:1.35}
+/* slide chi tiết */
+.sh{display:grid;gap:6px;margin-bottom:18px;max-width:900px}
+.sec{font-size:15px;color:var(--g);font-weight:700}
+.sh h2{font-size:clamp(26px,3vw,40px)}
+.lead{font-size:18px;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.panel h3{font-size:21px;margin-bottom:8px}
+ul.b{margin:0;padding-left:20px;display:grid;gap:6px}
+ul.b li::marker{color:var(--g)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.card b{color:var(--gd);display:block;margin-bottom:4px;font-size:18px}
+.card p{font-size:16px}
+.note{font-size:14px;color:var(--mut);font-style:italic;margin-top:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.seg button{border:1px solid var(--g);background:transparent;color:var(--gd);border-radius:999px;padding:4px 14px;cursor:pointer;min-height:36px}
+.seg button.on,.seg button[aria-pressed=true]{background:var(--g);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--gm)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--gd);background:var(--gl);font-weight:700}
+th.s{cursor:pointer;white-space:nowrap}
+th.s:hover{text-decoration:underline}
+tr.hl td{background:var(--gl)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.trk{height:16px;border-radius:8px;background:var(--gl);overflow:hidden;display:flex}
+.trk i{display:block;height:100%;transition:width .5s}
+.grow{animation:grow 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.fun{display:grid;gap:8px}
+.fun div{transform-origin:left;background:var(--g);color:var(--bg);border-radius:8px;padding:8px 12px;font-size:16px}
+.fun div:nth-child(2){background:color-mix(in srgb,var(--g) 85%,var(--bg))}
+.fun div:nth-child(3){background:color-mix(in srgb,var(--g) 72%,var(--bg))}
+.fun div:nth-child(4){background:color-mix(in srgb,var(--g) 60%,var(--bg));color:var(--ink)}
+.fun div:nth-child(5){background:color-mix(in srgb,var(--g) 45%,var(--bg));color:var(--ink)}
+.route{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:28px 0 4px;text-align:center;font-size:14px}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:12px;height:4px;background:var(--gm);border-radius:2px}
+.route::after{content:"";position:absolute;top:6px;left:8%;width:16px;height:16px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px var(--gm);animation:tok 5s ease-in-out infinite}
+@keyframes tok{to{left:calc(92% - 16px)}}
+.steps{display:grid;gap:0;position:relative}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:8px 0;cursor:pointer;background:none;border:0;text-align:left}
+.step .dot{width:36px;height:36px;border-radius:50%;border:2px solid var(--g);display:grid;place-items:center;color:var(--g);font-weight:700;background:var(--bg);transition:background .3s,color .3s}
+.step.on .dot{background:var(--g);color:var(--bg)}
+.step b{color:var(--gd);font-size:18px}
+.step p{font-size:16px;color:var(--mut)}
+.step.on p{color:var(--ink)}
+.steps::before{content:"";position:absolute;left:17px;top:24px;bottom:24px;width:2px;background:var(--gm)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:8px 0 12px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.kpi .v{font-size:28px;font-weight:700;color:var(--g);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .v.bad{color:var(--red)}
+.kpi span{font-size:14px;color:var(--mut)}
+.ctl{display:grid;gap:10px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:16px}
+.ctl output{font-weight:700;color:var(--gd);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--g);height:28px}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:var(--f);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.gantt{display:grid;gap:8px}
+.grow2{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.gt{position:relative;height:26px;background:var(--gl);border-radius:6px}
+.gt i{position:absolute;top:3px;bottom:3px;border-radius:5px;background:var(--g);transition:left .35s,width .35s}
+.gt i.lng{background:var(--amb)}
+.gax{position:relative;height:18px;font-size:13px;color:var(--mut)}
+.gax span{position:absolute;transform:translateX(-50%)}
+.warn{border-left:4px solid var(--red);background:var(--redl);padding:8px 12px;border-radius:6px;font-size:16px;margin-top:8px}
+.ok{border-left:4px solid var(--g);background:var(--gl);padding:8px 12px;border-radius:6px;font-size:16px;margin-top:8px}
+.raci td,.raci th{text-align:center;padding:6px 4px;font-size:15px}
+.raci td:first-child,.raci th:first-child{text-align:left;min-width:190px}
+.r{display:inline-grid;place-items:center;width:34px;height:28px;border-radius:6px;font-weight:700;transition:opacity .25s}
+.r.C{background:var(--g);color:var(--bg)}
+.r.P{background:var(--gm);color:var(--gd)}
+.r.I{border:1.5px solid var(--g);color:var(--g)}
+.raci.fC .r:not(.C),.raci.fP .r:not(.P),.raci.fI .r:not(.I){opacity:.12}
+.raci th.col{background:var(--g);color:var(--bg)}
+.raci td.col{background:var(--gl)}
+.tl{position:relative;height:66px;margin:8px 0 14px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:30px;height:4px;background:var(--gm);border-radius:2px}
+.tl button{position:absolute;top:18px;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;border:2px solid var(--g);background:var(--bg);cursor:pointer;padding:0}
+.tl button.on{background:var(--g);box-shadow:0 0 0 5px var(--gm)}
+.tl button span{position:absolute;top:32px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;color:var(--mut)}
+.tl .now{position:absolute;top:0;width:2px;height:62px;background:var(--red);transition:left .6s}
+.clock{width:120px;height:120px}
+.ring{width:130px;height:130px}
+.chk{display:grid;gap:6px}
+.chk label{display:flex;gap:10px;align-items:flex-start;font-size:16px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--g);margin-top:3px;flex:none}
+.srch{width:100%;font-size:16px;padding:8px 12px;border:1px solid var(--gm);border-radius:8px;background:var(--bg);margin-bottom:8px}
+.unit{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.gear{width:90px;height:90px}
+.gear g{transform-origin:45px 45px;animation:spin 6s linear infinite}
+.revs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rev{border-top:4px solid var(--g);padding-top:8px}
+.rev .y{font-size:26px;font-weight:700;color:var(--g)}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.hero,.two{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .hint{display:none}}
+@media(max-width:600px){body{font-size:16px}.chain{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.chain::before{display:none}.tile .n{font-size:24px}.tile b{font-size:17px}table{font-size:14px}th,td{padding:6px 4px}.route{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}.route::before,.route::after{display:none}.revs{grid-template-columns:minmax(0,1fr)}.top .ttl{display:none}.bar{grid-template-columns:90px minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>html,body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+
+<div id="app">
+<header class="top">
+  <button id="home" title="Về trang tổng quan (chuột phải hoặc Esc)">Tổng quan</button>
+  <div class="ttl" id="ttl">Quy trình lập kế hoạch nguồn – nhu cầu khí và phối hợp BDSC</div>
+  <button id="prev" aria-label="Slide trước">‹</button>
+  <span class="cnt" id="cnt">1 / 13</span>
+  <button id="next" aria-label="Slide sau">›</button>
+</header>
+
+<main id="stage">
+
+<!-- 0 TỔNG QUAN -->
+<section class="slide on" tabindex="-1" data-t="Tổng quan">
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Quy trình lập kế hoạch nguồn – nhu cầu khí và phối hợp bảo dưỡng sửa chữa hệ thống khí</h1>
+      <div class="chips"><span class="chip">KVN.ĐĐK.CAM.007.04</span><span class="chip">Rev.03 (dự thảo)</span><span class="chip">Trung tâm Điều độ Khí, PV GAS</span><span class="chip">23 trang, 12 mục, 4 phụ lục</span></div>
+    </div>
+    <div class="cv">
+      <p>Công văn số 33/ĐĐK, ngày 04/11/2026</p>
+      <div class="big">Góp ý trước 13/11/2026</div>
+      <p>Gửi 3 Ban và 8 đơn vị trực thuộc xem xét, góp ý để TTĐĐK tổng hợp, hoàn thiện và trình phê duyệt.</p>
+    </div>
+  </div>
+
+  <div class="chain" aria-label="Chuỗi khí từ nguồn đến hộ tiêu thụ">
+    <div class="hub">ĐĐK chủ trì cân đối nguồn – cầu</div>
+    <div class="node"><svg class="ic" viewBox="0 0 48 48"><path d="M8 42c4-3 8-3 12 0s8 3 12 0 8-3 12 0"/><path d="M14 38l4-16M34 38l-4-16M16 30h16"/><rect x="11" y="16" width="26" height="6"/><path d="M34 16V10"/><path class="fl" d="M34 2c4 4 3 7 0 8-3-1-4-4 0-8z"/></svg><span>Nguồn khí / Chủ mỏ</span></div>
+    <div class="node"><svg class="ic" viewBox="0 0 48 48"><path d="M4 28h40M4 20h40"/><circle cx="24" cy="24" r="9"/><g class="spin"><path d="M24 15v18M15 24h18"/></g></svg><span>Tuyến ống</span></div>
+    <div class="node"><svg class="ic" viewBox="0 0 48 48"><path d="M8 42V18h8v24M20 42V10h8v32M32 42V24h8v18M4 42h40"/><path class="fl" style="transform-origin:24px 6px" d="M24 1c3 3 2 5 0 6-2-1-3-3 0-6z"/></svg><span>Nhà máy xử lý GPP</span></div>
+    <div class="node"><svg class="ic" viewBox="0 0 48 48"><path d="M8 40V22a16 10 0 0 1 32 0v18z"/><path d="M4 40h40"/><path d="M12 32c4-2 8 2 12 0s8-2 12 0"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" values="M12 32c4-2 8 2 12 0s8-2 12 0;M12 32c4 2 8-2 12 0s8 2 12 0;M12 32c4-2 8 2 12 0s8-2 12 0"/></path></svg><span>Kho LNG Thị Vải</span></div>
+    <div class="node"><svg class="ic" viewBox="0 0 48 48"><circle cx="24" cy="30" r="14"/><g class="sw"><path d="M24 30V19"/></g><circle cx="24" cy="30" r="2"/><path d="M18 8h12M24 8v8"/></svg><span>Trạm phân phối GDC/GDS</span></div>
+    <div class="node"><svg class="ic" viewBox="0 0 48 48"><path d="M4 42V24l10-6v6l10-6v6l10-6v24z"/><path d="M38 42V8h6v34"/><path class="bl" d="M24 26l-4 8h4l-2 6 6-9h-4l2-5z"/></svg><span>Điện, đạm, công nghiệp</span></div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+  <p class="note">Nhấp hoặc dùng Tab rồi Enter để mở một ô. Mũi tên ← → để chuyển slide. Chuột phải hoặc Esc để về trang tổng quan.</p>
+</div>
+</section>
+
+<!-- 1 MỤC ĐÍCH -->
+<section class="slide" tabindex="-1" data-t="Mục đích và phạm vi">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục I và II</span><h2>Một quy trình cho cả cân đối nguồn – cầu lẫn lịch bảo dưỡng sửa chữa</h2>
+  <p class="lead">Kết quả là kế hoạch cân đối, lịch BDSC tích hợp, đánh giá tác động và phương án cấp khí, làm cơ sở cho điều hành ca trực.</p></div>
+  <div class="two">
+    <div class="panel"><h3>Năm kỳ kế hoạch cân đối nguồn – cầu</h3>
+      <div class="fun">
+        <div class="grow" style="width:100%">Năm và trung hạn: phương án SXKD, kế hoạch dừng lớn</div>
+        <div class="grow" style="width:86%;animation-delay:.1s">Quý: nguồn khả dụng, lịch BDSC</div>
+        <div class="grow" style="width:72%;animation-delay:.2s">Tháng: lịch nhập LNG, nguồn bù</div>
+        <div class="grow" style="width:58%;animation-delay:.3s">Tuần: ấn định, huy động điện</div>
+        <div class="grow" style="width:44%;animation-delay:.4s">Ngày: phương thức cấp khí</div>
+      </div>
+      <h3 style="margin-top:16px">Mục đích</h3>
+      <p>Bảo đảm công tác điều độ và BDSC được thực hiện an toàn, liên tục, đồng bộ, tuân thủ hợp đồng; hạn chế ảnh hưởng đến hệ thống khí, hệ thống điện, khách hàng tiêu thụ khí và hiệu quả SXKD của Tổng công ty.</p>
+    </div>
+    <div class="panel"><h3>Phạm vi điều chỉnh</h3>
+      <ul class="b">
+        <li>Lập, cập nhật, đánh giá kế hoạch cân đối nguồn – cầu theo năm, quý, tháng, tuần và ngày, dựa trên khả năng từng nguồn, điều kiện vận chuyển/xử lý/tồn trữ, nhu cầu, nghĩa vụ hợp đồng và kế hoạch BDSC.</li>
+        <li>Tổng hợp, rà soát, tối ưu lịch BDSC của nguồn khí, tuyến ống, nhà máy xử lý, kho LNG, trạm phân phối và công trình khách hàng; xây dựng phương án nguồn bù, giảm tải, khôi phục cấp khí.</li>
+        <li>Dự báo, ấn định, xác nhận khí theo hợp đồng; chuyển giao phương án cho ca trực.</li>
+      </ul>
+      <h3 style="margin-top:14px">Đối tượng áp dụng</h3>
+      <p>ĐĐK, các Ban chuyên môn, các đơn vị vận hành (Logistics, KĐN, KTN, KBB, NCSP), DVK, Chi nhánh LNG và tổ chức, cá nhân liên quan.</p>
+      <h3 style="margin-top:14px">Nguyên tắc áp dụng</h3>
+      <ul class="b">
+        <li>Hợp đồng, quy trình đã ký với đối tác bên ngoài được ưu tiên khi có khác biệt.</li>
+        <li>Nguồn, khách hàng, công trình mới: áp dụng tương ứng, nếu không được thì cập nhật quy trình.</li>
+        <li>Nội dung thương mại, quyết toán, thanh toán theo hợp đồng; ĐĐK không thay thế chức năng thương mại, tài chính.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 2 THUẬT NGỮ -->
+<section class="slide" tabindex="-1" data-t="Tài liệu và thuật ngữ">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục III, IV và lịch sử ban hành</span><h2>Rev.03 chuẩn hóa quy trình sau 14 năm, bổ sung Chi nhánh LNG và DVK</h2></div>
+  <div class="revs" style="margin-bottom:18px">
+    <div class="rev"><div class="y">2012</div><b>Rev.01, 20/11/2012</b><p>Ban hành lần đầu. Soạn: Nguyễn Huỳnh Dương; duyệt: TGĐ Đỗ Khang Ninh.</p></div>
+    <div class="rev"><div class="y">2018</div><b>Rev.02, 23/07/2018</b><p>Cập nhật theo cơ cấu tổ chức, quy định phối hợp vận hành và BDSC. Soạn: Võ Đặng Gia Phát.</p></div>
+    <div class="rev"><div class="y">2026</div><b>Rev.03, dự thảo</b><p>Chuẩn hóa kế hoạch nguồn – cầu và BDSC; bổ sung CN LNG, DVK; phân định trách nhiệm, cập nhật phụ lục. Soạn: Nguyễn Huy Hải.</p></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h3>Thuật ngữ <span id="gcount" style="font-weight:400;color:var(--mut);font-size:16px"></span></h3>
+      <input class="srch" id="gq" type="search" placeholder="Tìm thuật ngữ, ví dụ: LNG, BDSC…" aria-label="Tìm thuật ngữ">
+      <div class="scroll"><table><thead><tr><th>Thuật ngữ</th><th>Diễn giải</th></tr></thead><tbody id="gl"></tbody></table></div>
+    </div>
+    <div class="panel"><h3>Tài liệu liên quan</h3><ul class="b" id="docs"></ul></div>
+  </div>
+</div>
+</section>
+
+<!-- 3 NGUYÊN TẮC -->
+<section class="slide" tabindex="-1" data-t="Nguyên tắc phối hợp">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục V</span><h2>An toàn đứng trên mọi mục tiêu sản lượng</h2>
+  <p class="lead">Kế hoạch BDSC được rà soát theo cả chuỗi khí, ưu tiên giai đoạn nhu cầu thấp hoặc trùng lịch dừng của các bên.</p></div>
+  <div class="panel" style="margin-bottom:16px"><h3>Chuỗi rà soát BDSC</h3>
+    <div class="route"><span>Thượng nguồn</span><span>Trung nguồn</span><span>Kho LNG</span><span>Nhà máy xử lý/chế biến</span><span>Trạm phân phối</span><span>Hộ tiêu thụ</span></div>
+  </div>
+  <div class="cards" id="princ"></div>
+  <div class="panel" style="margin-top:16px"><h3>Ai chủ trì việc gì</h3><div class="cards">
+    <div class="card"><b>ĐĐK</b><p>Chủ trì cân đối nguồn – cầu và đánh giá tác động BDSC đến cấp khí.</p></div>
+    <div class="card"><b>Đơn vị vận hành</b><p>Chủ trì kế hoạch BDSC, quyết định kỹ thuật, xác nhận điều kiện an toàn và sẵn sàng.</p></div>
+    <div class="card"><b>DVK</b><p>Tổ chức thực hiện công việc BDSC theo phạm vi được giao.</p></div>
+    <div class="card"><b>Chi nhánh LNG</b><p>Thông tin kế hoạch và tác động kinh doanh LNG.</p></div>
+  </div></div>
+</div>
+</section>
+
+<!-- 4 TRÁCH NHIỆM -->
+<section class="slide" tabindex="-1" data-t="Trách nhiệm các đơn vị">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục VI</span><h2>Tám đầu mối, mỗi bên một vai rõ ràng</h2><p class="lead">Chọn một đơn vị để xem trách nhiệm và số công việc chủ trì, phối hợp trong ma trận Phụ lục 3.</p></div>
+  <div class="unit seg" id="units"></div>
+  <div class="two">
+    <div class="panel"><h3 id="uname"></h3><ul class="b" id="ulist"></ul></div>
+    <div class="panel"><h3>Vai trò trong 13 công việc (Phụ lục 3)</h3><div class="bars" id="ubars"></div>
+      <h3 style="margin-top:18px">So sánh số việc chủ trì giữa các đơn vị</h3><div class="bars" id="ucmp"></div></div>
+  </div>
+</div>
+</section>
+
+<!-- 5 KẾ HOẠCH BDSC NĂM -->
+<section class="slide" tabindex="-1" data-t="Lập kế hoạch BDSC năm">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục VII.1</span><h2>Kế hoạch BDSC năm khởi động từ 15/6, nhìn trước 03 năm</h2><p class="lead">Nhấn từng mốc hoặc nút chạy để xem trình tự.</p></div>
+  <div class="two">
+    <div class="panel"><div class="seg"><button id="play5">▶ Chạy trình tự</button></div><div class="steps" id="st5"></div></div>
+    <div class="panel"><h3 id="st5h"></h3><p id="st5p" style="font-size:18px"></p>
+      <p style="margin-top:12px"><b>Trách nhiệm chính:</b> ĐĐK và các đơn vị liên quan.</p>
+      <div style="margin-top:18px;display:flex;gap:16px;align-items:center"><svg class="gear" viewBox="0 0 90 90" aria-hidden="true"><g><circle cx="45" cy="45" r="18" fill="none" stroke="var(--g)" stroke-width="6"/><path d="M45 12v12M45 66v12M12 45h12M66 45h12M22 22l8 8M60 60l8 8M22 68l8-8M60 30l8-8" stroke="var(--g)" stroke-width="7" stroke-linecap="round"/></g></svg>
+      <p class="note" style="margin:0">Các đơn vị gửi kế hoạch BDSC cho ĐĐK, KTCN, QLNK. ĐĐK đối chiếu thượng nguồn – trung nguồn – hạ nguồn – khách hàng trước khi đề xuất phương án tối ưu.</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 6 CHỌN PHƯƠNG ÁN BDSC -->
+<section class="slide" tabindex="-1" data-t="Chọn phương án BDSC">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục VII.2 và VII.3</span><h2>Đồng bộ thời gian dừng để giảm số ngày giảm cấp khí</h2><p class="lead">Mô phỏng: kéo thanh trượt để dời ngày bắt đầu BDSC của từng công trình trong cửa sổ 30 ngày.</p></div>
+  <div class="two">
+    <div class="panel">
+      <div class="seg"><button id="gSep">Bố trí riêng lẻ</button><button id="gSync">Đồng bộ thời gian dừng</button><button id="gBad">Dừng trùng kho LNG</button></div>
+      <div class="kpis"><div class="kpi"><div class="v" id="gDays">0</div><span>ngày hệ thống chịu ảnh hưởng</span></div><div class="kpi"><div class="v" id="gEv">0</div><span>đợt giảm/dừng khí riêng biệt</span></div></div>
+      <div class="gantt" id="gantt"></div>
+      <div class="gax" id="gax"></div>
+      <div class="ctl" id="gctl" style="margin-top:10px"></div>
+      <div id="gmsg"></div>
+      <p class="note">Số liệu minh họa để thể hiện nguyên tắc, không phải lịch BDSC thực tế.</p>
+    </div>
+    <div class="panel"><h3>Nguyên tắc bố trí</h3><ul class="b">
+      <li>An toàn, toàn vẹn công trình, yêu cầu pháp lý/kiểm định bắt buộc là điều kiện tiên quyết; không trì hoãn công tác bắt buộc chỉ để tối đa sản lượng.</li>
+      <li>Ưu tiên đồng bộ thời gian dừng giữa nguồn, tuyến ống, nhà máy/kho và khách hàng; tránh dừng đồng thời làm mất khả năng bù nguồn hoặc tạo điểm nghẽn.</li>
+      <li>ĐĐK so sánh tối thiểu phương án cơ sở và thay thế; KTCN, đơn vị vận hành, DVK xác nhận khả thi kỹ thuật; QLNK/CN LNG đánh giá thương mại.</li>
+      <li>PM3 – Cà Mau và Lô 46 Cái Nước: ưu tiên tháng nhu cầu điện thấp.</li>
+      <li>Kho LNG Thị Vải: đánh giá đồng thời lịch tàu, tồn vật lý/khả dụng, năng lực tái hóa, BOG, nhu cầu LNG cho điện và xe bồn.</li>
+    </ul>
+    <h3 style="margin-top:14px">Khi điều chỉnh hoặc BDSC ngoài kế hoạch</h3>
+    <ul class="b"><li>Đơn vị vận hành đề xuất: lý do, hạng mục, thời gian, công suất hạn chế, điều kiện khôi phục; phối hợp DVK, báo ngay ĐĐK, KTCN.</li><li>ĐĐK cập nhật cân đối và phương án cấp khí; phê duyệt theo phân cấp trước khi triển khai, trừ việc khẩn cấp vì an toàn.</li><li>Công việc kéo dài: báo ngay thời gian hoàn thành mới; ĐĐK điều chỉnh phương án cấp khí.</li></ul></div>
+  </div>
+</div>
+</section>
+
+<!-- 7 DỮ LIỆU ĐẦU VÀO -->
+<section class="slide" tabindex="-1" data-t="Dữ liệu và chu kỳ">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục VIII.1 và VIII.2</span><h2>Dữ liệu chưa xác nhận phải được ghi rõ là giả định</h2><p class="lead">Đơn vị cung cấp chịu trách nhiệm nguồn gốc, thời điểm hiệu lực, đơn vị đo và phiên bản dữ liệu.</p></div>
+  <div class="cards" style="margin-bottom:16px">
+    <div class="card"><b>Kế hoạch nguồn</b><p>Sản lượng, công suất khả dụng từng nguồn; ràng buộc chất lượng, áp suất; BDSC thượng nguồn.</p></div>
+    <div class="card"><b>Kế hoạch nhu cầu</b><p>Điện theo huy động/ấn định, đạm, công nghiệp, khí thấp áp; cam kết và giới hạn hợp đồng.</p></div>
+    <div class="card"><b>Hạ tầng</b><p>Năng lực tiếp nhận, vận chuyển, xử lý, tái hóa, phân phối; hạn chế công trình, lịch BDSC.</p></div>
+    <div class="card"><b>LNG</b><p>Lịch tàu, tồn vật lý, tồn khả dụng, nghĩa vụ kinh doanh, LNG tái hóa, xe bồn, BOG, giới hạn kho.</p></div>
+  </div>
+  <div class="panel"><h3>Chu kỳ lập kế hoạch</h3>
+    <div class="seg" id="cyc"></div><p id="cycp" style="font-size:18px;min-height:3em"></p>
+    <p class="note">Các mốc gửi dự báo, ấn định, xác nhận với từng nguồn/khách hàng theo hợp đồng có hiệu lực, không thay bằng mốc chung của quy trình.</p></div>
+</div>
+</section>
+
+<!-- 8 CÂN ĐỐI & KỊCH BẢN -->
+<section class="slide" tabindex="-1" data-t="Cân đối và kịch bản">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục VIII.3 và VIII.5</span><h2 id="simH">Mô phỏng cân đối nguồn – nhu cầu trong đợt BDSC</h2><p class="lead">Chọn kịch bản hoặc kéo thanh trượt. Biểu đồ, chỉ số và bảng cập nhật ngay.</p></div>
+  <div class="seg" id="scen"></div>
+  <div class="kpis" id="simK"></div>
+  <div class="two" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+    <div class="panel"><div class="fig" id="simF"><svg id="simS"></svg></div>
+      <p class="note">Đơn vị quy ước, số liệu minh họa. Không phải số liệu vận hành thực tế.</p></div>
+    <div class="panel ctl" id="simC"></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="panel"><h3>Cân đối theo giai đoạn</h3><div class="scroll"><table id="simT"></table></div></div>
+    <div class="panel"><h3>Đầu ra tối thiểu của kế hoạch</h3><ul class="b"><li>Bảng cân đối nguồn – nhu cầu theo kỳ</li><li>Danh mục giả định và giới hạn</li><li>Lịch BDSC tích hợp</li><li>Sản lượng/công suất dự kiến giảm</li><li>Phương án cấp khí trong BDSC, nguồn bù</li><li>Nội dung cần cấp có thẩm quyền quyết định</li></ul>
+    <p class="note">Không cộng cơ học các nguồn có ràng buộc chung về tuyến ống, áp suất hoặc chất lượng khí.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- 9 PM3 -->
+<section class="slide" tabindex="-1" data-t="Dự báo, ấn định PM3 – Cà Mau">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục VIII.4 và Phụ lục 4</span><h2>Một ngày ấn định khí PM3 – Cà Mau qua 7 mốc giờ</h2><p class="lead">Áp dụng cho PM3 – Cà Mau và Lô 46 Cái Nước. Nhấn chạy để xem diễn biến trong ngày.</p></div>
+  <div class="panel">
+    <div class="seg"><button id="play9">▶ Chạy một ngày</button><span style="flex:1"></span><button data-f="all" class="on">Tất cả</button><button data-f="Nhận">Nhận</button><button data-f="Gửi">Gửi</button><button data-f="Cập nhật">Cập nhật</button></div>
+    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <svg class="clock" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="var(--gl)" stroke="var(--g)" stroke-width="4"/><g id="ticks"></g><line id="hh" x1="60" y1="60" x2="60" y2="32" stroke="var(--gd)" stroke-width="6" stroke-linecap="round" style="transition:transform .6s;transform-origin:60px 60px"/><line id="mh" x1="60" y1="60" x2="60" y2="16" stroke="var(--g)" stroke-width="3" stroke-linecap="round" style="transition:transform .6s;transform-origin:60px 60px"/><circle cx="60" cy="60" r="4" fill="var(--gd)"/></svg>
+      <div style="flex:1;min-width:220px"><div style="font-size:36px;font-weight:700;color:var(--g)" id="pmT">07:00</div><p id="pmD" style="font-size:18px"></p></div>
+    </div>
+    <div class="tl" id="pmTl"></div>
+    <div class="scroll"><table id="pmTab"><thead><tr><th>Mốc giờ</th><th>Đầu mối</th><th>Nội dung tác nghiệp</th><th>ĐĐK phối hợp/giám sát</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">Khi hợp đồng/quy trình dự báo ấn định thay đổi, áp dụng văn bản hiệu lực mới nhất và cập nhật phụ lục.</p>
+  </div>
+</div>
+</section>
+
+<!-- 10 TRIỂN KHAI -->
+<section class="slide" tabindex="-1" data-t="Triển khai và theo dõi BDSC">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục IX</span><h2>Bốn giai đoạn phối hợp quanh một đợt BDSC</h2><p class="lead">ĐĐK chuyển phương án cấp khí, giới hạn công suất, trạng thái BDSC và khả năng bù nguồn cho ca trực và đơn vị liên quan.</p></div>
+  <div class="seg" id="ph"></div>
+  <div class="two">
+    <div class="panel" style="display:flex;gap:16px;align-items:flex-start"><svg class="gear" viewBox="0 0 90 90" aria-hidden="true"><g><circle cx="45" cy="45" r="18" fill="none" stroke="var(--g)" stroke-width="6"/><path d="M45 12v12M45 66v12M12 45h12M66 45h12M22 22l8 8M60 60l8 8M22 68l8-8M60 30l8-8" stroke="var(--g)" stroke-width="7" stroke-linecap="round"/></g></svg><div><h3 id="phH"></h3><ul class="b" id="phL"></ul></div></div>
+    <div class="panel"><h3>Tiến trình</h3><div class="bars" id="phB"></div>
+      <div class="warn" style="margin-top:14px">Khi có nguy cơ mất an toàn/sự cố: đơn vị vận hành thực hiện biện pháp khẩn cấp, đồng thời báo ĐĐK điều phối nguồn – nhu cầu, không chờ phê duyệt lại kế hoạch.</div></div>
+  </div>
+</div>
+</section>
+
+<!-- 11 BÁO CÁO, HỒ SƠ -->
+<section class="slide" tabindex="-1" data-t="Báo cáo, hồ sơ, biểu mẫu">
+<div class="wrap">
+  <div class="sh"><span class="sec">Mục X, XI và Phụ lục 1–2</span><h2>ĐĐK là đầu mối tổng hợp báo cáo và hồ sơ</h2><p class="lead">Đơn vị vận hành báo ngay cho ĐĐK khi nhận thông tin từ Chủ mỏ/khách hàng hoặc phát hiện BDSC, sự cố, bất thường ảnh hưởng cấp khí.</p></div>
+  <div class="two">
+    <div class="panel"><h3>Tự kiểm hồ sơ tối thiểu</h3>
+      <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+        <svg class="ring" viewBox="0 0 130 130"><circle cx="65" cy="65" r="54" fill="none" stroke="var(--gl)" stroke-width="14"/><circle id="ringA" cx="65" cy="65" r="54" fill="none" stroke="var(--g)" stroke-width="14" stroke-linecap="round" transform="rotate(-90 65 65)" stroke-dasharray="339.3" stroke-dashoffset="339.3" style="transition:stroke-dashoffset .5s"/><text id="ringT" x="65" y="72" text-anchor="middle" font-size="24" font-weight="700" fill="var(--gd)">0/9</text></svg>
+        <div class="chk" id="rec" style="flex:1;min-width:220px"></div>
+      </div></div>
+    <div class="panel"><h3>Phụ lục 2: đánh giá nhanh ảnh hưởng</h3>
+      <div class="scroll"><table><thead><tr><th>Nội dung đánh giá</th><th>Thông tin/giá trị</th><th>Đơn vị xác nhận</th></tr></thead><tbody id="pl2"></tbody></table></div>
+      <h3 style="margin-top:14px">Phụ lục 1: đăng ký/cập nhật kế hoạch BDSC</h3>
+      <p>Các cột: STT, hạng mục BDSC/đấu nối, hệ thống/thiết bị, thời gian dự kiến, ảnh hưởng cung cầu/chất lượng khí, đơn vị chủ trì/phối hợp.</p></div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h3>Thông tin liên lạc (Mục XI)</h3>
+    <div class="bars" id="ct"></div>
+    <p class="note">Số điện thoại, email cụ thể xem tại văn bản gốc hoặc danh bạ vận hành. Khi thay đổi đầu mối, đơn vị báo ĐĐK cập nhật.</p></div>
+</div>
+</section>
+
+<!-- 12 MA TRẬN -->
+<section class="slide" tabindex="-1" data-t="Ma trận trách nhiệm">
+<div class="wrap">
+  <div class="sh"><span class="sec">Phụ lục 3</span><h2>Đơn vị vận hành chủ trì 6, ĐĐK chủ trì 5 trong 13 công việc</h2><p class="lead">Lọc theo vai trò, nhấn tiêu đề cột để sắp xếp theo đơn vị đó. C: chủ trì; P: phối hợp; I: nhận thông tin; C*: chủ trì theo phạm vi thương mại được giao.</p></div>
+  <div class="seg" id="rf"><button data-r="" class="on">Tất cả</button><button data-r="C">Chỉ C</button><button data-r="P">Chỉ P</button><button data-r="I">Chỉ I</button><button data-r="sort0">Thứ tự gốc</button></div>
+  <div class="panel"><div class="scroll"><table class="raci" id="raci"></table></div></div>
+  <div class="panel" style="margin-top:16px"><h3>Tổng vai trò theo đơn vị</h3><div class="bars" id="rsum"></div>
+    <p class="note">Đơn vị VH: đơn vị quản lý/vận hành công trình ngoài Kho LNG; riêng Kho LNG Thị Vải, Logistics giữ vai trò chủ trì của đơn vị quản lý công trình.</p></div>
+</div>
+</section>
+
+</main>
+
+<footer class="foot"><span class="hint">← → chuyển slide · Chuột phải hoặc Esc: về tổng quan</span><div class="dots" id="dots"></div></footer>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'), N=slides.length;
+let cur=0, lastTile=null;
+
+/* ---------- dữ liệu ---------- */
+const TILES=[
+ ['Mục I–II','5 kỳ','Mục đích và phạm vi','Cân đối nguồn – cầu theo năm, quý, tháng, tuần, ngày'],
+ ['Mục III–IV','16','Tài liệu và thuật ngữ','Thuật ngữ, tài liệu liên quan, 3 lần ban hành'],
+ ['Mục V','6','Nguyên tắc phối hợp','An toàn là ưu tiên cao nhất'],
+ ['Mục VI','8','Trách nhiệm các đơn vị','ĐĐK, QLNK, KTCN, ĐTPT, đơn vị VH, Logistics, CN LNG, DVK'],
+ ['Mục VII.1','15/6','Lập kế hoạch BDSC năm','Trình tự 5 bước, tầm nhìn 03 năm'],
+ ['Mục VII.2–3','Mô phỏng','Chọn phương án BDSC','Đồng bộ thời gian dừng, điều chỉnh ngoài kế hoạch'],
+ ['Mục VIII.1–2','4 nhóm','Dữ liệu và chu kỳ','Nguồn, nhu cầu, hạ tầng, LNG'],
+ ['Mục VIII.3','Mô phỏng','Cân đối và kịch bản','Thừa/thiếu khí khi BDSC, nguồn bù'],
+ ['Phụ lục 4','7 mốc','Ấn định PM3 – Cà Mau','Từ 07:00 đến 15:00 trong ngày'],
+ ['Mục IX','4 giai đoạn','Triển khai BDSC','Trước, trong, kết thúc, sau BDSC'],
+ ['Mục X–XI','9 hồ sơ','Báo cáo, hồ sơ, biểu mẫu','Hồ sơ tối thiểu, Phụ lục 1–2, liên lạc'],
+ ['Phụ lục 3','13 × 8','Ma trận trách nhiệm','Chủ trì, phối hợp, nhận thông tin']
+];
+const GL=[['AGGA','Hợp đồng thu gom khí đồng hành (Associated Gas Gathering Agreement).'],['BDSC','Bảo dưỡng sửa chữa có ảnh hưởng đến cung cấp/tiêu thụ khí: giảm/dừng khí, thay đổi chất lượng khí, đấu nối, tie-in, rig move on/off và công tác liên quan.'],['ĐĐK','Trung tâm Điều độ khí.'],['ĐTPT','Ban Đầu tư Phát triển.'],['GDC/GDS','Trung tâm/Trạm phân phối khí.'],['GPP/NCST','Nhà máy xử lý/chế biến khí trong hệ thống khí.'],['KĐN/KTN/KBB','Chi nhánh Khí Đông Nam Bộ/Tây Nam Bộ/Bắc Bộ.'],['KTCN','Ban Kỹ thuật Công nghệ.'],['LNG','Khí thiên nhiên hóa lỏng; gồm cả LNG tái hóa phục vụ điều độ hệ thống khí.'],['NCSP','Công ty Đường ống khí Nam Côn Sơn.'],['NSMO','Công ty TNHH MTV Vận hành Hệ thống điện và Thị trường điện Quốc gia.'],['QLNK','Ban Quản lý nguồn khí.'],['PV GAS LOGISTICS','Đơn vị quản lý/vận hành kho cảng LNG, kho chứa và công trình liên quan.'],['Chi nhánh LNG','Đơn vị kinh doanh/thu xếp nguồn LNG theo chức năng được giao.'],['Điều kiện vận hành bình thường','Thiết bị trong giới hạn kỹ thuật; sản lượng, chất lượng khí tuân thủ hợp đồng và kế hoạch đã xác nhận.'],['Điều kiện vận hành bất thường','Trạng thái ngoài kế hoạch có thể ảnh hưởng an toàn, chất lượng khí, khả năng tiếp nhận/cung cấp hoặc tiêu thụ khí.']];
+const DOCS=['Quy chế phối hợp vận hành và BDSC các công trình khí của Tổng công ty.','Quy chế/quy trình lập và thực hiện kế hoạch SXKD, kế hoạch BDSC của PV GAS.','Hợp đồng mua bán, vận chuyển, dịch vụ khí, LNG: Cửu Long, NCS/NCS2, LNG, PM3 – Cà Mau, Hàm Rồng – Thái Bình.','Quy trình dự báo/ấn định khí với Chủ mỏ, NSMO/EVN/PV Power, nhà máy điện, đạm, khách hàng thấp áp.','Quy trình phân bổ khí LNG tái hóa và khí nội địa Đông Nam Bộ; điều độ LNG, BOG, tồn kho Thị Vải; xử lý sự cố.','Quy trình vận hành, BDSC, đo đếm, giám định, kiểm soát chất lượng tại công trình khí.','Các quyết định phân công nhiệm vụ của Tổng công ty.'];
+const PRINC=[['An toàn trước hết','An toàn hệ thống khí, con người, tài sản và môi trường là ưu tiên cao nhất khi lập kế hoạch, điều độ, xử lý thay đổi.'],['Phân vai chủ trì','ĐĐK chủ trì cân đối; đơn vị vận hành chủ trì BDSC; vấn đề vượt thẩm quyền trình cấp có thẩm quyền.'],['Rà soát cả chuỗi','Từ thượng nguồn đến hộ tiêu thụ; ưu tiên thời điểm nhu cầu thấp hoặc trùng lịch dừng.'],['Thông tin kịp thời','Thống nhất, có đầu mối chịu trách nhiệm, lưu hồ sơ đầy đủ.'],['Tối ưu đa mục tiêu','An toàn kỹ thuật, nghĩa vụ hợp đồng, an ninh năng lượng, hiệu quả SXKD, lợi ích PV GAS/PVN/Việt Nam.'],['Tình huống ngoài quy trình','ĐĐK tổng hợp ảnh hưởng, phối hợp QLNK, KTCN, ĐTPT, đơn vị vận hành để đề xuất lãnh đạo.']];
+const COLS=['ĐĐK','Đơn vị VH','Logistics','DVK','CN LNG','KTCN','QLNK','ĐTPT'];
+const RACI=[['Lập kế hoạch BDSC tại công trình','P C P P P P P P'],['Xác nhận phương án thi công, nguồn lực, tiến độ','I C P P P I I I'],['Cung cấp kế hoạch mua/bán LNG điện, xe bồn','P P I I C I P I'],['Dự báo, ấn định và xác nhận khí','C P P I P P P I'],['Xây dựng cân đối nguồn – nhu cầu khí','C P P P P P P P'],['Đánh giá giới hạn và rủi ro kỹ thuật BDSC','P C P P P P I I'],['Đánh giá ảnh hưởng hợp đồng, kinh doanh','P P I I C* I C* P'],['So sánh phương án, tối ưu lịch BDSC liên hệ thống','C P P P P P P P'],['Hoàn thiện và trình phê duyệt lịch BDSC công trình','P C P P P P P I'],['Triển khai BDSC và cập nhật tiến độ','I C P P I P I I'],['Cập nhật phương án cấp khí khi BDSC thay đổi','C P P P P P P I'],['Xác nhận an toàn và sẵn sàng khôi phục công trình','I C P P I P I I'],['Đánh giá sai lệch nguồn – nhu cầu sau BDSC','C P P P P P P P']].map((r,i)=>({i,name:r[0],v:r[1].split(' ')}));
+const UNITS=[
+ ['ĐĐK','Trung tâm Điều độ khí',0,['Chủ trì lập, cập nhật cân đối nguồn – cầu năm, quý, tháng, tuần, ngày: nguồn khả dụng, nhu cầu theo nhóm khách hàng, giới hạn tuyến ống/nhà máy/kho LNG, lịch BDSC, thừa/thiếu, nguồn bù.','Chủ trì phối hợp các Ban, đơn vị lập, rà soát, điều chỉnh kế hoạch BDSC ảnh hưởng cung cấp và tiêu thụ khí.','Tổng hợp kế hoạch cấp khí, tiêu thụ, BDSC, đấu nối, rig move; đề xuất tối ưu lịch BDSC chung của chuỗi khí.','Khi BDSC kéo dài hoặc bất thường: lập phương án cân đối cập nhật, chuyển giao ca trực.','Đầu mối với Chủ mỏ, đơn vị vận chuyển, NSMO, nhà máy điện, đạm; dự báo/ấn định khí tháng/tuần/ngày.','Thông báo kịp thời thay đổi khả năng cấp khí; thống nhất với QLNK khi có yếu tố thương mại, trừ thông báo khẩn cấp.','Lưu trữ hồ sơ kế hoạch, lịch BDSC, phương án, văn bản thống nhất.']],
+ ['QLNK','Ban Quản lý nguồn khí',6,['Quản lý, tham mưu pháp lý, thương mại, nghĩa vụ hợp đồng nguồn khí, khách hàng điện/đạm.','Phối hợp ĐĐK đánh giá ảnh hưởng hợp đồng khi thay đổi BDSC, giao/nhận thiếu, offspec, thay đổi lịch tàu LNG.','Đầu mối làm việc với khách hàng/đối tác về thương mại.','Cung cấp kế hoạch tiêu thụ/huy động dài hạn, thông tin cam kết để ĐĐK lập dự báo, cân đối.']],
+ ['KTCN','Ban Kỹ thuật Công nghệ',5,['Rà soát, xác nhận giới hạn kỹ thuật, phương án vận hành, công suất khả dụng, chất lượng khí.','Phối hợp đánh giá rủi ro kỹ thuật, an toàn vận hành và tối ưu lịch BDSC.','Đề xuất giải pháp kỹ thuật khi hạn chế thiết bị hoặc sự cố.','Theo dõi, kiểm tra kế hoạch BDSC lớn, kế hoạch vật tư.']],
+ ['ĐTPT','Ban Đầu tư Phát triển',7,['Tổng hợp, cập nhật kế hoạch SXKD, trung hạn/dài hạn làm cơ sở dự báo nguồn – tải và kế hoạch BDSC.','Phối hợp rà soát kế hoạch BDSC ảnh hưởng kế hoạch SXKD.','Đánh giá ảnh hưởng sản lượng, doanh thu, kế hoạch năm khi có thay đổi lớn.']],
+ ['Đơn vị VH','KĐN, KTN, KBB, NCSP',1,['Vận hành công trình an toàn, liên tục, đúng giới hạn kỹ thuật và hợp đồng.','Cung cấp kịp thời kế hoạch BDSC, hạn chế công suất, trạng thái thiết bị, số liệu, chất lượng khí cho ĐĐK.','Thực hiện yêu cầu điều độ trong phạm vi an toàn; báo ngay nếu có nguy cơ mất an toàn.','Báo ngay sự cố, bất thường; cập nhật diễn biến và thời gian khôi phục.','Chủ trì xử lý kỹ thuật tại công trình.']],
+ ['Logistics','PV GAS LOGISTICS',2,['Quản lý vận hành Kho LNG Thị Vải, tái hóa, BOG, xuất nhập tồn vật lý.','Chủ trì kế hoạch BDSC Kho LNG; phối hợp DVK; lấy ý kiến CN LNG; gửi ĐĐK đánh giá cân đối.','Xác nhận hoàn thành, an toàn, sẵn sàng trước khi đưa công trình trở lại vận hành.','Cung cấp số liệu xuất – nhập – tồn LNG, khả năng tái hóa, BOG, hạn chế thiết bị.','Phối hợp đánh giá kỹ thuật, cân đối khi BDSC Kho LNG ảnh hưởng hệ thống khí.']],
+ ['CN LNG','Chi nhánh LNG',4,['Cung cấp kế hoạch mua/nhập LNG, lịch tàu, kế hoạch bán LNG cho điện, xe bồn.','Đánh giá ảnh hưởng thương mại từng phương án BDSC; đề xuất đổi lịch gửi đồng thời Logistics và ĐĐK.','Chủ trì xử lý vấn đề thương mại thuộc phạm vi được giao.']],
+ ['DVK','Công ty Dịch vụ khí',3,['Phối hợp rà soát hạng mục, nhân lực, vật tư, thời gian dừng, điều kiện an toàn của BDSC.','Đề xuất rút ngắn thời gian dừng; cập nhật tiến độ, phát sinh, thời gian hoàn thành.','Thực hiện BDSC, nghiệm thu, bàn giao hồ sơ; không thay thẩm quyền xác nhận đưa công trình trở lại vận hành.']]
+];
+const ST5=[['Trước 15/6','Gửi yêu cầu','ĐĐK gửi yêu cầu đến Chủ mỏ/Nhà điều hành, khách hàng tiêu thụ khí và đơn vị liên quan cung cấp kế hoạch cấp khí, tiêu thụ khí và BDSC cho 03 năm tiếp theo.'],['Trước 20/7','Nộp kế hoạch BDSC','KĐN, KTN, KBB, NCSP, PV GAS LOGISTICS và đơn vị vận hành gửi kế hoạch BDSC có ảnh hưởng cung cấp/tiêu thụ khí cho ĐĐK, KTCN, QLNK.'],['Sau khi nhận dữ liệu','Tổng hợp, đối chiếu','ĐĐK tổng hợp cân đối nguồn – tải, đối chiếu kế hoạch BDSC thượng nguồn – trung nguồn – hạ nguồn – khách hàng, đánh giá ảnh hưởng, đề xuất sắp xếp tối ưu.'],['Rà soát liên ngành','Thống nhất phương án','ĐĐK phối hợp KTCN, QLNK, ĐTPT và đơn vị vận hành thống nhất phương án BDSC chung trước khi báo cáo lãnh đạo Tổng công ty.'],['Sau phê duyệt','Thông báo, theo dõi','ĐĐK thông báo/sao gửi kế hoạch cho các đơn vị để triển khai, theo dõi và cập nhật khi có thay đổi.']];
+const CYC=[['Năm và trung hạn','Xây dựng trên phương án SXKD, khả năng nguồn, nhu cầu và kế hoạch dừng lớn; rà soát khi điều kiện nền thay đổi.'],['Quý và tháng','Cập nhật sản lượng nguồn khả dụng, nhu cầu khách hàng, lịch BDSC, lịch nhập LNG, giới hạn công suất và phương án bù nguồn.'],['Tuần và ngày','Cập nhật ấn định/xác nhận theo hợp đồng, lịch huy động điện, diễn biến nguồn và tiến độ BDSC để xác định phương thức cấp khí dự kiến.']];
+const PM=[['07:00',7,'KTN/GDC Cà Mau','Nhận','Nhận ấn định khí từ PVCFC/khách hàng Đạm.','Cập nhật cân đối tiêu thụ PM3.'],['07:30',7.5,'KTN/GDC Cà Mau','Nhận','Nhận Delivery Forecast từ Nhà điều hành PM3.','Theo dõi khả năng nguồn.'],['07:45',7.75,'KTN/GDC Cà Mau/ĐĐK','Gửi','Gửi dự báo khí cho khách hàng/đối tác.','Kiểm tra cân đối nguồn – tải.'],['10:30',10.5,'KTN/GDC Cà Mau','Nhận','Nhận ấn định khí từ PV Power Cà Mau/khách hàng điện.','Cập nhật nhu cầu tiêu thụ điện.'],['11:00',11,'KTN/GDC Cà Mau/ĐĐK','Gửi','Gửi ấn định khí cho Nhà điều hành PM3.','Xác nhận phương án điều độ.'],['13:00',13,'KTN/GDC Cà Mau','Nhận','Nhận confirmation từ Nhà điều hành PM3.','Cập nhật; xử lý chênh lệch nếu có.'],['15:00',15,'KTN/GDC Cà Mau/ĐĐK','Gửi','Gửi bản xác nhận khí cho PV Power Cà Mau, PVCFC và đầu mối liên quan.','Lưu hồ sơ, cập nhật báo cáo ngày.'],['Trong ngày',16.5,'KTN/GDC Cà Mau/ĐĐK','Cập nhật','Cập nhật khi thay đổi nguồn, huy động điện/đạm, sự cố, BDSC hoặc chênh lệch lớn.','Điều chỉnh cân đối, thông báo/báo cáo khi cần.']];
+const PH=[['Trước BDSC',['Đơn vị quản lý công trình xác nhận thời điểm bắt đầu, phạm vi cô lập, giới hạn vận hành, thời gian dừng dự kiến, đầu mối trực.','DVK xác nhận điều kiện triển khai công việc được giao.','ĐĐK rà soát phương án cấp khí; CN LNG, QLNK xử lý vấn đề thương mại.']],['Trong BDSC',['Đơn vị quản lý công trình báo ngay mọi thay đổi tiến độ hoặc công suất khả dụng.','ĐĐK cập nhật phương án cấp khí và thông báo các bên bị ảnh hưởng theo thẩm quyền.']],['Kết thúc BDSC',['Đơn vị vận hành xác nhận điều kiện an toàn, thời điểm sẵn sàng, lộ trình/công suất khôi phục.','DVK bàn giao hồ sơ kỹ thuật phần việc đã thực hiện.','ĐĐK cập nhật phương thức cấp khí, theo dõi trở về ổn định.']],['Sau BDSC',['Đối chiếu thời gian dừng, công suất/sản lượng ảnh hưởng, phương án bù nguồn với kế hoạch.','Xác định nguyên nhân sai lệch và giải pháp cải tiến cho kỳ kế hoạch tiếp theo.']]];
+const REC=['Dữ liệu nguồn và nhu cầu đã xác nhận','Phiên bản bảng cân đối nguồn – nhu cầu','Lịch BDSC tích hợp','Đánh giá tác động và phương án thay thế','Xác nhận kỹ thuật/thương mại','Văn bản thống nhất/phê duyệt lịch','Thông báo thay đổi','Xác nhận khả năng khôi phục','Báo cáo sai lệch sau BDSC'];
+const PL2=[['Thời điểm phát sinh','Ngày giờ','Đơn vị vận hành'],['Hệ thống/nguồn/hộ tiêu thụ ảnh hưởng','Tên công trình','Đơn vị vận hành'],['Sản lượng/công suất giảm hoặc dừng','Mức giảm','Đơn vị vận hành'],['Ảnh hưởng chất lượng khí','Thông số','KTCN'],['Khả năng bù nguồn/điều tiết tiêu thụ','Phương án','ĐĐK'],['Ảnh hưởng hợp đồng/thương mại','Nghĩa vụ','QLNK/CN LNG'],['Ảnh hưởng an toàn/kỹ thuật','Rủi ro','KTCN, đơn vị VH'],['Phương án điều độ đề xuất','Phương án','ĐĐK'],['Thời gian khôi phục dự kiến','Ngày giờ','Đơn vị vận hành']];
+const CT=[['ĐĐK',0],['NSMO',0],['KĐN/GDC Phú Mỹ/GDS',0],['KTN/GDC Cà Mau',0],['KBB/GDC Tiền Hải',1],['NCSP/NCST',0],['PV GAS LOGISTICS',1],['Kho LNG Thị Vải',8],['Chi nhánh LNG',0],['QLNK',0],['KTCN',0],['ĐTPT',0]];
+
+/* ---------- điều hướng ---------- */
+const tiles=$('#tiles');
+tiles.innerHTML=TILES.map((t,i)=>`<button class="tile" data-i="${i+1}"><span class="k">${t[0]}</span><span class="n">${t[1]}</span><b>${t[2]}</b><p>${t[3]}</p></button>`).join('');
+$('#dots').innerHTML=slides.map((s,i)=>`<button aria-label="${s.dataset.t}" title="${s.dataset.t}" data-i="${i}"></button>`).join('');
+const hooks={};
+function go(i,mode,org){
+  i=Math.max(0,Math.min(N-1,i)); if(i===cur)return;
+  const o=slides[cur], s=slides[i];
+  o.classList.remove('on','fr','fl','zm','bk');
+  s.classList.remove('fr','fl','zm','bk');
+  if(org){s.style.setProperty('--ox',org[0]+'px');s.style.setProperty('--oy',org[1]+'px')}
+  void s.offsetWidth;
+  s.classList.add('on',mode||(i>cur?'fr':'fl'));
+  s.scrollTop=0; cur=i; ui();
+  if(i===0&&lastTile)lastTile.focus({preventScroll:true}); else s.focus({preventScroll:true});
+  hooks[i]&&hooks[i]();
+}
+function ui(){
+  $('#cnt').textContent=(cur+1)+' / '+N;
+  $('#ttl').textContent=cur?slides[cur].dataset.t:'Quy trình lập kế hoạch nguồn – nhu cầu khí và phối hợp BDSC';
+  $$('#dots button').forEach((b,i)=>b.classList.toggle('on',i===cur));
+  $('#home').disabled=cur===0;
+}
+tiles.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;lastTile=b;const r=b.getBoundingClientRect(),st=$('#stage').getBoundingClientRect();go(+b.dataset.i,'zm',[r.left+r.width/2-st.left,r.top+r.height/2-st.top])});
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('#home').onclick=()=>go(0,'bk');
+$('#prev').onclick=()=>go(cur-1);
+$('#next').onclick=()=>go(cur+1);
+document.addEventListener('contextmenu',e=>{e.preventDefault();if(cur)go(0,'bk')});
+document.addEventListener('keydown',e=>{
+  const t=e.target.tagName;
+  if(e.key==='Escape'){if(cur)go(0,'bk');return}
+  if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home'){go(0,'bk')}
+});
+let tx=null;
+$('#stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('#stage').addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(e.target.closest('input,.scroll'))return;if(Math.abs(d)>80)go(cur+(d<0?1:-1))});
+ui();
+
+/* ---------- slide 2: thuật ngữ ---------- */
+function rg(){const q=$('#gq').value.trim().toLowerCase();const r=GL.filter(g=>(g[0]+' '+g[1]).toLowerCase().includes(q));$('#gl').innerHTML=r.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td></tr>`).join('')||'<tr><td colspan="2">Không tìm thấy thuật ngữ phù hợp.</td></tr>';$('#gcount').textContent=`(${r.length}/${GL.length})`}
+$('#gq').addEventListener('input',rg);rg();
+$('#docs').innerHTML=DOCS.map(d=>`<li>${d}</li>`).join('');
+
+/* ---------- slide 3 ---------- */
+$('#princ').innerHTML=PRINC.map((p,i)=>`<div class="card"${i?'':' style="border:2px solid var(--g);background:var(--gl)"'}><b>${p[0]}</b><p>${p[1]}</p></div>`).join('');
+
+/* ---------- slide 4: trách nhiệm ---------- */
+const cnt=c=>{const o={C:0,P:0,I:0};RACI.forEach(r=>{o[r.v[c][0]]++});return o};
+function stack(o,tot){return `<div class="trk"><i class="grow" style="width:${o.C/tot*100}%;background:var(--g)"></i><i class="grow" style="width:${o.P/tot*100}%;background:var(--gm)"></i><i class="grow" style="width:${o.I/tot*100}%;background:color-mix(in srgb,var(--g) 18%,var(--bg))"></i></div>`}
+const mxC=Math.max(...UNITS.map(x=>cnt(x[2]).C));
+$('#units').innerHTML=UNITS.map((u,i)=>`<button data-u="${i}">${u[0]}</button>`).join('');
+function su(i){const u=UNITS[i];$$('#units button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#uname').textContent=u[0]+': '+u[1];$('#ulist').innerHTML=u[3].map(x=>`<li>${x}</li>`).join('');const o=cnt(u[2]);
+ $('#ubars').innerHTML=[['Chủ trì (C)','C','var(--g)'],['Phối hợp (P)','P','var(--gm)'],['Nhận thông tin (I)','I','color-mix(in srgb,var(--g) 30%,var(--bg))']].map(r=>`<div class="bar"><span>${r[0]}</span><div class="trk"><i class="grow" style="width:${o[r[1]]/13*100}%;background:${r[2]}"></i></div><b>${o[r[1]]}</b></div>`).join('');
+ $('#ucmp').innerHTML=UNITS.map(x=>[x,cnt(x[2]).C]).sort((a,b)=>b[1]-a[1]).map(([x,c])=>`<div class="bar"${x===u?' style="font-weight:700"':''}><span>${x[0]}</span><div class="trk"><i class="grow" style="width:${c/mxC*100}%;background:${x===u?'var(--g)':'var(--gm)'}"></i></div><b>${c}</b></div>`).join('')}
+$('#units').addEventListener('click',e=>{const b=e.target.closest('button');if(b)su(+b.dataset.u)});su(0);
+
+/* ---------- slide 5: trình tự ---------- */
+$('#st5').innerHTML=ST5.map((s,i)=>`<button class="step" data-s="${i}"><span class="dot">${i+1}</span><span><b>${s[0]}</b><p>${s[1]}</p></span></button>`).join('');
+function s5(i){$$('#st5 .step').forEach((b,j)=>b.classList.toggle('on',j<=i));$('#st5h').textContent=ST5[i][0]+': '+ST5[i][1];$('#st5p').textContent=ST5[i][2]}
+$('#st5').addEventListener('click',e=>{const b=e.target.closest('.step');if(b){clearInterval(p5);s5(+b.dataset.s)}});
+let p5=0;$('#play5').onclick=()=>{clearInterval(p5);let k=0;s5(0);p5=setInterval(()=>{k++;if(k>=ST5.length){clearInterval(p5);return}s5(k)},1600)};
+s5(0);hooks[5]=()=>$('#play5').click();
+
+/* ---------- slide 6: gantt ---------- */
+const GA=[['Nguồn khí (mỏ)',6,''],['Tuyến ống',4,''],['Nhà máy xử lý',5,''],['Kho LNG (nguồn bù)',4,'lng'],['Hộ tiêu thụ (nhà máy điện)',3,'']];
+let gs=[2,9,14,20,25];
+const PRE={gSep:[2,9,14,20,25],gSync:[10,11,10,20,11],gBad:[10,11,10,11,11]};
+$('#gax').innerHTML=[1,5,10,15,20,25,30].map(d=>`<span style="left:${(d-.5)/30*100}%">${d}</span>`).join('');
+$('#gctl').innerHTML=GA.map((g,i)=>`<label for="gr${i}">${g[0]}: bắt đầu ngày <output id="go${i}"></output><input type="range" id="gr${i}" min="1" max="${31-g[1]}" step="1"></label>`).join('');
+function rgantt(){
+  $('#gantt').innerHTML=GA.map((g,i)=>`<div class="grow2"><span>${g[0]}</span><div class="gt"><i class="${g[2]}" style="left:${(gs[i]-1)/30*100}%;width:${g[1]/30*100}%"></i></div></div>`).join('');
+  GA.forEach((g,i)=>{$('#gr'+i).value=gs[i];$('#go'+i).textContent=gs[i]});
+  const day=Array(31).fill(0);GA.forEach((g,i)=>{for(let d=gs[i];d<gs[i]+g[1];d++)day[d]=1});
+  const days=day.reduce((a,b)=>a+b,0);let ev=0;for(let d=1;d<=30;d++)if(day[d]&&!day[d-1])ev++;
+  $('#gDays').textContent=days;$('#gEv').textContent=ev;
+  const ov=(a,b)=>gs[a]<gs[b]+GA[b][1]&&gs[b]<gs[a]+GA[a][1];
+  const m=[];if(ov(0,3))m.push('Kho LNG dừng trùng với nguồn khí: mất khả năng bù nguồn trong thời gian BDSC nguồn.');if(ov(1,3)&&ov(2,3))m.push('Tuyến ống, nhà máy và kho LNG cùng dừng: nguy cơ tạo điểm nghẽn không thể khôi phục.');
+  $('#gmsg').innerHTML=m.length?m.map(x=>`<div class="warn">${x}</div>`).join(''):`<div class="ok">${ev<=2?'Thời gian dừng đã được đồng bộ, vẫn giữ được nguồn bù LNG.':'Không trùng nguồn bù, nhưng nhiều đợt dừng riêng lẻ làm tăng số ngày giảm cấp khí.'}</div>`;
+  $$('#gSep,#gSync,#gBad').forEach(b=>b.classList.toggle('on',PRE[b.id].join()===gs.join()));
+}
+$('#gctl').addEventListener('input',e=>{const i=+e.target.id.slice(2);gs[i]=+e.target.value;rgantt()});
+$$('#gSep,#gSync,#gBad').forEach(b=>b.onclick=()=>{gs=PRE[b.id].slice();rgantt()});
+rgantt();
+
+/* ---------- slide 7 ---------- */
+$('#cyc').innerHTML=CYC.map((c,i)=>`<button data-c="${i}">${c[0]}</button>`).join('');
+function sc(i){$$('#cyc button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#cycp').textContent=CYC[i][1]}
+$('#cyc').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sc(+b.dataset.c)});sc(0);
+
+/* ---------- slide 8: mô phỏng cân đối ---------- */
+const SP=[['drop','Mức giảm nguồn khi BDSC','%',0,70,5],['dur','Thời gian BDSC','ngày',2,14,1],['src','Thay đổi nguồn nền','%',-15,15,1],['dem','Thay đổi nhu cầu','%',-15,15,1],['comp','Nguồn bù (LNG tái hóa, điều tiết)','đv',0,30,1]];
+const SC=[['Phương án cơ sở',{drop:35,dur:6,src:0,dem:0,comp:12}],['Nguồn giảm, nhu cầu tăng',{drop:35,dur:6,src:-5,dem:8,comp:12}],['Nguồn tăng, nhu cầu giảm',{drop:35,dur:6,src:5,dem:-8,comp:12}],['BDSC kéo dài',{drop:35,dur:12,src:0,dem:0,comp:12}],['Mất nguồn dự phòng',{drop:35,dur:6,src:0,dem:0,comp:0}]];
+let P={...SC[0][1]}, sortK=null, sortD=1;
+$('#scen').innerHTML=SC.map((s,i)=>`<button data-k="${i}">${s[0]}</button>`).join('');
+$('#simC').innerHTML='<h3>Thông số</h3>'+SP.map(s=>`<label for="sp_${s[0]}">${s[1]} <output id="so_${s[0]}"></output><input type="range" id="sp_${s[0]}" min="${s[3]}" max="${s[4]}" step="${s[5]}"></label>`).join('');
+const B0=10;
+function model(){const d=[];for(let t=1;t<=30;t++){const inB=t>=B0&&t<B0+P.dur;const dem=(90+5*Math.sin(2*Math.PI*t/7))*(1+P.dem/100);const av=100*(1+P.src/100)*(inB?1-P.drop/100:1);const cap=av+P.comp;d.push({t,inB,dem,av,cap,sh:Math.max(0,dem-cap)})}return d}
+const f1=x=>x.toLocaleString('vi-VN',{maximumFractionDigits:1});
+function sim(){
+  const d=model();SP.forEach(s=>{$('#sp_'+s[0]).value=P[s[0]];$('#so_'+s[0]).textContent=(s[0]==='src'||s[0]==='dem')&&P[s[0]]>0?'+'+P[s[0]]+' '+s[2]:P[s[0]]+' '+s[2]});
+  $$('#scen button').forEach((b,i)=>b.classList.toggle('on',JSON.stringify(SC[i][1])===JSON.stringify(P)));
+  const sd=d.filter(x=>x.sh>0.05).length, tot=d.reduce((a,x)=>a+x.sh,0), mx=Math.max(...d.map(x=>x.sh)), dm=d.reduce((a,x)=>a+x.dem,0);
+  $('#simK').innerHTML=[[sd,'ngày thiếu hụt',sd>0],[f1(tot),'tổng thiếu hụt (đv·ngày)',tot>0],[f1(mx),'thiếu hụt lớn nhất/ngày',mx>0],[f1((1-tot/dm)*100)+'%','mức đáp ứng nhu cầu',tot>0]].map(k=>`<div class="kpi"><div class="v${k[2]?' bad':''}">${k[0]}</div><span>${k[1]}</span></div>`).join('');
+  $('#simH').textContent=sd?`Thiếu khí ${sd} ngày: cần nguồn bù, giảm tải hoặc trình cấp có thẩm quyền`:'Nguồn và nguồn bù đáp ứng đủ nhu cầu trong suốt đợt BDSC';
+  const ph=[['Trước BDSC',d.filter(x=>x.t<B0)],['Trong BDSC',d.filter(x=>x.inB)],['Sau BDSC',d.filter(x=>x.t>=B0+P.dur)]].filter(p=>p[1].length).map(([n,a])=>{const m=k=>a.reduce((s,x)=>s+x[k],0)/a.length;return{n,days:a.length,av:m('av'),dem:m('dem'),bal:m('cap')-m('dem')}});
+  if(sortK)ph.sort((a,b)=>(a[sortK]>b[sortK]?1:-1)*sortD);
+  const H=[['n','Giai đoạn'],['days','Số ngày'],['av','Nguồn TB'],['dem','Nhu cầu TB'],['bal','Cân đối (gồm bù)']];
+  $('#simT').innerHTML=`<thead><tr>${H.map(h=>`<th class="s" data-k="${h[0]}">${h[1]}${sortK===h[0]?(sortD>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${ph.map(p=>`<tr${p.n==='Trong BDSC'?' class="hl"':''}><td>${p.n}</td><td>${p.days}</td><td>${f1(p.av)}</td><td>${f1(p.dem)}</td><td style="color:${p.bal<0?'var(--red)':'var(--g)'};font-weight:700">${p.bal>0?'+':''}${f1(p.bal)}</td></tr>`).join('')}</tbody>`;
+  draw();
+}
+const sv=$('#simS'),sf=$('#simF');
+function draw(){
+  const W=sf.clientWidth,H=sf.clientHeight;if(!W)return;const d=model();
+  const m={l:44,r:W<520?14:120,t:16,b:34};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const mx=Math.ceil(Math.max(...d.map(x=>Math.max(x.cap,x.dem)))/20)*20+10, mn=Math.max(0,Math.floor(Math.min(...d.map(x=>Math.min(x.av,x.dem)))/20)*20-10);
+  const X=t=>m.l+(t-1)/29*iw, Y=v=>m.t+ih-(v-mn)/(mx-mn)*ih;
+  const ln=k=>d.map((x,i)=>(i?'L':'M')+X(x.t).toFixed(1)+' '+Y(x[k]).toFixed(1)).join('');
+  let g='';for(let v=Math.ceil(mn/20)*20;v<=mx;v+=20)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="var(--mut)">${v}</text>`;
+  const step=W<520?10:5;for(let t=1;t<30;t+=(t===1?step-1:step))g+=`<text x="${X(t)}" y="${H-12}" text-anchor="middle" font-size="13" fill="var(--mut)">${t}</text>`;
+  const bx=X(B0),bw=X(Math.min(30,B0+P.dur-1))-bx+iw/29;
+  g=`<rect x="${bx-iw/58}" y="${m.t}" width="${bw}" height="${ih}" fill="var(--gl)"/><text x="${bx}" y="${m.t+16}" font-size="14" fill="var(--gd)">Đợt BDSC</text>`+g;
+  let sh='';d.forEach(x=>{if(x.sh>0.05){sh+=`<rect x="${X(x.t)-iw/58}" y="${Y(x.dem)}" width="${iw/29}" height="${Y(x.cap)-Y(x.dem)}" fill="var(--red)" opacity=".35"/>`}});
+  const area='M'+X(1)+' '+Y(mn)+d.map(x=>'L'+X(x.t).toFixed(1)+' '+Y(x.av).toFixed(1)).join('')+'L'+X(30)+' '+Y(mn)+'Z';
+  const last=d[29],lbl=(y,txt,c)=>W<520?'':`<text x="${W-m.r+6}" y="${y}" font-size="14" fill="${c}">${txt}</text>`;
+  const ys=[Y(last.av),Y(last.cap),Y(last.dem)].map(v=>v);if(Math.abs(ys[0]-ys[1])<16)ys[1]=ys[0]-16;if(Math.abs(ys[2]-ys[0])<16)ys[2]=ys[0]+16;if(Math.abs(ys[2]-ys[1])<16)ys[2]=ys[1]-16;
+  sv.innerHTML=g+`<path d="${area}" fill="var(--g)" opacity=".18"/>`+sh+`<path d="${ln('cap')}" fill="none" stroke="var(--g)" stroke-width="2" stroke-dasharray="6 5"/><path d="${ln('av')}" fill="none" stroke="var(--g)" stroke-width="3"/><path d="${ln('dem')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+lbl(ys[0]+5,'Nguồn khả dụng','var(--g)')+lbl(ys[1]+5,'Nguồn + bù','var(--g)')+lbl(ys[2]+5,'Nhu cầu','var(--ink)')+(W<520?`<text x="${m.l+6}" y="${H-m.b-8}" font-size="13" fill="var(--mut)">Xanh: nguồn; đen: nhu cầu; đỏ: thiếu</text>`:'')+`<text x="${W-m.r}" y="${H-12}" text-anchor="end" font-size="13" fill="var(--mut)">ngày</text>`;
+}
+const ro8=new ResizeObserver(draw);ro8.observe(sf);
+$('#simC').addEventListener('input',e=>{P[e.target.id.slice(3)]=+e.target.value;sim()});
+$('#scen').addEventListener('click',e=>{const b=e.target.closest('button');if(b){P={...SC[+b.dataset.k][1]};sim()}});
+$('#simT').addEventListener('click',e=>{const h=e.target.closest('th');if(!h)return;const k=h.dataset.k;sortD=sortK===k?-sortD:1;sortK=k;sim()});
+sim();
+
+/* ---------- slide 9: PM3 ---------- */
+let pf='all',pi=0,p9=0;
+$('#ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${60+46*Math.sin(a)}" y1="${60-46*Math.cos(a)}" x2="${60+52*Math.sin(a)}" y2="${60-52*Math.cos(a)}" stroke="var(--g)" stroke-width="3"/>`}).join('');
+const t0=6.5,t1=17;
+$('#pmTl').innerHTML='<div class="now" id="pmNow"></div>'+PM.map((p,i)=>`<button data-p="${i}" style="left:${(p[1]-t0)/(t1-t0)*100}%" aria-label="${p[0]}"><span>${i%2&&innerWidth<600?'':p[0]}</span></button>`).join('');
+function pm(i){pi=i;const p=PM[i];$('#pmT').textContent=p[0];$('#pmD').textContent=p[4]+' ĐĐK: '+p[5];
+  const h=p[1];$('#hh').style.transform=`rotate(${(h%12)*30}deg)`;$('#mh').style.transform=`rotate(${(h%1)*360}deg)`;
+  $('#pmNow').style.left=((h-t0)/(t1-t0)*100)+'%';
+  $$('#pmTl button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  $$('#pmTab tbody tr').forEach(r=>r.classList.toggle('hl',+r.dataset.p===i))}
+function rpm(){$('#pmTab tbody').innerHTML=PM.map((p,i)=>[p,i]).filter(([p])=>pf==='all'||p[3]===pf).map(([p,i])=>`<tr data-p="${i}" style="cursor:pointer"><td><b>${p[0]}</b></td><td>${p[2]}</td><td>${p[4]}</td><td>${p[5]}</td></tr>`).join('');pm(pi)}
+$('#pmTl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){clearInterval(p9);pm(+b.dataset.p)}});
+$('#pmTab').addEventListener('click',e=>{const r=e.target.closest('tr[data-p]');if(r){clearInterval(p9);pm(+r.dataset.p)}});
+$$('#s9f,[data-f]').forEach(b=>b.onclick=()=>{pf=b.dataset.f;$$('[data-f]').forEach(x=>x.classList.toggle('on',x===b));rpm()});
+$('#play9').onclick=()=>{clearInterval(p9);let k=0;pm(0);p9=setInterval(()=>{k++;if(k>=PM.length){clearInterval(p9);return}pm(k)},1400)};
+rpm();
+
+/* ---------- slide 10: giai đoạn ---------- */
+$('#ph').innerHTML=PH.map((p,i)=>`<button data-h="${i}">${p[0]}</button>`).join('');
+function sp(i){$$('#ph button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#phH').textContent=PH[i][0];$('#phL').innerHTML=PH[i][1].map(x=>`<li>${x}</li>`).join('');
+ $('#phB').innerHTML=PH.map((p,j)=>`<div class="bar"><span>${p[0]}</span><div class="trk"><i style="width:${j<i?100:j===i?60:0}%;background:${j<=i?'var(--g)':'var(--gm)'}"></i></div><b>${j<i?'Xong':j===i?'Đang':'Chờ'}</b></div>`).join('')}
+$('#ph').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sp(+b.dataset.h)});sp(0);
+
+/* ---------- slide 11 ---------- */
+$('#rec').innerHTML=REC.map((r,i)=>`<label><input type="checkbox" id="rc${i}"> ${r}</label>`).join('');
+function ring(){const n=$$('#rec input:checked').length;$('#ringA').style.strokeDashoffset=339.3*(1-n/9);$('#ringT').textContent=n+'/9'}
+$('#rec').addEventListener('change',ring);ring();
+$('#pl2').innerHTML=PL2.map(r=>`<tr><td>${r[0]}</td><td style="color:var(--mut)">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('#ct').innerHTML=CT.map(c=>`<div class="bar"><span>${c[0]}</span><div class="trk"><i class="grow" style="width:${c[1]?Math.max(12,c[1]/8*100):100}%;background:${c[1]?'var(--g)':'var(--gm)'}"></i></div><b style="font-weight:400;font-size:14px">${c[1]?c[1]+' đầu mối có số trực':'Theo danh bạ vận hành'}</b></div>`).join('');
+
+/* ---------- slide 12: ma trận ---------- */
+let rs=null,rr='';
+const ord={C:0,'C*':1,P:2,I:3};
+function raci(){
+  const rows=RACI.slice();if(rs!==null)rows.sort((a,b)=>ord[a.v[rs]]-ord[b.v[rs]]||a.i-b.i);
+  const t=$('#raci');t.className='raci'+(rr?' f'+rr:'');
+  t.innerHTML=`<thead><tr><th>Công việc</th>${COLS.map((c,j)=>`<th class="s${rs===j?' col':''}" data-c="${j}" title="Sắp xếp theo ${c}">${c}${rs===j?' ▼':''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r.name}</td>${r.v.map((v,j)=>`<td${rs===j?' class="col"':''}><span class="r ${v[0]}" title="${COLS[j]}: ${v}">${v}</span></td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('#rsum').innerHTML=COLS.map((c,j)=>{const o=cnt(j);return `<div class="bar"><span>${c}</span>${stack(o,13)}<b style="font-weight:400;font-size:14px;white-space:nowrap">${o.C} C · ${o.P} P · ${o.I} I</b></div>`}).join('');
+  $$('#rf button').forEach(b=>b.classList.toggle('on',b.dataset.r===rr&&rr!==''||(b.dataset.r===''&&rr==='')));
+}
+$('#raci').addEventListener('click',e=>{const h=e.target.closest('th[data-c]');if(h){rs=+h.dataset.c;raci()}});
+$('#rf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r==='sort0'){rs=null}else rr=b.dataset.r;raci()});
+raci();
+}
+</script>
+
+</body>
+</html>
