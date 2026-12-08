@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -109,7 +109,32 @@ tr.hl td{background:var(--gl)}
 .bar{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
 .trk{height:16px;border-radius:8px;background:var(--gl);overflow:hidden;display:flex}
 .trk i{display:block;height:100%;transition:width .5s}
-.grow{animation:grow 1s cubic-bezier(.2,.7,.2,1) both}
+.open .grow{animation:grow 1s cubic-bezier(.2,.7,.2,1) both}
+.logo{display:flex;align-items:center;background:#fff;border-radius:8px;padding:3px 8px;height:42px;flex:none;box-shadow:0 0 0 1px #ffffff55}
+.logo img{height:36px;width:auto;display:block}
+.hvw{position:relative}
+.hvw>:first-child{transition:opacity .45s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.rg:not(.open) .hvw>:first-child{opacity:0;transform:translateY(16px) scale(.98);pointer-events:none}
+.hh{position:absolute;inset:0;min-height:56px;display:grid;place-content:center;justify-items:center;gap:4px;border:2px dashed var(--gm);border-radius:10px;background:repeating-linear-gradient(135deg,var(--gl) 0 10px,transparent 10px 20px);color:var(--gd);font-size:16px;transition:opacity .3s;pointer-events:none}
+.open .hh{opacity:0}
+.hh svg{width:28px;height:28px;fill:var(--g);animation:nud 1.4s ease-in-out infinite}
+@keyframes nud{50%{transform:translate(5px,5px)}}
+.ht::after{content:"Di chuột vào để xem"}
+@media(hover:none){.ht::after{content:"Chạm để xem"}}
+.rg{outline:none;transition:border-color .3s,box-shadow .3s}
+.rg:focus-visible{box-shadow:0 0 0 3px var(--gm)}
+.panel.open{border-color:var(--g)}
+.open tbody tr{animation:rowin .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rowin{from{opacity:0;transform:translateX(-18px)}}
+.open .fig svg{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;transform-origin:50% 100%}
+@keyframes rise{from{opacity:0;transform:scaleY(.15)}}
+.odw{display:inline-flex;height:1.15em;line-height:1.15em;overflow:hidden;vertical-align:bottom;white-space:nowrap}
+.odw,.odw span{font:inherit!important;color:inherit!important;letter-spacing:inherit}
+.odw>span{display:block;height:1.15em}
+.od{overflow:hidden}
+.odc{display:block;transform:translateY(0);transition:transform 1.3s cubic-bezier(.15,.75,.2,1) calc(var(--k)*90ms)}
+.odc span{display:block;height:1.15em;text-align:center}
+.go .odc{transform:translateY(calc(-1.15em * (20 + var(--d))))}
 @keyframes grow{from{transform:scaleX(0)}}
 .fun{display:grid;gap:8px}
 .fun div{transform-origin:left;background:var(--g);color:var(--bg);border-radius:8px;padding:8px 12px;font-size:16px}
@@ -189,6 +214,7 @@ svg text{font-family:var(--f);paint-order:stroke;stroke:var(--bg);stroke-width:4
 
 <div id="app">
 <header class="top">
+  <span class="logo"><img src="data:image/jpeg;base64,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" alt="PV GAS"></span>
   <button id="home" title="Về trang tổng quan (chuột phải hoặc Esc)">Tổng quan</button>
   <div class="ttl" id="ttl">Quy trình lập kế hoạch nguồn – nhu cầu khí và phối hợp BDSC</div>
   <button id="prev" aria-label="Slide trước">‹</button>
@@ -377,12 +403,12 @@ svg text{font-family:var(--f);paint-order:stroke;stroke:var(--bg);stroke-width:4
 <div class="wrap">
   <div class="sh"><span class="sec">Mục VIII.3 và VIII.5</span><h2 id="simH">Mô phỏng cân đối nguồn – nhu cầu trong đợt BDSC</h2><p class="lead">Chọn kịch bản hoặc kéo thanh trượt. Biểu đồ, chỉ số và bảng cập nhật ngay.</p></div>
   <div class="seg" id="scen"></div>
-  <div class="kpis" id="simK"></div>
+  <div class="rv"><div class="kpis" id="simK"></div>
   <div class="two" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
     <div class="panel"><div class="fig" id="simF"><svg id="simS"></svg></div>
       <p class="note">Đơn vị quy ước, số liệu minh họa. Không phải số liệu vận hành thực tế.</p></div>
     <div class="panel ctl" id="simC"></div>
-  </div>
+  </div></div>
   <div class="two" style="margin-top:16px">
     <div class="panel"><h3>Cân đối theo giai đoạn</h3><div class="scroll"><table id="simT"></table></div></div>
     <div class="panel"><h3>Đầu ra tối thiểu của kế hoạch</h3><ul class="b"><li>Bảng cân đối nguồn – nhu cầu theo kỳ</li><li>Danh mục giả định và giới hạn</li><li>Lịch BDSC tích hợp</li><li>Sản lượng/công suất dự kiến giảm</li><li>Phương án cấp khí trong BDSC, nguồn bù</li><li>Nội dung cần cấp có thẩm quyền quyết định</li></ul>
@@ -510,14 +536,14 @@ const hooks={};
 function go(i,mode,org){
   i=Math.max(0,Math.min(N-1,i)); if(i===cur)return;
   const o=slides[cur], s=slides[i];
-  o.classList.remove('on','fr','fl','zm','bk');
+  o.classList.remove('on','fr','fl','zm','bk');o.querySelectorAll('.open').forEach(x=>x.classList.remove('open'));
   s.classList.remove('fr','fl','zm','bk');
   if(org){s.style.setProperty('--ox',org[0]+'px');s.style.setProperty('--oy',org[1]+'px')}
   void s.offsetWidth;
   s.classList.add('on',mode||(i>cur?'fr':'fl'));
   s.scrollTop=0; cur=i; ui();
   if(i===0&&lastTile)lastTile.focus({preventScroll:true}); else s.focus({preventScroll:true});
-  hooks[i]&&hooks[i]();
+  hooks[i]&&hooks[i]();enter(s);
 }
 function ui(){
   $('#cnt').textContent=(cur+1)+' / '+N;
@@ -560,7 +586,7 @@ $('#units').innerHTML=UNITS.map((u,i)=>`<button data-u="${i}">${u[0]}</button>`)
 function su(i){const u=UNITS[i];$$('#units button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#uname').textContent=u[0]+': '+u[1];$('#ulist').innerHTML=u[3].map(x=>`<li>${x}</li>`).join('');const o=cnt(u[2]);
  $('#ubars').innerHTML=[['Chủ trì (C)','C','var(--g)'],['Phối hợp (P)','P','var(--gm)'],['Nhận thông tin (I)','I','color-mix(in srgb,var(--g) 30%,var(--bg))']].map(r=>`<div class="bar"><span>${r[0]}</span><div class="trk"><i class="grow" style="width:${o[r[1]]/13*100}%;background:${r[2]}"></i></div><b>${o[r[1]]}</b></div>`).join('');
  $('#ucmp').innerHTML=UNITS.map(x=>[x,cnt(x[2]).C]).sort((a,b)=>b[1]-a[1]).map(([x,c])=>`<div class="bar"${x===u?' style="font-weight:700"':''}><span>${x[0]}</span><div class="trk"><i class="grow" style="width:${c/mxC*100}%;background:${x===u?'var(--g)':'var(--gm)'}"></i></div><b>${c}</b></div>`).join('')}
-$('#units').addEventListener('click',e=>{const b=e.target.closest('button');if(b)su(+b.dataset.u)});su(0);
+$('#units').addEventListener('click',e=>{const b=e.target.closest('button');if(b){su(+b.dataset.u);rollIn($('#ubars'));rollIn($('#ucmp'))}});su(0);
 
 /* ---------- slide 5: trình tự ---------- */
 $('#st5').innerHTML=ST5.map((s,i)=>`<button class="step" data-s="${i}"><span class="dot">${i+1}</span><span><b>${s[0]}</b><p>${s[1]}</p></span></button>`).join('');
@@ -587,7 +613,7 @@ function rgantt(){
   $$('#gSep,#gSync,#gBad').forEach(b=>b.classList.toggle('on',PRE[b.id].join()===gs.join()));
 }
 $('#gctl').addEventListener('input',e=>{const i=+e.target.id.slice(2);gs[i]=+e.target.value;rgantt()});
-$$('#gSep,#gSync,#gBad').forEach(b=>b.onclick=()=>{gs=PRE[b.id].slice();rgantt()});
+$$('#gSep,#gSync,#gBad').forEach(b=>b.onclick=()=>{gs=PRE[b.id].slice();rgantt();rollIn($('#gDays').closest('.kpis'))});
 rgantt();
 
 /* ---------- slide 7 ---------- */
@@ -635,7 +661,7 @@ function draw(){
 }
 const ro8=new ResizeObserver(draw);ro8.observe(sf);
 $('#simC').addEventListener('input',e=>{P[e.target.id.slice(3)]=+e.target.value;sim()});
-$('#scen').addEventListener('click',e=>{const b=e.target.closest('button');if(b){P={...SC[+b.dataset.k][1]};sim()}});
+$('#scen').addEventListener('click',e=>{const b=e.target.closest('button');if(b){P={...SC[+b.dataset.k][1]};sim();rollIn($('#simK'))}});
 $('#simT').addEventListener('click',e=>{const h=e.target.closest('th');if(!h)return;const k=h.dataset.k;sortD=sortK===k?-sortD:1;sortK=k;sim()});
 sim();
 
@@ -644,7 +670,7 @@ let pf='all',pi=0,p9=0;
 $('#ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${60+46*Math.sin(a)}" y1="${60-46*Math.cos(a)}" x2="${60+52*Math.sin(a)}" y2="${60-52*Math.cos(a)}" stroke="var(--g)" stroke-width="3"/>`}).join('');
 const t0=6.5,t1=17;
 $('#pmTl').innerHTML='<div class="now" id="pmNow"></div>'+PM.map((p,i)=>`<button data-p="${i}" style="left:${(p[1]-t0)/(t1-t0)*100}%" aria-label="${p[0]}"><span>${i%2&&innerWidth<600?'':p[0]}</span></button>`).join('');
-function pm(i){pi=i;const p=PM[i];$('#pmT').textContent=p[0];$('#pmD').textContent=p[4]+' ĐĐK: '+p[5];
+function pm(i){pi=i;const p=PM[i];roll($('#pmT'),p[0]);$('#pmD').textContent=p[4]+' ĐĐK: '+p[5];
   const h=p[1];$('#hh').style.transform=`rotate(${(h%12)*30}deg)`;$('#mh').style.transform=`rotate(${(h%1)*360}deg)`;
   $('#pmNow').style.left=((h-t0)/(t1-t0)*100)+'%';
   $$('#pmTl button').forEach((b,j)=>b.classList.toggle('on',j===i));
@@ -660,7 +686,7 @@ rpm();
 $('#ph').innerHTML=PH.map((p,i)=>`<button data-h="${i}">${p[0]}</button>`).join('');
 function sp(i){$$('#ph button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#phH').textContent=PH[i][0];$('#phL').innerHTML=PH[i][1].map(x=>`<li>${x}</li>`).join('');
  $('#phB').innerHTML=PH.map((p,j)=>`<div class="bar"><span>${p[0]}</span><div class="trk"><i style="width:${j<i?100:j===i?60:0}%;background:${j<=i?'var(--g)':'var(--gm)'}"></i></div><b>${j<i?'Xong':j===i?'Đang':'Chờ'}</b></div>`).join('')}
-$('#ph').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sp(+b.dataset.h)});sp(0);
+$('#ph').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sp(+b.dataset.h);rollIn($('#phB'))}});sp(0);
 
 /* ---------- slide 11 ---------- */
 $('#rec').innerHTML=REC.map((r,i)=>`<label><input type="checkbox" id="rc${i}"> ${r}</label>`).join('');
@@ -682,6 +708,43 @@ function raci(){
 $('#raci').addEventListener('click',e=>{const h=e.target.closest('th[data-c]');if(h){rs=+h.dataset.c;raci()}});
 $('#rf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r==='sort0'){rs=null}else rr=b.dataset.r;raci()});
 raci();
+
+/* ---------- số quay vòng ---------- */
+function roll(el,t){
+  if(!el)return;
+  if(t===undefined)t=el.querySelector('.odw')?el.dataset.v:el.textContent.trim();
+  el.dataset.v=t;el.setAttribute('aria-label',t);
+  if(!/\d/.test(t)){el.textContent=t;return}
+  const col='01234567890123456789012345678901'.split('').map(x=>`<span>${x}</span>`).join('');
+  const ch=[...t];let k=0;
+  el.innerHTML='<span class="odw" aria-hidden="true">'+ch.map(c=>/\d/.test(c)?`<span class="od"><span class="odc" style="--d:${c};--k:${k++}">${col}</span></span>`:`<span>${c===' '?' ':c.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('')+'</span>';
+  void el.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelector('.odw').classList.add('go')));
+}
+const RS='.kpi .v,.bar b';
+function rollIn(root){if(!root||!root.closest('.open'))return;(root.matches(RS)?[root]:[...root.querySelectorAll(RS)]).forEach(e=>{const t=e.textContent.trim();if(t.length<=12)roll(e,t)})}
+function enter(s){s.querySelectorAll('.rev .y').forEach(e=>roll(e));if(s===slides[0])setTimeout(()=>$$('.tile .n').forEach(e=>roll(e)),250)}
+$$('.tile').forEach(t=>t.addEventListener('mouseenter',()=>roll(t.querySelector('.n'))));
+
+/* ---------- biểu đồ, bảng hiện khi di chuột ---------- */
+const HV='.slide:not(:first-child) .scroll,.bars,.fun,.gantt,.fig,.kpis';
+$$(HV).forEach(el=>{
+  const w=document.createElement('div');w.className='hvw';el.before(w);w.append(el);
+  const h=document.createElement('div');h.className='hh';h.setAttribute('aria-hidden','true');
+  h.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 2l14 11-6.2.9 3.7 7.3-2.6 1.3-3.6-7.4L5 19z"/></svg><span class="ht"></span>';
+  w.append(h);(w.closest('.rv')||w.closest('.panel'))?.classList.add('rg');
+});
+function reveal(r){
+  r.querySelectorAll('tbody').forEach(tb=>[...tb.rows].forEach((t,i)=>t.style.animationDelay=Math.min(i,14)*40+'ms'));
+  rollIn(r);
+}
+$$('.rg').forEach(r=>{
+  if(!r.hasAttribute('tabindex'))r.tabIndex=0;
+  const on=()=>{if(r.classList.contains('open'))return;r.classList.add('open');reveal(r)};
+  r.addEventListener('mouseenter',on);r.addEventListener('focusin',on);r.addEventListener('click',on);
+  r.addEventListener('mouseleave',()=>r.classList.remove('open'));
+  r.addEventListener('focusout',e=>{if(!r.contains(e.relatedTarget)&&!r.matches(':hover'))r.classList.remove('open')});
+});
+enter(slides[0]);
 }
 </script>
 
