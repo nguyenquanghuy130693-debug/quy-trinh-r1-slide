@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Mô phỏng 3D diễn tập ứng cứu rò rỉ LNG tại cầu cảng: nghe lệnh trưởng ca qua bộ đàm, chọn hành động, chấm điểm.">
+<meta property="og:title" content="Diễn tập ứng cứu rò rỉ LNG tại cầu cảng">
+<meta property="og:description" content="Nghe lệnh trưởng ca qua bộ đàm, chọn đúng hành động, nhận điểm ngay trên điện thoại.">
+<title>Diễn tập ứng cứu rò rỉ LNG tại cầu cảng</title>
+<link rel="icon" href="logo.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="s-start">
+<canvas id="c" aria-label="Mô phỏng 3D cầu cảng LNG. Kéo để xoay, chụm hai ngón để phóng to."></canvas>
+<div id="tags" aria-hidden="true"></div>
+
+<header id="bar">
+  <img src="logo.jpg" alt="Petrovietnam PV GAS" width="165" height="140">
+  <div class="ttl"><strong id="t1">Diễn tập rò rỉ LNG cầu cảng</strong><strong id="t2"></strong><span id="phase">Kho cảng LNG</span></div>
+  <div id="clock" hidden><small>Từ lúc rò rỉ</small><b>00:00</b></div>
+  <button id="bLog" class="ib" aria-label="Nhật ký diễn biến" hidden><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg></button>
+  <button id="bSnd" class="ib" aria-label="Tắt tiếng" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+  <i id="prog"></i>
+</header>
+
+<section id="panel" aria-label="Bộ đàm">
+  <div class="who"><i class="mic"></i><span id="who"></span><em class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></em><span id="timer" hidden></span><button id="skip">Bỏ qua</button></div>
+  <p id="txt" aria-live="polite"></p>
+  <p id="hint" hidden></p>
+  <div id="opts"></div>
+  <div id="why" hidden><b>Vì sao</b><p></p><cite></cite></div>
+</section>
+
+<section id="start" class="card">
+  <div class="in">
+  <h1>Diễn tập ứng cứu rò rỉ LNG tại cầu cảng</h1>
+  <p class="lead">Nghe lệnh trưởng ca qua bộ đàm, chọn đúng 1 trong 5 hành động. Trả lời càng nhanh, điểm càng cao.</p>
+  <form id="form" novalidate>
+    <label for="fn">Họ và tên</label>
+    <input id="fn" name="name" autocomplete="name" maxlength="60" required aria-describedby="fnE">
+    <p id="fnE" class="err" hidden>Nhập họ và tên để ghi vào phiếu kết quả.</p>
+    <label for="fu">Ca, đơn vị <span>(không bắt buộc)</span></label>
+    <input id="fu" name="unit" maxlength="60" autocomplete="organization">
+    <fieldset><legend>Vị trí tham gia</legend><div id="roles"></div></fieldset>
+    <button class="btn" type="submit" id="go">Bắt đầu diễn tập</button>
+    <button class="btn ghost" type="button" id="test">Nghe thử bộ đàm</button>
+    <p id="load" class="note"></p>
+  </form>
+  <details><summary>Cách chấm điểm</summary><div id="rule"></div></details>
+  <details><summary>Căn cứ</summary><ul class="src">
+    <li>Trình tự và nội dung lệnh: KCTV.CAM.04.703 Rev.01 (30/03/2026), mục V, VI.2, VII.2, VIII.3 và IX.</li>
+    <li>Nguyên tắc phun phân tán của đường lăng: KCTV.CAM.04.705 Rev.01 (30/03/2026), mục 5.4 bước 15.</li>
+    <li>Màn nước ADV-00401, foam ADV-01001: KCTV.VH.491 Rev.02 (19/08/2025), mục 1.6, 1.8, 4.1.4 và 4.1.6.</li>
+    <li>Xe nước, xe bột: KCTV.HD.9590 Rev.01 (16/03/2026), mục 4.1.1 và 4.2.7.</li>
+    <li>Bốn phương án sai của mỗi lệnh, thang điểm, vị trí người và xe trong mô phỏng do người soạn bài đặt ra, không có trong quy trình.</li>
+  </ul></details>
+  </div>
+</section>
+
+<section id="log" class="card" hidden><div class="in"><div class="hd"><h2>Nhật ký diễn biến</h2><button class="ib" id="logX" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><ol id="logL"></ol><button class="btn ghost" id="quit">Thoát bài diễn tập</button></div></section>
+
+<main id="res" hidden></main>
+<div id="fade"></div>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

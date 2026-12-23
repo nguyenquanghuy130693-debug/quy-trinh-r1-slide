@@ -1,0 +1,7 @@
+{
+  "name": "dien-tap-ro-ri-lng",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "@fontsource/be-vietnam-pro": "^5.0.0", "esbuild": "^0.25.0", "three": "0.160.0" }
+}
