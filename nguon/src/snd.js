@@ -16,8 +16,8 @@ export function unlock(){el.src=SILENT;el.play().catch(()=>{});
   his=nz('bandpass',3800,.8);wtr=nz('lowpass',1100,.4)}
 let sirenOn=0;export const siren=v=>sirenOn=v;
 // mức tiếng nền, tự hạ khi có người nói
-export function ambient(leak,water){if(!ctx)return;const talk=!!fin,t=ctx.currentTime,s=(g,v)=>g.gain.setTargetAtTime(v,t,.25);
-  s(sir,sirenOn*(talk?.006:.035));s(his,leak*(talk?.012:.045));s(wtr,water*(talk?.03:.11))}
+export function ambient(leak,water){if(!ctx)return;const talk=!!fin,t=ctx.currentTime,s=(g,v)=>g.gain.setTargetAtTime(v,t,talk?.08:.25);
+  s(sir,sirenOn*(talk?.002:.035));s(his,leak*(talk?.004:.045));s(wtr,water*(talk?.01:.11))}
 export function mute(v){muted=v;el.muted=v;if(amb)amb.gain.value=v?0:1}
 export function play(id){stop();return new Promise(res=>{let g;const done=()=>{if(fin!==done)return;fin=null;clearTimeout(g);el.onended=el.onerror=null;res()};fin=done;
   const slow=()=>{clearTimeout(g);g=setTimeout(done,S.dur(id)*1000+300)};

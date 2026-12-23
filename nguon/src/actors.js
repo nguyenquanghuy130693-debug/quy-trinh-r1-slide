@@ -118,5 +118,18 @@ export const gateL=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(60+s*
 export const frost=new THREE.Mesh(new THREE.TorusGeometry(.48,.13,10,22),M.frost);frost.position.set(-8,1,-172.8);scene.add(frost);
 // bảng ESD Auxiliary console
 {const p=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.15),new THREE.MeshStandardMaterial({roughness:.6,map:ctex(512,392,(x,w,h)=>{x.fillStyle='#f4f7fa';x.fillRect(0,0,w,h);x.fillStyle='#c4151b';x.fillRect(0,0,w,84);x.fillStyle='#fff';x.textAlign='center';x.font='700 42px "Be Vietnam Pro",sans-serif';x.fillText('EMERGENCY STOP',w/2,57);['Kho LNG','Kho lạnh','Kho định áp'].forEach((t,i)=>{const a=88+i*168;x.fillStyle='#f2c200';x.beginPath();x.arc(a,205,64,0,7);x.fill();x.fillStyle='#d01a1a';x.beginPath();x.arc(a,205,46,0,7);x.fill();x.fillStyle='#142238';x.font='600 27px "Be Vietnam Pro",sans-serif';x.fillText(t,a,325)})})}));p.position.set(-39.86,1.42,-27);p.rotation.y=PI/2;scene.add(p)}
-// tàu và bờ: người vận hành van
-export const adv=[[29.5,-169.6,'ADV-01001'],[-4.7,-158,'ADV-00401']].map(([x,z,t])=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.3),new THREE.MeshStandardMaterial({map:signTex(t,'#ffffff','#c4151b')}));p.position.set(x,1.5,z+.42);scene.add(p);const w=new THREE.Mesh(vc([[new THREE.TorusGeometry(.26,.035,8,20),0xf2c200,0,0,0],[G.box(.5,.03,.03),0xf2c200],[G.box(.03,.5,.03),0xf2c200]]),TM);w.position.set(x,.85,z+.5);scene.add(w);return w});
+// hai van xả ADV ngoài cầu cảng: mở từ phòng điều khiển, biển trạng thái đổi theo
+const stTex=[['VAN ĐÓNG','#5b6b7c'],['ĐANG MỞ','#0e8a4a']].map(([t,c])=>signTex(t,c,'#ffffff'));
+const plate=(w,h,x,y,z,map)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map,roughness:.6}));p.position.set(x,y,z);scene.add(p);return p};
+const adv=[[29.5,-169.6,'ADV-01001'],[-4.7,-158,'ADV-00401']].map(([x,z,t])=>{plate(1.5,.3,x,1.5,z+.42,signTex(t,'#ffffff','#c4151b'));const s=plate(1.5,.3,x,1.82,z+.42,stTex[0]);
+  const w=new THREE.Mesh(vc([[new THREE.TorusGeometry(.26,.035,8,20),0xf2c200,0,0,0],[G.box(.5,.03,.03),0xf2c200],[G.box(.03,.5,.03),0xf2c200]]),TM);w.position.set(x,.85,z+.5);scene.add(w);return s});
+// bảng ADV trên màn hình lớn phòng điều khiển (minh họa, không phải giao diện DCS thật)
+const on=[false,false],hit=[false,false],F=(w,s)=>`${w} ${s}px "Be Vietnam Pro",sans-serif`;
+const hmi=x=>{const W=1024,H=560;x.fillStyle='#0b2f5c';x.fillRect(0,0,W,H);x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#fff';x.font=F(600,42);x.fillText('Màn hình DCS: van xả ADV cầu cảng',34,66);
+  [['ADV-01001','Foam hố thu gom','HS-01001A'],['ADV-00401','Màn nước','HS-00401']].forEach(([v,n,h],i)=>{const X=34+i*486,o=on[i];x.fillStyle='#fff';x.beginPath();x.roundRect(X,100,470,426,18);x.fill();
+    x.fillStyle='#0b2f5c';x.font=F(600,58);x.fillText(v,X+28,172);x.fillStyle='#43566b';x.font=F(400,38);x.fillText(n,X+28,226);
+    x.fillStyle=o?'#0e8a4a':'#5b6b7c';x.beginPath();x.roundRect(X+28,254,414,96,12);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font=F(600,54);x.fillText(o?'ĐANG MỞ':'ĐÓNG',X+235,321);
+    x.fillStyle=hit[i]?'#ffd23f':'#1167c2';x.beginPath();x.roundRect(X+28,384,414,112,56);x.fill();x.fillStyle=hit[i]?'#0b2f5c':'#fff';x.font=F(600,54);x.fillText(h,X+235,459);x.textAlign='left'})};
+const hTex=ctex(1024,560,hmi);{const p=new THREE.Mesh(new THREE.PlaneGeometry(4.02,2.2),new THREE.MeshBasicMaterial({map:hTex,toneMapped:false}));p.position.set(-33.5,3,-36.62);scene.add(p)}
+// i: 0 là ADV-01001, 1 là ADV-00401
+export function setAdv(i,open,press=false){on[i]=open;hit[i]=press;adv[i].material.map=stTex[+open];hmi(hTex.image.getContext('2d'));hTex.needsUpdate=true}

@@ -22,7 +22,9 @@ Kết quả gửi về hộp thư của tài khoản đã triển khai. Google g
 
 - KCTV.CAM.04.703 Rev.01 (30/03/2026), mục V, VI.2, VII.2, VIII.3, IX: trình tự và nội dung lệnh.
 - KCTV.CAM.04.705 Rev.01 (30/03/2026), mục 5.4 bước 15: nguyên tắc phun phân tán của đường lăng.
-- KCTV.VH.491 Rev.02 (19/08/2025), mục 1.6, 1.8, 4.1.4, 4.1.6: màn nước, foam.
+- KCTV.VH.491 Rev.02 (19/08/2025), mục 1.6, 1.8, 4.1.3, 4.1.4, 4.1.6, 4.2.1: màn nước, foam, súng phun và các nút HS trên màn hình DCS.
+
+Trong bài này, ADV-01001 và ADV-00401 do phòng điều khiển mở từ màn hình DCS. Bước 13 của 703 ghi trách nhiệm chung là "VHV, tiểu đội PCCC".
 - KCTV.HD.9590 Rev.01 (16/03/2026), mục 4.1.1, 4.2.7: xe bột, xe nước.
 
 Phương án sai, thang điểm, vị trí người và xe trong mô phỏng do người soạn bài đặt ra, không có trong quy trình.

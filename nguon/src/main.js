@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id),cfg=window.DRILL_CONFIG,el=(t,c,x)=>{con
 const body=document.body,panel=$('panel'),STOP=Symbol('dừng');
 let run=0,g=null;
 // mã thiết bị không bị ngắt dòng
-export const rich=(e,t)=>{e.replaceChildren(...t.split(/([A-Z]{2,}(?:-[A-Z0-9]+)+(?: A\/B)?|\d+ giây|\d+(?:,\d+)? tấn\/giờ)/).filter(Boolean).map((x,i)=>/^([A-Z]{2,}-|\d)/.test(x)?el('span','nb',x):x));return e};
+export const rich=(e,t)=>{e.replaceChildren(...t.split(/([A-Z]{2,}(?:-[A-Z0-9]+)+(?: A\/B| M[AB])?|\d+ giây|\d+(?:,\d+)? tấn\/giờ)/).filter(Boolean).map((x,i)=>/^([A-Z]{2,}-|\d)/.test(x)?el('span','nb',x):x));return e};
 const wait=ms=>new Promise(r=>setTimeout(r,TEST?Math.min(ms,20):ms));
 const chk=id=>{if(id!==run)throw STOP};
 export const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -58,7 +58,9 @@ async function order(o){const r=run,mine=g.role==='all'||g.role===o.role,i=ORDER
   const late=a&&!(a.ok&&a.tries.length===1);
   clear();
   if(late){$('why').hidden=false;rich($('why').children[0],'Đáp án đúng: '+o.opts[0]);rich($('why').children[1],o.why);$('why').children[2].textContent='Nguồn: '+o.src}
+  const key=st.KEY[o.q];if(key)key();
   if(!o.noack)await line('ack_'+o.role,o.role,ACK[o.role].txt);
+  if(key){await wait(700);chk(r)}
   st.ACT[o.q]&&st.ACT[o.q]();st.shot(o.fxshot||o.loc);
   await line(o.q+'_rep',o.rep.who,o.rep.txt);
   await wait(late?3500:1100);chk(r)}
