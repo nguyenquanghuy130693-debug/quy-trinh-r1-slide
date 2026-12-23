@@ -27,6 +27,8 @@ Kết quả gửi về hộp thư của tài khoản đã triển khai. Google g
 Trong bài này, ADV do phòng điều khiển mở từ màn hình DCS: màn nước ADV-00401 trước, foam ADV-01001 sau, theo KCTV.VH.491 mục 4.1.4. Bước 2 và bước 13 của 703 ghi foam trước. Bước 13 của 703 ghi trách nhiệm chung là "VHV, tiểu đội PCCC".
 - KCTV.HD.9590 Rev.01 (16/03/2026), mục 4.1.1, 4.2.7: xe bột, xe nước.
 
+Tàu LNG ở lại cầu, không tháo cần nhập, tàu lai chỉ trực hỗ trợ: theo yêu cầu của người phụ trách bài, vì sự cố đã được kiểm soát.
+
 Phương án sai, thang điểm, vị trí người và xe trong mô phỏng do người soạn bài đặt ra, không có trong quy trình.
 
 ## Sửa kịch bản, dựng lại trang

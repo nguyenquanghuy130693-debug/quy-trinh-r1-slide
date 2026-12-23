@@ -83,7 +83,7 @@ export const FLOW = [
       'Kích hoạt HS-00401 MA và HS-00401 MB trên màn hình DCS, hướng hai súng phun nước vào giữa tàu và bờ',
       'Kích hoạt HS-01001A mở foam trước, đợi foam phủ kín hố thu gom rồi mới mở màn nước',
       'Yêu cầu VHV Jetty ra tại ADV-00401 kéo van tay, phòng điều khiển chờ báo lại',
-      'Kích hoạt HS-00401 trong giây lát để thử, sau đó đóng ADV-00401 cho tàu dễ quan sát khi rời cầu'],
+      'Kích hoạt HS-00401 trong giây lát để thử, sau đó đóng ADV-00401 cho tàu dễ quan sát cầu cảng'],
     why: 'Phòng điều khiển mở ADV-00401 bằng HS-00401 trên màn hình DCS để phân tán nồng độ LNG và cách ly giữa tàu và bờ. Mở màn nước trước, sau đó mới kích hoạt foam. HS-00401 MA và HS-00401 MB là súng phun nước, không phải màn nước.',
     src: P491 + ', mục 1.8, 4.1.3 và 4.1.4; ' + P703 + ', bước 13',
     rep: { who: 'dcs', txt: 'Phòng điều khiển báo cáo: ADV-00401 đã mở, màn nước phun kín, cách ly giữa tàu và bờ.', say: 'Phòng điều khiển báo cáo. Van không không bốn không một đã mở. Màn nước phun kín, cách ly giữa tàu và bờ.' } },
@@ -177,7 +177,7 @@ export const FLOW = [
       'Chỉ gọi một tàu lai dự phòng, khi nào có cháy mới báo Cảng vụ và gọi các tàu còn lại'],
     why: 'Cảng báo Cảng vụ Hàng hải TP.HCM bản chất sự cố, yêu cầu tất cả tàu lai sẵn sàng. Tàu lai đứng ở khu vực an toàn phía đầu gió và chờ hướng dẫn.',
     src: P703 + ', mục VI.2.a(4)(5); mục VII.2.c',
-    rep: { who: 'dcs', txt: 'Đã báo Cảng vụ Hàng hải. Các tàu lai sẵn sàng, đang đứng phía đầu gió.', say: 'Đã báo Cảng vụ Hàng hải. Các tàu lai sẵn sàng, đang đứng phía đầu gió.' } },
+    rep: { who: 'dcs', txt: 'Đã báo Cảng vụ Hàng hải. Các tàu lai đang đứng phía đầu gió, trực hỗ trợ.', say: 'Đã báo Cảng vụ Hàng hải. Các tàu lai đang đứng phía đầu gió, trực hỗ trợ.' } },
 
   { ev: 'contract', ph: 2, shot: 'contract', src: P703 + ', bước 5 và bước 7', lines: [
     { who: 'nar', txt: 'Nhà thầu dừng máy móc, cô lập thiết bị và rời khu vực nguy hiểm. Tổ Hỗ trợ sản xuất, lực lượng bảo dưỡng sửa chữa tham gia đội hình ứng cứu.', say: 'Nhà thầu dừng máy móc, cô lập thiết bị và rời khu vực nguy hiểm. Tổ hỗ trợ sản xuất và lực lượng bảo dưỡng sửa chữa tham gia đội hình ứng cứu.' } ] },
@@ -359,32 +359,6 @@ export const FLOW = [
     src: P703 + ', bước 6 và bước 15; mục IX (Bảo vệ)',
     rep: { who: 'bv', txt: 'Bảo vệ báo cáo: lực lượng hỗ trợ đã vào khu vực tập kết phía đầu gió.', say: 'Bảo vệ báo cáo. Lực lượng hỗ trợ đã vào khu vực tập kết phía đầu gió.' } },
 
-  { q: 'disc', ph: 3, role: 'jetty', loc: 'arms', fxshot: 'arms', name: 'Tháo cần nhập đúng trình tự', who: 'tc',
-    txt: 'VHV Jetty, thực hiện các bước với cần nhập LDA để tàu rời cầu.',
-    say: 'Vận hành viên cầu cảng, thực hiện các bước với cần nhập để tàu rời cầu.',
-    opts: [
-      'Đóng van đường hồi hơi → làm sạch LDA → tháo LDA → báo sẵn sàng rời cầu',
-      'Tháo LDA → làm sạch LDA → đóng van đường hồi hơi → báo sẵn sàng rời cầu',
-      'Làm sạch LDA → tháo LDA → báo sẵn sàng rời cầu → đóng van đường hồi hơi',
-      'Đóng van đường hồi hơi → tháo LDA → báo sẵn sàng rời cầu → làm sạch LDA',
-      'Làm sạch LDA → đóng van đường hồi hơi → tháo LDA → báo sẵn sàng rời cầu'],
-    why: 'Trình tự 6 bước: dừng vận hành → tàu lai, cầu thang, máy tàu sẵn sàng → đóng van đường hồi hơi → làm sạch LDA → tháo LDA → rời cầu cảng.',
-    src: P703 + ', mục V (sự cố trên bờ, rò rỉ khí)',
-    rep: { who: 'jetty', txt: 'Đã đóng van đường hồi hơi, làm sạch và tháo xong các cần nhập.', say: 'Đã đóng van đường hồi hơi, làm sạch và tháo xong các cần nhập.' } },
-
-  { q: 'unberth', ph: 3, role: 'jetty', loc: 'hut', fxshot: 'shipgo', name: 'Cho tàu rời cầu', who: 'tc',
-    txt: 'VHV Jetty, phối hợp cho tàu rời cầu.',
-    say: 'Vận hành viên cầu cảng, phối hợp cho tàu rời cầu.',
-    opts: [
-      'Xác nhận LDA đã tháo, tàu lai, máy tàu sẵn sàng, rồi mới cởi dây cho tàu rời cầu',
-      'Cởi hết dây buộc trước cho nhanh, khi tàu bắt đầu trôi ra xa cầu mới gọi tàu lai tới hỗ trợ',
-      'Để tàu tự chạy máy rời cầu, yêu cầu tàu lai lui ra xa để khỏi vướng đường của tàu',
-      'Thu cầu thang và cởi dây khi còn một cần nhập đang nối, cần sẽ tự tách khi tàu ra',
-      'Giữ tàu tại cầu vì điểm rò đã cô lập, báo thuyền trưởng chuẩn bị nhập hàng trở lại'],
-    why: 'Tàu chỉ rời cầu khi LDA đã tháo và tàu lai, cầu thang, máy tàu sẵn sàng. Tàu lai, hoa tiêu chờ chỉ dẫn từ cảng và thuyền trưởng.',
-    src: P703 + ', mục V; mục VI.2.b, VI.2.c',
-    rep: { who: 'ship', txt: 'Tàu LNG đã cởi dây, tàu lai hỗ trợ, đang rời cầu.', say: 'Tàu đã cởi dây. Tàu lai hỗ trợ. Đang rời cầu.' } },
-
   { q: 'recheck', ph: 4, role: 'tf', loc: 'recon', fxshot: 'leak', name: 'Kiểm tra lại điểm rò', who: 'tc',
     txt: 'VHV TF, kiểm tra lại điểm rò, xác nhận nguồn rò rỉ đã được khống chế.',
     say: 'Vận hành viên, ti ép, kiểm tra lại điểm rò, xác nhận nguồn rò rỉ đã được khống chế.',
@@ -397,6 +371,19 @@ export const FLOW = [
     why: 'Chỉ thông báo an toàn khi nguồn rò rỉ đã được khống chế hoàn toàn. Trinh sát vẫn phải đủ 02 người và mặc quần áo cách nhiệt.',
     src: P703 + ', bước 11 và bước 16',
     rep: { who: 'tf', txt: 'Trinh sát báo cáo: không còn rò rỉ, hố thu gom phủ kín foam.', say: 'Trinh sát báo cáo. Không còn rò rỉ. Hố thu gom phủ kín bọt phôm.' } },
+
+  { q: 'hold', ph: 4, role: 'jetty', loc: 'hut', fxshot: 'arms', name: 'Giữ tàu tại cầu, tàu lai trực hỗ trợ', who: 'tc',
+    txt: 'VHV Jetty, nguồn rò rỉ đã được khống chế, thông báo cho tàu LNG và tàu lai.',
+    say: 'Vận hành viên cầu cảng, nguồn rò rỉ đã được khống chế, thông báo cho tàu hàng và tàu lai.',
+    opts: [
+      'Báo tàu giữ nguyên tại cầu, không tháo cần nhập, chưa bơm hàng; tàu lai tiếp tục trực hỗ trợ',
+      'Báo tàu tháo cần nhập, cởi dây và rời cầu ngay để đề phòng rò rỉ lại, tàu lai kéo tàu ra xa',
+      'Báo tàu bơm hàng trở lại ngay vì điểm rò đã hết và cần nhập vẫn đang nối sẵn với tàu',
+      'Báo tàu giữ nguyên tại cầu, cho tất cả tàu lai quay về bến vì sự cố đã được kiểm soát',
+      'Báo tàu tháo cần nhập trước, giữ tàu tại cầu, tàu lai cập mạn đẩy giữ tàu cho tới khi hết ca'],
+    why: 'Sự cố đã được kiểm soát nên tàu LNG giữ nguyên tại cầu, không cần tháo cần nhập và rời cầu. Tàu lai chỉ trực hỗ trợ. Tàu chỉ bơm hàng lại khi Ban Quản đốc cho phép khôi phục sản xuất.',
+    src: 'yêu cầu của người phụ trách bài diễn tập (tàu ở lại cầu, tàu lai trực hỗ trợ); ' + P703 + ', bước 16 (khôi phục sản xuất)',
+    rep: { who: 'ship', txt: 'Tàu LNG nghe rõ: tàu giữ nguyên tại cầu, cần nhập vẫn nối, chưa bơm hàng. Tàu lai đang trực hỗ trợ.', say: 'Tàu nghe rõ. Tàu giữ nguyên tại cầu, cần nhập vẫn nối, chưa bơm hàng. Tàu lai đang trực hỗ trợ.' } },
 
   { ev: 'safe', ph: 4, shot: 'cp', src: P703 + ', bước 16', lines: [
     { who: 'ch', txt: 'Sự cố đã được kiểm soát, nguồn rò rỉ đã khống chế hoàn toàn. Thông báo tình trạng an toàn của kho cảng.', say: 'Sự cố đã được kiểm soát. Nguồn rò rỉ đã khống chế hoàn toàn. Thông báo tình trạng an toàn của kho cảng.' } ] },
@@ -423,7 +410,7 @@ export const ROLE_KEYS = ['dcs', 'jetty', 'tf', 'pccc', 'bv', 'mcc', 'tn'];
 export const ROLE_DESC = {
   all: 'Trả lời mọi lệnh của trưởng ca, đủ toàn bộ quy trình từ phát hiện đến kết thúc.',
   dcs: 'Mở ADV màn nước và foam, dừng khẩn cấp, F&G, thông tin liên lạc.',
-  jetty: 'Liên lạc tàu, tháo cần, tàu rời cầu.',
+  jetty: 'Báo tàu dừng làm hàng, giữ tàu tại cầu, liên lạc tàu lai.',
   tf: 'Phát hiện rò rỉ, kiểm soát nguồn nhiệt, trinh sát.',
   pccc: 'Đội hình, xe nước, lăng A, xe bột.',
   bv: 'Sơ tán, kiểm đếm, đón lực lượng hỗ trợ, giữ hiện trường.',
