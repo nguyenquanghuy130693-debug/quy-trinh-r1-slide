@@ -17,7 +17,7 @@ export const WHO = {
   dcs: { name: 'VHV Phòng điều khiển (DCS)', short: 'VHV PĐK', col: '#0277bd' },
   jetty: { name: 'VHV Jetty (cầu cảng)', short: 'VHV Jetty', col: '#00695c' },
   mcc: { name: 'VHV MCC (điện)', short: 'VHV MCC', col: '#6a1b9a' },
-  tn: { name: 'VHV Trạm nạp LNG', short: 'VHV TN LNG', col: '#ad1457' },
+  tn: { name: 'VHV Trạm nạp', short: 'VHV TN LNG', col: '#ad1457' },
   pccc: { name: 'Tiểu đội PCCC', short: 'Tiểu đội PCCC', col: '#c62828' },
   bv: { name: 'Bảo vệ', short: 'Bảo vệ', col: '#33691e' },
 };
