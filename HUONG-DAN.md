@@ -8,15 +8,22 @@ Mở `config.js` trên GitHub, bấm biểu tượng bút chì, sửa rồi bấ
 
 ## Gửi email tự động
 
-Mặc định người thi phải tự bấm **Gửi** trong ứng dụng email. Để kết quả tự về hộp thư:
+Khi ô `tuDongGui` trong `config.js` còn trống, người thi phải tự bấm **Gửi** trong ứng dụng email. Để kết quả tự về hộp thư, làm một lần trên máy tính. Tên nút dưới đây theo giao diện tiếng Anh của Google.
 
-1. Đăng nhập Gmail sẽ nhận kết quả, mở https://script.google.com, bấm **New project**.
-2. Xóa mã có sẵn, dán toàn bộ nội dung tệp `gui-email.gs`, bấm lưu.
-3. Bấm **Deploy** > **New deployment**, chọn loại **Web app**.
-4. Mục **Execute as** chọn **Me**. Mục **Who has access** chọn **Anyone**. Bấm **Deploy** và cho phép quyền gửi email.
-5. Sao chép **Web app URL** (kết thúc bằng `/exec`), dán vào `tuDongGui` trong `config.js`, rồi lưu.
+1. Đăng nhập đúng Gmail sẽ nhận kết quả, mở https://script.google.com, bấm **New project**.
+2. Xóa mã có sẵn, dán toàn bộ nội dung tệp [gui-email.gs](gui-email.gs), bấm biểu tượng lưu.
+3. Bấm **Deploy** > **New deployment**. Bấm bánh răng cạnh **Select type**, chọn **Web app**.
+4. **Execute as** chọn **Me**. **Who has access** chọn **Anyone**. Bấm **Deploy**.
+5. Bấm **Authorize access**, chọn tài khoản. Nếu hiện cảnh báo "Google hasn't verified this app", bấm **Advanced** rồi **Go to ... (unsafe)**: đây là mã của chính mình vừa dán. Bấm **Allow**.
+6. Sao chép **Web app URL**, dạng `https://script.google.com/macros/s/.../exec`.
+7. Mở URL đó trong trình duyệt. Thấy dòng "Trạm gửi kết quả diễn tập LNG đang hoạt động." là đúng.
+8. Dán URL vào `tuDongGui` trong `config.js` rồi bấm **Commit changes**.
 
-Kết quả gửi về hộp thư của tài khoản đã triển khai. Google giới hạn số email gửi mỗi ngày cho mỗi tài khoản.
+Lưu ý:
+
+- Mã chỉ gửi thư về hộp thư của tài khoản đã triển khai, không gửi cho ai khác, không đọc thư.
+- Tài khoản Gmail thường gửi được tối đa 100 người nhận mỗi ngày qua Apps Script (https://developers.google.com/apps-script/guides/services/quotas). Vượt mức này trang tự hiện lại nút gửi bằng tay.
+- URL nằm công khai trong trang, nên người ngoài có thể gửi phiếu giả vào hộp thư. Muốn tắt: để trống `tuDongGui`, hoặc vào **Deploy** > **Manage deployments** > **Archive**.
 
 ## Căn cứ
 

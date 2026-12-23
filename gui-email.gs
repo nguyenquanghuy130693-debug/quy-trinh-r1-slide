@@ -1,5 +1,12 @@
 // Google Apps Script: nhận kết quả từ trang diễn tập và gửi về hộp thư của chính chủ tài khoản triển khai.
 // Cách dùng: xem HUONG-DAN.md, mục "Gửi email tự động".
+
+// mở URL bằng trình duyệt để biết trạm gửi còn hoạt động
+function doGet() {
+  return ContentService.createTextOutput('Trạm gửi kết quả diễn tập LNG đang hoạt động.');
+}
+
+// trang diễn tập gọi hàm này khi người thi làm xong
 function doPost(e) {
   var out = { ok: false };
   try {
