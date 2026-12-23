@@ -2,6 +2,7 @@ import {FLOW,ORDERS,PHASES,WHO,ACK,WRONG,AGAIN,ROLE_KEYS,ROLE_DESC,clips} from '
 import * as snd from './snd.js';
 import * as st from './stage.js';
 import {results} from './result.js';
+import {flush} from './store.js';
 const $=id=>document.getElementById(id),cfg=window.DRILL_CONFIG,el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const body=document.body,panel=$('panel'),STOP=Symbol('dừng');
 let run=0,g=null;
@@ -86,7 +87,6 @@ setInterval(()=>{if(g&&g.t0&&body.classList.contains('s-run'))$('clock').lastChi
 {const box=$('roles'),n=k=>k==='all'?ORDERS.length:ORDERS.filter(o=>o.role===k).length;
  for(const k of['all',...ROLE_KEYS]){const l=el('label','role'),i=el('input');i.type='radio';i.name='role';i.value=k;i.checked=k==='all';l.append(i,el('b',null,k==='all'?'Toàn ca':WHO[k].name),el('i',null,n(k)+' lệnh'),el('small',null,ROLE_DESC[k]));box.append(l)}
  const c=cfg,ul=el('ul');[`Mỗi lệnh tối đa ${c.diemDung[0]+c.diemTocDo} điểm. Điểm cuối là trung bình các lệnh đã trả lời.`,`Chọn đúng lần 1 được ${c.diemDung[0]} điểm, lần 2 được ${c.diemDung[1]}, lần 3 được ${c.diemDung[2]}.`,`Đúng ngay lần 1 trong ${c.nhanhGiay} giây được cộng đủ ${c.diemTocDo} điểm tốc độ, giảm dần về 0 ở giây ${c.chamGiay}.`,`Đồng hồ phản ứng chạy khi trưởng ca nói xong. Quá ${c.hetGiay} giây tính là không phản hồi.`,`Từ ${c.xuatSac} điểm là Xuất sắc, từ ${c.dat} điểm là Đạt.`].forEach(t=>ul.append(el('li',null,t)));$('rule').append(ul);
- if(c.tuDongGui)$('load').after(el('p','note','Làm xong, phiếu kết quả gồm họ tên, điểm và các lựa chọn sẽ tự gửi về email người phụ trách.'));
  try{const s=JSON.parse(localStorage.getItem('dtlng')||'{}');$('fn').value=s.name||'';$('fu').value=s.unit||''}catch(e){}}
 $('form').addEventListener('submit',e=>{e.preventDefault();const f=$('fn'),name=f.value.trim();$('fnE').hidden=!!name;f.setAttribute('aria-invalid',!name);if(!name)return f.focus();
   snd.unlock();const unit=$('fu').value.trim();try{localStorage.setItem('dtlng',JSON.stringify({name,unit}))}catch(e){}document.activeElement&&document.activeElement.blur();drill({name,unit,role:document.querySelector('[name=role]:checked').value})});
@@ -100,4 +100,6 @@ $('quit').onclick=home;
 addEventListener('keydown',e=>{if(e.key==='Escape')$('log').hidden=true;const i='abcde'.indexOf(e.key.toLowerCase());if(i>=0&&body.classList.contains('s-run')&&!e.ctrlKey&&!e.metaKey){const b=$('opts').children[i];b&&!b.disabled&&b.click()}});
 snd.preload(clips().map(c=>c.id),p=>{$('load').textContent=p<1?`Đang tải giọng bộ đàm, ${Math.round(p*100)}%`:'Nên đeo tai nghe hoặc mở loa. Có thể xoay ngang điện thoại để xem rộng hơn.'});
 document.fonts.ready.finally(()=>{st.reset();measure();st.go();requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.add('ready')))});
+// phiếu chưa nộp được của lần trước
+flush();addEventListener('online',flush);
 if(TEST){window.__st=st;window.__FLOW=FLOW}

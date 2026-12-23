@@ -145,3 +145,22 @@ dt{font-size:13.5px;color:var(--mut)}dd{margin:0;font-weight:600;font-size:18px;
 @media (max-width:379px){#clock small{display:none}#bar{gap:5px}.ttl strong{font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.send,#bar .ib{display:none!important}#bar{position:static}#res{padding-top:10px}}
+
+.send .st.ok{color:var(--ok)}.send>.btn{margin:0}
+.lnk{display:block;text-align:center;padding:12px;margin-top:8px;color:var(--blue);font-size:15px}
+.gb{color:var(--blue)}
+html:has(.s-kq),.s-kq{background:#fff;height:auto;min-height:100%}.s-kq{overflow:auto}
+#kq{padding:calc(var(--bar) + var(--t) + 18px) calc(16px + var(--r)) calc(32px + var(--b)) calc(16px + var(--l));max-width:860px;margin:auto}
+#login{max-width:380px;margin:3vh auto 0}#login h1{margin:0 0 14px;font-size:26px;color:var(--navy)}
+#login label,#loc label{display:block;font-weight:600;font-size:14.5px}
+#login input[type=password],#loc input,#loc select{display:block;width:100%;height:46px;margin-top:5px;padding:0 12px;border:1px solid #8fa3bd;border-radius:10px;background:#fff;color:var(--ink);font:400 16px "Be Vietnam Pro",sans-serif}
+#login input[aria-invalid=true]{border-color:var(--bad)}
+#login .ck{display:flex;align-items:center;gap:9px;min-height:44px;margin:6px 0;font-weight:400}.ck input{width:20px;height:20px;margin:0;accent-color:var(--blue)}
+.btn.sm{width:auto;min-height:40px;margin:0;padding:0 12px;font-size:14px;flex:none}
+#loc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.acts .btn{margin:0}
+#dash h2{margin:24px 0 8px;font-size:18px;color:var(--navy)}
+#hay{list-style:none;margin:0;padding:0}#hay li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line)}#hay b{flex:none;font-weight:600;color:var(--bad);font-variant-numeric:tabular-nums}
+#ds summary{grid-template-columns:46px 1fr}#ds summary .pt{grid-row:1/3;font-size:24px;line-height:1.2;text-align:left}#ds summary .mt{grid-column:2}
+#ds .nm{overflow-wrap:anywhere}#ds .bd{padding-left:0}
+.ct{list-style:decimal;margin:0;padding:0 0 0 26px}.ct li{padding:6px 0}.ct span{display:block}.ct .nm{font-size:14.5px}.ct .sai{color:var(--mut)}

@@ -1,11 +1,8 @@
 // CẤU HÌNH BÀI DIỄN TẬP. Sửa trực tiếp tệp này trên GitHub, lưu lại là trang web cập nhật.
 window.DRILL_CONFIG = {
-  // Hộp thư nhận kết quả: [phần trước @, phần sau @]
-  email: ['nguyenquanghuy130693', 'gmail.com'],
-
-  // Địa chỉ tự động gửi (tùy chọn). Dán URL Google Apps Script vào đây, dạng https://script.google.com/macros/s/.../exec
-  // Để trống: người thi tự bấm nút gửi email. Có URL: kết quả tự gửi ngay khi kết thúc.
-  tuDongGui: '',
+  // Kho lưu kết quả: URL Google Apps Script, dạng https://script.google.com/macros/s/.../exec
+  // Cách tạo: HUONG-DAN.md, mục "Bật kho kết quả". Không ghi mật khẩu vào tệp này vì ai cũng đọc được.
+  khoKetQua: '',
 
   // Thang điểm cho mỗi lệnh, tối đa 100 điểm
   diemDung: [70, 35, 15],  // chọn đúng ở lần 1, lần 2, lần 3

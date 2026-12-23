@@ -1,29 +1,32 @@
 # Diễn tập ứng cứu rò rỉ LNG tại cầu cảng
 
-Trang web mô phỏng 3D, chạy trên điện thoại và máy tính. Người thi nghe lệnh trưởng ca qua bộ đàm, chọn 1 trong 5 hành động, nhận điểm và gửi phiếu kết quả qua email.
+Trang web mô phỏng 3D, chạy trên điện thoại và máy tính. Người thi nghe lệnh trưởng ca qua bộ đàm, chọn 1 trong 5 hành động, nhận điểm, phiếu kết quả được nộp về kho riêng của người phụ trách.
+
+Trang xem kết quả: https://nguyenquanghuy130693-debug.github.io/quy-trinh-r1-slide/ket-qua.html, cần mật khẩu.
 
 ## Chỉnh sửa nhanh
 
-Mở `config.js` trên GitHub, bấm biểu tượng bút chì, sửa rồi bấm **Commit changes**. Tệp này chứa email nhận kết quả, thang điểm và mốc thời gian phản ứng.
+Mở `config.js` trên GitHub, bấm biểu tượng bút chì, sửa rồi bấm **Commit changes**. Tệp này chứa địa chỉ kho kết quả, thang điểm và mốc thời gian phản ứng.
 
-## Gửi email tự động
+## Bật kho kết quả
 
-Khi ô `tuDongGui` trong `config.js` còn trống, người thi phải tự bấm **Gửi** trong ứng dụng email. Để kết quả tự về hộp thư, làm một lần trên máy tính. Tên nút dưới đây theo giao diện tiếng Anh của Google.
+Kho là một Google Sheet riêng của người phụ trách. Làm một lần trên máy tính. Tên nút dưới đây theo giao diện tiếng Anh, giao diện tiếng Việt có vị trí nút như nhau.
 
-1. Đăng nhập đúng Gmail sẽ nhận kết quả, mở https://script.google.com, bấm **New project**.
-2. Xóa mã có sẵn, dán toàn bộ nội dung tệp [gui-email.gs](gui-email.gs), bấm biểu tượng lưu.
+1. Mở Google Sheet lưu kết quả, bấm **Extensions** (Tiện ích mở rộng) > **Apps Script**.
+2. Xóa mã có sẵn, dán toàn bộ nội dung tệp [kho-ket-qua.gs](kho-ket-qua.gs), bấm biểu tượng lưu.
 3. Bấm **Deploy** > **New deployment**. Bấm bánh răng cạnh **Select type**, chọn **Web app**.
 4. **Execute as** chọn **Me**. **Who has access** chọn **Anyone**. Bấm **Deploy**.
 5. Bấm **Authorize access**, chọn tài khoản. Nếu hiện cảnh báo "Google hasn't verified this app", bấm **Advanced** rồi **Go to ... (unsafe)**: đây là mã của chính mình vừa dán. Bấm **Allow**.
 6. Sao chép **Web app URL**, dạng `https://script.google.com/macros/s/.../exec`.
-7. Mở URL đó trong trình duyệt. Thấy dòng "Trạm gửi kết quả diễn tập LNG đang hoạt động." là đúng.
-8. Dán URL vào `tuDongGui` trong `config.js` rồi bấm **Commit changes**.
+7. Dán URL vào `khoKetQua` trong `config.js` rồi bấm **Commit changes**.
+8. Mật khẩu nằm ở ô B1 của trang tính "Cài đặt" trong Google Sheet. Đổi mật khẩu thì sửa ô đó, không ghi mật khẩu lên GitHub.
 
 Lưu ý:
 
-- Mã chỉ gửi thư về hộp thư của tài khoản đã triển khai, không gửi cho ai khác, không đọc thư.
-- Tài khoản Gmail thường gửi được tối đa 100 người nhận mỗi ngày qua Apps Script (https://developers.google.com/apps-script/guides/services/quotas). Vượt mức này trang tự hiện lại nút gửi bằng tay.
-- URL nằm công khai trong trang, nên người ngoài có thể gửi phiếu giả vào hộp thư. Muốn tắt: để trống `tuDongGui`, hoặc vào **Deploy** > **Manage deployments** > **Archive**.
+- Mật khẩu do mã phía Google kiểm tra, không nằm trong mã trang. Sai 5 lần liền khóa 15 phút, sai 20 lần trong ngày khóa đến hết ngày. Máy đã chọn "Nhớ trên máy này" không bị khóa.
+- Mã chỉ xin quyền trên đúng bảng tính chứa nó.
+- Ai có đường link trang cũng nộp được phiếu, nên có thể có phiếu nộp thử hoặc phiếu giả. Xóa phiếu: xóa dòng đó trong Google Sheet.
+- Phiếu chưa nộp được (mất mạng, kho chưa bật) giữ trên máy người thi và tự nộp khi mở lại trang trên máy đó.
 
 ## Căn cứ
 
