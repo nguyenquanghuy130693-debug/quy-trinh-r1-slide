@@ -126,7 +126,7 @@ const adv=[[29.5,-169.6,'ADV-01001'],[-4.7,-158,'ADV-00401']].map(([x,z,t])=>{pl
 // bảng ADV trên màn hình lớn phòng điều khiển (minh họa, không phải giao diện DCS thật)
 const on=[false,false],hit=[false,false],F=(w,s)=>`${w} ${s}px "Be Vietnam Pro",sans-serif`;
 const hmi=x=>{const W=1024,H=560;x.fillStyle='#0b2f5c';x.fillRect(0,0,W,H);x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#fff';x.font=F(600,42);x.fillText('Màn hình DCS: van xả ADV cầu cảng',34,66);
-  [['ADV-01001','Foam hố thu gom','HS-01001A'],['ADV-00401','Màn nước','HS-00401']].forEach(([v,n,h],i)=>{const X=34+i*486,o=on[i];x.fillStyle='#fff';x.beginPath();x.roundRect(X,100,470,426,18);x.fill();
+  [['ADV-01001','Foam hố thu gom','HS-01001A'],['ADV-00401','Màn nước','HS-00401']].forEach(([v,n,h],i)=>{const X=34+(1-i)*486,o=on[i];x.fillStyle='#fff';x.beginPath();x.roundRect(X,100,470,426,18);x.fill();
     x.fillStyle='#0b2f5c';x.font=F(600,58);x.fillText(v,X+28,172);x.fillStyle='#43566b';x.font=F(400,38);x.fillText(n,X+28,226);
     x.fillStyle=o?'#0e8a4a':'#5b6b7c';x.beginPath();x.roundRect(X+28,254,414,96,12);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font=F(600,54);x.fillText(o?'ĐANG MỞ':'ĐÓNG',X+235,321);
     x.fillStyle=hit[i]?'#ffd23f':'#1167c2';x.beginPath();x.roundRect(X+28,384,414,112,56);x.fill();x.fillStyle=hit[i]?'#0b2f5c':'#fff';x.font=F(600,54);x.fillText(h,X+235,459);x.textAlign='left'})};

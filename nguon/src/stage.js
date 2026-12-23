@@ -13,7 +13,7 @@ export const SHOTS={
   leak:{t:[-7.4,1.3,-172.4],d:[.22,.42,1],r:5},tugs:{t:[128,2,-226],d:[-.35,.35,1],r:27},contract:{t:[36,1.2,-139],d:[-.3,.4,1],r:8},mcc:{t:[78,1.3,-33.6],d:[.4,.35,1],r:3},pump:{t:[69,1.1,-117.6],d:[.35,.42,1],r:4.4},
   hut:{t:[-23.6,1.5,-169.6],d:[.7,.32,1],r:4},ship:{t:[2,8,-184],d:[.8,.42,1],r:20},tn:{t:[-110,2.1,96],d:[.5,.24,-1],r:9.5},tnExit:{t:[-106,2,94],d:[.6,.3,-1],r:10},tnout:{t:[-80,1.4,93],d:[.55,.5,-1],r:14},cp:{t:[45.4,1.3,-126],d:[-.3,.3,1],r:3.8},
   recon:{t:[-5.4,1.2,-171.4],d:[.12,.4,1],r:4.2},station:{t:[100,2,30],d:[-.25,.34,1],r:9.5},trucks:{f:()=>truckW.g.position,d:[.75,.5,.7],r:13},hmi:{t:[-33.5,3,-36.6],d:[.02,.04,1],r:2.12,in:1,fix:1},
-  curtain:{t:[2,4.6,-180],d:[.7,.27,1],r:21},truckW:{t:[16,1.6,-141.6],d:[-.3,.42,1],r:9},langA:{t:[-1.6,1.8,-172],d:[-.2,.5,1],r:7.8},truckP:{t:[31,1.6,-141.8],d:[-.3,.42,1],r:9},fire:{t:[13,1,-159],d:[.16,.95,1],r:25},
+  both:{t:[14.5,3,-177.5],d:[.55,.42,1],r:15},curtain:{t:[2,4.6,-180],d:[.7,.27,1],r:21},truckW:{t:[16,1.6,-141.6],d:[-.3,.42,1],r:9},langA:{t:[-1.6,1.8,-172],d:[-.2,.5,1],r:7.8},truckP:{t:[31,1.6,-141.8],d:[-.3,.42,1],r:9},fire:{t:[13,1,-159],d:[.16,.95,1],r:25},
   gatein:{t:[60,1.6,160],d:[-.5,.42,-1],r:12},arms:{t:[0,9,-178],d:[.85,.2,1],r:14},shipgo:{t:[24,6,-216],d:[.12,.3,1],r:56},secure:{t:[11,1,-146.5],d:[1,.55,-.25],r:7.5},stageW:{t:[51,1.5,-138.5],d:[-1,.34,.22],r:5},stageP:{t:[67,1.5,-138.5],d:[-1,.34,.22],r:5}};
 
 // ---------- camera ----------
@@ -96,7 +96,7 @@ export const PRE={
   recheck(){K.fog.to=.22;at(A.r1,-4.4,-170.6,[-8,-172.8]);at(A.r2,-3.6,-172.9,[-8,-172.8])},secure(){at(A.bv,9.5,-144.7,[6,-160]);at(A.bv2,17.5,-144.6,[14,-160])}};
 // phòng điều khiển bấm nút HS trên màn hình DCS, van ngoài hiện trường mở theo
 const press=(i,was)=>{shot('hmi');setTimeout(()=>{if(!running)return;setAdv(i,was,true);setTimeout(()=>running&&setAdv(i,true),TEST?0:600)},TEST?0:900)};
-export const KEY={foamact(){press(0,false)},foam(){press(0,true)},curtain(){press(1,false)}};
+export const KEY={foamact(){press(0,false)},foam(){shot('hmi')},curtain(){press(1,false)}};
 // hành động khi vận hành viên đã chọn đúng
 export const ACT={
   detect(){},ign(){K.grind.to=0;A.c[0].pose='idle'},foamact(){setAdv(0,true);K.foam.to=.42;foamOn.v=true;tag('foam')},

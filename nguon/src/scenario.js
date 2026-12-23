@@ -75,17 +75,30 @@ export const FLOW = [
   { ev: 'alarm', ph: 2, shot: 'overview', src: P703 + ', bước 2', lines: [
     { who: 'tc', txt: 'Diễn tập, diễn tập. Báo động! Rò rỉ LNG tại cầu cảng. Tất cả các vị trí dừng làm hàng. Tàu dừng làm hàng ngay lập tức, chuẩn bị rời cầu cảng.', say: 'Diễn tập, diễn tập. Báo động! Rò rỉ eo en gi tại cầu cảng. Tất cả các vị trí dừng làm hàng. Tàu dừng làm hàng ngay lập tức, chuẩn bị rời cầu cảng.' } ] },
 
+  { q: 'curtain', ph: 2, role: 'dcs', loc: 'console', fxshot: 'curtain', name: 'Phòng điều khiển mở ADV-00401 tạo màn nước', who: 'tc',
+    txt: 'Phòng điều khiển, kích hoạt ADV-00401, phân tán hơi LNG và cách ly giữa tàu và bờ.',
+    say: 'Phòng điều khiển, kích hoạt van không không bốn không một, tạo màn nước cách ly giữa tàu và bờ.',
+    opts: [
+      'Kích hoạt HS-00401 trên màn hình DCS, xác nhận ADV-00401 đã mở, màn nước phun kín rồi báo lại',
+      'Kích hoạt HS-00401 MA và HS-00401 MB trên màn hình DCS, hướng hai súng phun nước vào giữa tàu và bờ',
+      'Kích hoạt HS-01001A mở foam trước, đợi foam phủ kín hố thu gom rồi mới mở màn nước',
+      'Yêu cầu VHV Jetty ra tại ADV-00401 kéo van tay, phòng điều khiển chờ báo lại',
+      'Kích hoạt HS-00401 trong giây lát để thử, sau đó đóng ADV-00401 cho tàu dễ quan sát khi rời cầu'],
+    why: 'Phòng điều khiển mở ADV-00401 bằng HS-00401 trên màn hình DCS để phân tán nồng độ LNG và cách ly giữa tàu và bờ. Mở màn nước trước, sau đó mới kích hoạt foam. HS-00401 MA và HS-00401 MB là súng phun nước, không phải màn nước.',
+    src: P491 + ', mục 1.8, 4.1.3 và 4.1.4; ' + P703 + ', bước 13',
+    rep: { who: 'dcs', txt: 'Phòng điều khiển báo cáo: ADV-00401 đã mở, màn nước phun kín, cách ly giữa tàu và bờ.', say: 'Phòng điều khiển báo cáo. Van không không bốn không một đã mở. Màn nước phun kín, cách ly giữa tàu và bờ.' } },
+
   { q: 'foamact', ph: 2, role: 'dcs', loc: 'console', fxshot: 'basin', name: 'Phòng điều khiển mở ADV-01001 phun foam', who: 'tc',
-    txt: 'Phòng điều khiển, kích hoạt ADV-01001, phun foam phủ lên khu vực LNG rò rỉ.',
-    say: 'Phòng điều khiển, kích hoạt van không một không không một, phun bọt phôm phủ lên khu vực rò rỉ.',
+    txt: 'Phòng điều khiển, kích hoạt tiếp ADV-01001, phun foam phủ lên khu vực LNG rò rỉ.',
+    say: 'Phòng điều khiển, kích hoạt tiếp van không một không không một, phun bọt phôm phủ lên khu vực rò rỉ.',
     opts: [
       'Kích hoạt HS-01001A trên màn hình DCS, xác nhận ADV-01001 đã mở và foam phun xuống hố thu gom',
-      'Kích hoạt HS-00401 trên màn hình DCS, thấy nước phun ở cầu cảng thì báo hệ thống foam đã hoạt động',
+      'Đóng ADV-00401 để dồn đủ nước cho hệ thống foam, sau đó mới kích hoạt HS-01001A trên màn hình DCS',
       'Kích hoạt HS-01101A trên màn hình DCS để dùng foam giãn nở thấp phủ lên khu vực rò rỉ',
       'Yêu cầu tiểu đội PCCC ra cầu cảng kéo van tay tại ADV-01001, phòng điều khiển chờ báo lại',
       'Không thao tác, chờ đầu báo tại hố thu gom tự kích hoạt xả foam khi nhiệt độ xuống đủ thấp'],
-    why: 'Phòng điều khiển mở ADV-01001 bằng HS-01001A trên màn hình DCS, không cần đưa người vào gần vùng hơi LNG. HS-00401 là màn nước. HS-01101A là foam giãn nở thấp của nhà máy phát điện. Có lệnh thì kích hoạt ngay, không chờ tự động.',
-    src: P703 + ', bước 2; ' + P491 + ', mục 4.1.4, 4.1.6 và 4.2.1',
+    why: 'Phòng điều khiển mở ADV-01001 bằng HS-01001A trên màn hình DCS ngay sau khi màn nước đã phun, không cần đưa người vào gần vùng hơi LNG. Màn nước ADV-00401 vẫn giữ mở. HS-01101A là foam giãn nở thấp của nhà máy phát điện. Có lệnh thì kích hoạt ngay, không chờ tự động.',
+    src: P491 + ', mục 4.1.4, 4.1.6 và 4.2.1; ' + P703 + ', bước 2',
     rep: { who: 'dcs', txt: 'Phòng điều khiển báo cáo: ADV-01001 đã mở, foam đang phun xuống hố thu gom.', say: 'Phòng điều khiển báo cáo. Van không một không không một đã mở. Bọt phôm đang phun xuống hố thu gom.' } },
 
   { q: 'evac', ph: 2, role: 'bv', loc: 'gate', fxshot: 'muster', name: 'Mở cổng, sơ tán người không liên quan', who: 'tc',
@@ -236,7 +249,7 @@ export const FLOW = [
 
   { ev: 'handover', ph: 3, shot: 'cp', src: P703 + ', bước 10', lines: [
     { who: 'ch', txt: 'Ban Quản đốc đã có mặt tại hiện trường. Trưởng ca báo cáo tình hình.', say: 'Ban Quản đốc đã có mặt tại hiện trường. Trưởng ca báo cáo tình hình.' },
-    { who: 'tc', txt: 'Báo cáo: tàu đã dừng bơm, đã dừng khẩn cấp ba kho, foam đang phun, người không liên quan đã sơ tán.', say: 'Báo cáo. Tàu đã dừng bơm. Đã dừng khẩn cấp ba kho. Bọt phôm đang phun. Người không liên quan đã sơ tán.' },
+    { who: 'tc', txt: 'Báo cáo: tàu đã dừng bơm, đã dừng khẩn cấp ba kho, màn nước và foam đang phun, người không liên quan đã sơ tán.', say: 'Báo cáo. Tàu đã dừng bơm. Đã dừng khẩn cấp ba kho. Màn nước và bọt phôm đang phun. Người không liên quan đã sơ tán.' },
     { who: 'ch', txt: 'Tôi tiếp nhận chỉ huy hiện trường. Trưởng ca tiếp tục truyền lệnh tới các vị trí.', say: 'Tôi tiếp nhận chỉ huy hiện trường. Trưởng ca tiếp tục truyền lệnh tới các vị trí.' } ] },
 
   { q: 'recon', ph: 3, role: 'tf', loc: 'recon', name: 'Trinh sát điểm rò', who: 'tc',
@@ -278,31 +291,18 @@ export const FLOW = [
     src: P703 + ', bước 12',
     rep: { who: 'pccc', txt: 'Tiểu đội PCCC báo cáo: đội hình đang vào vị trí phía Đông cầu cảng, phía đầu gió.', say: 'Tiểu đội phòng cháy chữa cháy báo cáo. Đội hình đang vào vị trí phía Đông cầu cảng, phía đầu gió.' } },
 
-  { q: 'foam', ph: 3, role: 'dcs', loc: 'console', fxshot: 'basin', name: 'Phòng điều khiển duy trì ADV-01001, foam phủ kín', who: 'tc',
-    txt: 'Phòng điều khiển, kiểm tra hệ thống foam, bảo đảm foam phủ kín bề mặt khu vực rò rỉ.',
-    say: 'Phòng điều khiển, kiểm tra hệ thống bọt phôm, bảo đảm bọt phủ kín bề mặt khu vực rò rỉ.',
+  { q: 'foam', ph: 3, role: 'dcs', loc: 'console', fxshot: 'both', name: 'Phòng điều khiển duy trì màn nước và foam', who: 'tc',
+    txt: 'Phòng điều khiển, kiểm tra màn nước và hệ thống foam, bảo đảm foam phủ kín bề mặt khu vực rò rỉ.',
+    say: 'Phòng điều khiển, kiểm tra màn nước và hệ thống bọt phôm, bảo đảm bọt phủ kín bề mặt khu vực rò rỉ.',
     opts: [
-      'Kiểm tra trên DCS ADV-01001 còn mở, duy trì foam; nếu van đóng thì kích hoạt lại HS-01001A',
+      'Kiểm tra trên DCS cả hai ADV còn mở, duy trì màn nước và foam; van nào đóng thì kích hoạt lại',
+      'Đóng ADV-00401 vì xe nước và lăng A sắp vào vị trí, chỉ duy trì foam ở hố thu gom',
       'Đóng ADV-01001 vì foam đã phun từ giai đoạn đầu, dành lượng foam còn lại cho lúc có cháy',
-      'Đóng ADV-01001, kích hoạt HS-00401 để nước phủ lên hố thu gom thay cho foam vì nước không lo hết',
       'Kích hoạt HS-00701 và HS-00711, dùng bột khô phủ lên mặt hố thu gom thay cho lớp foam',
-      'Giao tiểu đội PCCC ra hố thu gom kéo van tay tại ADV-01001, phòng điều khiển chờ báo lại'],
-    why: 'Foam phải phủ kín bề mặt LNG để hạn chế hơi bốc lên, nên phòng điều khiển theo dõi và giữ ADV-01001 mở. HS-00401 là màn nước, nước phun vào LNG làm LNG sôi mạnh, đám hơi lan rộng hơn. HS-00701 và HS-00711 là súng phun bột khô.',
+      'Giao tiểu đội PCCC ra cầu cảng kéo van tay tại ADV-00401 và ADV-01001, phòng điều khiển chờ báo lại'],
+    why: 'Màn nước phân tán hơi LNG và cách ly giữa tàu và bờ, foam phủ kín bề mặt LNG để hạn chế hơi bốc lên, nên phòng điều khiển theo dõi và giữ cả hai ADV mở. HS-00701 và HS-00711 là súng phun bột khô.',
     src: P703 + ', bước 13; ' + P491 + ', mục 4.1.3, 4.1.4 và 4.1.6',
-    rep: { who: 'dcs', txt: 'ADV-01001 đang mở, foam phủ kín bề mặt LNG trong hố thu gom, hơi bốc lên giảm rõ.', say: 'Van không một không không một đang mở. Bọt phôm phủ kín hố thu gom. Hơi bốc lên giảm rõ rệt.' } },
-
-  { q: 'curtain', ph: 3, role: 'dcs', loc: 'console', fxshot: 'curtain', name: 'Phòng điều khiển mở ADV-00401 tạo màn nước', who: 'tc',
-    txt: 'Phòng điều khiển, kích hoạt ADV-00401, phân tán hơi LNG và cách ly giữa tàu và bờ.',
-    say: 'Phòng điều khiển, kích hoạt van không không bốn không một, tạo màn nước cách ly giữa tàu và bờ.',
-    opts: [
-      'Kích hoạt HS-00401 trên màn hình DCS, xác nhận ADV-00401 đã mở, màn nước phun kín rồi báo lại',
-      'Kích hoạt HS-00401 MA và HS-00401 MB trên màn hình DCS, hướng hai súng phun nước vào giữa tàu và bờ',
-      'Đóng ADV-01001 trước để dồn đủ nước, sau đó mới kích hoạt HS-00401 mở màn nước',
-      'Yêu cầu VHV Jetty ra tại ADV-00401 kéo van tay, phòng điều khiển chờ báo lại',
-      'Kích hoạt HS-00401 trong giây lát để thử, sau đó đóng ADV-00401 cho tàu dễ quan sát khi rời cầu'],
-    why: 'Phòng điều khiển mở ADV-00401 bằng HS-00401 trên màn hình DCS để phân tán nồng độ LNG và cách ly giữa tàu và bờ. HS-00401 MA và HS-00401 MB là súng phun nước, không phải màn nước. Màn nước và foam cùng duy trì trong lúc ứng cứu.',
-    src: P703 + ', bước 13; ' + P491 + ', mục 1.8, 4.1.3 và 4.1.4',
-    rep: { who: 'dcs', txt: 'Phòng điều khiển báo cáo: ADV-00401 đã mở, màn nước phun kín, cách ly giữa tàu và bờ.', say: 'Phòng điều khiển báo cáo. Van không không bốn không một đã mở. Màn nước phun kín, cách ly giữa tàu và bờ.' } },
+    rep: { who: 'dcs', txt: 'Cả hai ADV đang mở. Màn nước phun kín, foam phủ kín bề mặt LNG trong hố thu gom, hơi bốc lên giảm rõ.', say: 'Cả hai van đang mở. Màn nước phun kín. Bọt phôm phủ kín hố thu gom. Hơi bốc lên giảm rõ rệt.' } },
 
   { q: 'water', ph: 3, role: 'pccc', loc: 'stageW', fxshot: 'truckW', name: 'Đưa xe nước vào vị trí', who: 'tc',
     txt: 'Tiểu đội PCCC, huy động xe chữa cháy bằng nước vào vị trí, sẵn sàng phun.',
@@ -344,7 +344,7 @@ export const FLOW = [
     rep: { who: 'pccc', txt: 'Xe bột đã vào vị trí phía đầu gió, lăng bột có người giữ, trực sẵn.', say: 'Xe bột đã vào vị trí phía đầu gió. Lăng bột có người giữ, trực sẵn.' } },
 
   { ev: 'outside', ph: 3, shot: 'fire', src: P703 + ', bước 13 và bước 15', lines: [
-    { who: 'ch', txt: 'Bọt foam, màn nước, xe nước, lăng A và xe bột đã đủ. Đề nghị ACVN, PVOIL Phú Mỹ, Petec cử lực lượng hỗ trợ.', say: 'Bọt phôm, màn nước, xe nước, lăng A và xe bột đã đủ. Đề nghị các đơn vị lân cận cử lực lượng hỗ trợ.' } ] },
+    { who: 'ch', txt: 'Màn nước, foam, xe nước, lăng A và xe bột đã đủ. Đề nghị ACVN, PVOIL Phú Mỹ, Petec cử lực lượng hỗ trợ.', say: 'Màn nước, bọt phôm, xe nước, lăng A và xe bột đã đủ. Đề nghị các đơn vị lân cận cử lực lượng hỗ trợ.' } ] },
 
   { q: 'support', ph: 3, role: 'bv', loc: 'gate', fxshot: 'gatein', name: 'Đón lực lượng hỗ trợ', who: 'tc',
     txt: 'Bảo vệ, đón lực lượng hỗ trợ, hướng dẫn tới khu vực sự cố.',
@@ -422,7 +422,7 @@ export const ORDERS = FLOW.filter(f => f.q);
 export const ROLE_KEYS = ['dcs', 'jetty', 'tf', 'pccc', 'bv', 'mcc', 'tn'];
 export const ROLE_DESC = {
   all: 'Trả lời mọi lệnh của trưởng ca, đủ toàn bộ quy trình từ phát hiện đến kết thúc.',
-  dcs: 'Mở ADV phun foam và màn nước, dừng khẩn cấp, F&G, thông tin liên lạc.',
+  dcs: 'Mở ADV màn nước và foam, dừng khẩn cấp, F&G, thông tin liên lạc.',
   jetty: 'Liên lạc tàu, tháo cần, tàu rời cầu.',
   tf: 'Phát hiện rò rỉ, kiểm soát nguồn nhiệt, trinh sát.',
   pccc: 'Đội hình, xe nước, lăng A, xe bột.',
