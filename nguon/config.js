@@ -2,7 +2,7 @@
 window.DRILL_CONFIG = {
   // Kho lưu kết quả: URL Google Apps Script, dạng https://script.google.com/macros/s/.../exec
   // Cách tạo: HUONG-DAN.md, mục "Bật kho kết quả". Không ghi mật khẩu vào tệp này vì ai cũng đọc được.
-  khoKetQua: '',
+  khoKetQua: 'https://script.google.com/macros/s/AKfycbzBi6M8TN5EoLEgkM_3kufnKfogjRgs2ecxeanE7hjtRg5TlxomXexXlIbuJ4Ascne-/exec',
 
   // Thang điểm cho mỗi lệnh, tối đa 100 điểm
   diemDung: [70, 35, 15],  // chọn đúng ở lần 1, lần 2, lần 3
