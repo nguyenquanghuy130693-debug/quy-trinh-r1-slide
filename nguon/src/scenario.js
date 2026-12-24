@@ -17,7 +17,7 @@ export const WHO = {
   dcs: { name: 'VHV Phòng điều khiển (DCS)', short: 'VHV PĐK', col: '#0277bd' },
   jetty: { name: 'VHV Jetty (cầu cảng)', short: 'VHV Jetty', col: '#00695c' },
   mcc: { name: 'VHV MCC (điện)', short: 'VHV MCC', col: '#6a1b9a' },
-  tn: { name: 'VHV Trạm nạp', short: 'VHV TN LNG', col: '#ad1457' },
+  tn: { name: 'VHV Trạm nạp', short: 'VHV Trạm nạp', col: '#ad1457' },
   pccc: { name: 'Tiểu đội PCCC', short: 'Tiểu đội PCCC', col: '#c62828' },
   bv: { name: 'Bảo vệ', short: 'Bảo vệ', col: '#33691e' },
 };
@@ -27,7 +27,7 @@ export const ACK = {
   dcs: { txt: 'Phòng điều khiển nghe rõ, thực hiện ngay.', say: 'Phòng điều khiển nghe rõ, thực hiện ngay.' },
   jetty: { txt: 'VHV Jetty nghe rõ, thực hiện ngay.', say: 'Vận hành viên cầu cảng nghe rõ, thực hiện ngay.' },
   mcc: { txt: 'VHV MCC nghe rõ, thực hiện ngay.', say: 'Vận hành viên điện nghe rõ, thực hiện ngay.' },
-  tn: { txt: 'Trạm nạp LNG nghe rõ, thực hiện ngay.', say: 'Trạm nạp xe bồn nghe rõ, thực hiện ngay.' },
+  tn: { txt: 'Trạm nạp xe bồn nghe rõ, thực hiện ngay.', say: 'Trạm nạp xe bồn nghe rõ, thực hiện ngay.' },
   pccc: { txt: 'Tiểu đội PCCC nghe rõ, thực hiện ngay.', say: 'Tiểu đội phòng cháy chữa cháy nghe rõ, thực hiện ngay.' },
   bv: { txt: 'Bảo vệ nghe rõ, thực hiện ngay.', say: 'Bảo vệ nghe rõ, thực hiện ngay.' },
 };
@@ -222,7 +222,7 @@ export const FLOW = [
     rep: { who: 'ship', txt: 'Tàu LNG nghe rõ: đã dừng bơm hàng, đóng van ESD phía tàu, sẵn sàng rời cầu khi có yêu cầu.', say: 'Tàu nghe rõ. Đã dừng bơm hàng, đã đóng van phía tàu. Sẵn sàng rời cầu khi có yêu cầu.' } },
 
   { q: 'tn1', ph: 2, role: 'tn', loc: 'tn', name: 'Tháo cần nạp xe bồn', who: 'tc',
-    txt: 'Trạm nạp LNG, dừng nạp, tháo cần nạp cho xe bồn.',
+    txt: 'Trạm nạp xe bồn, dừng nạp, tháo cần nạp cho xe bồn.',
     say: 'Trạm nạp xe bồn, dừng nạp, tháo cần nạp cho xe bồn.',
     opts: [
       'Dừng nạp, tháo cần nạp khỏi các xe, ghi nhận số lượng hàng đã bơm rồi báo lại',
@@ -230,12 +230,12 @@ export const FLOW = [
       'Tháo cần nạp ngay khi bơm còn chạy cho kịp thời gian, số lượng hàng sẽ ước tính sau',
       'Dừng nạp nhưng giữ nguyên cần nối với xe để khi hết sự cố nạp tiếp cho nhanh',
       'Cho tài xế tự tháo cần nạp, vận hành viên về điểm tập kết báo danh trước'],
-    why: 'Bước 9: VHV trạm nạp LNG tháo cần nạp và ghi nhận số lượng hàng đã bơm, sau đó mới di dời xe.',
+    why: 'Bước 9: VHV trạm nạp xe bồn tháo cần nạp và ghi nhận số lượng hàng đã bơm, sau đó mới di dời xe.',
     src: P703 + ', bước 9; mục IX (VHV Cầu cân TN LNG)',
-    rep: { who: 'tn', txt: 'Trạm nạp báo cáo: đã dừng nạp, tháo hết cần nạp, ghi nhận xong số lượng hàng.', say: 'Trạm nạp báo cáo. Đã dừng nạp, tháo hết cần nạp, ghi nhận xong số lượng hàng.' } },
+    rep: { who: 'tn', txt: 'Trạm nạp xe bồn báo cáo: đã dừng nạp, tháo hết cần nạp, ghi nhận xong số lượng hàng.', say: 'Trạm nạp xe bồn báo cáo. Đã dừng nạp, tháo hết cần nạp, ghi nhận xong số lượng hàng.' } },
 
   { q: 'tn2', ph: 2, role: 'tn', loc: 'tnExit', fxshot: 'tnout', name: 'Đưa xe bồn ra khỏi trạm nạp', who: 'tc',
-    txt: 'Trạm nạp LNG, di dời toàn bộ xe bồn ra khỏi khu vực trạm nạp.',
+    txt: 'Trạm nạp xe bồn, di dời toàn bộ xe bồn ra khỏi khu vực trạm nạp.',
     say: 'Trạm nạp xe bồn, di dời toàn bộ xe bồn ra khỏi khu vực trạm nạp.',
     opts: [
       'Làm xong thủ tục, phối hợp bảo vệ hướng dẫn toàn bộ xe bồn lần lượt rời trạm nạp',
@@ -243,9 +243,9 @@ export const FLOW = [
       'Chỉ cho các xe đã nạp đầy rời trạm, xe chưa có hàng không nguy hiểm nên để lại',
       'Cho xe bồn chuyển sang đỗ gần cầu cảng để nhường đường cho xe chữa cháy vào trạm',
       'Cho tất cả các xe chạy ra cùng lúc cho nhanh, xe nào sẵn sàng thì đi trước, không cần hướng dẫn'],
-    why: 'Bước 9: di dời toàn bộ xe bồn ra khỏi khu vực trạm nạp, do VHV trạm nạp LNG và bảo vệ cùng thực hiện, sau khi hoàn thành thủ tục.',
+    why: 'Bước 9: di dời toàn bộ xe bồn ra khỏi khu vực trạm nạp, do VHV trạm nạp xe bồn và bảo vệ cùng thực hiện, sau khi hoàn thành thủ tục.',
     src: P703 + ', bước 9; mục IX (VHV Cầu cân TN LNG)',
-    rep: { who: 'tn', txt: 'Trạm nạp báo cáo: toàn bộ xe bồn đã rời trạm nạp LNG.', say: 'Trạm nạp báo cáo. Toàn bộ xe bồn đã rời khỏi trạm nạp.' } },
+    rep: { who: 'tn', txt: 'Trạm nạp xe bồn báo cáo: toàn bộ xe bồn đã rời khỏi trạm nạp.', say: 'Trạm nạp xe bồn báo cáo. Toàn bộ xe bồn đã rời khỏi trạm nạp.' } },
 
   { ev: 'handover', ph: 3, shot: 'cp', src: P703 + ', bước 10', lines: [
     { who: 'ch', txt: 'Ban Quản đốc đã có mặt tại hiện trường. Trưởng ca báo cáo tình hình.', say: 'Ban Quản đốc đã có mặt tại hiện trường. Trưởng ca báo cáo tình hình.' },

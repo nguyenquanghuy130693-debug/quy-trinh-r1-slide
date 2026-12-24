@@ -27,7 +27,7 @@ function clear(){panel.classList.remove('ask','done');$('opts').replaceChildren(
 function hint(t,bad){$('hint').hidden=!t;$('hint').className=bad?'bad':'';$('hint').textContent=t||''}
 function log(who,txt){g.log.push({t:now(),who,txt})}
 async function voice(id){panel.classList.add('talk');await snd.play(id);panel.classList.remove('talk')}
-async function line(id,who,txt){const r=run;say(who,txt);log(who,txt);await voice(id);chk(r)}
+async function line(id,who,txt){const r=run;say(who,txt);log(who,txt);st.talk(who);await voice(id);st.talk(null);chk(r)}
 
 function phase(p,t){const n=PHASES[p].split(' · ')[0];$('t2').textContent=n;$('phase').replaceChildren(el('span','ph',n+': '),t)}
 // ---------- một lệnh ----------

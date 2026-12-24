@@ -1,19 +1,19 @@
 // Đạo diễn hiện trường: góc máy, vị trí người, hành động 3D theo từng lệnh
 import {THREE,scene,camera,renderer,sun,sunDir,water,T,V,clamp,lerp,PI,isTouch,BAS,arms,poseArm,ccrRoof,placeLabels,vapor,wat,foamPS,lngTrucks,ship,tugs,drive,movers,updMovers,tape,beacons,sock} from './world.js';
-import {A,at,walk,hide,people,updPeople,truckW,truckP,ext,lampE,lampP,setLamp,tnH,gateL,frost,setAdv} from './actors.js';
+import {A,at,walk,hide,people,speak,updPeople,truckW,truckP,ext,lampE,lampP,setLamp,tnH,gateL,frost,setAdv} from './actors.js';
 import {K,resetFx,updFx,hoses,FOG,POW,foamOn} from './fx.js';
 import * as snd from './snd.js';
 
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // t: điểm nhìn, d: hướng từ điểm nhìn tới máy quay, r: bán kính vùng cần thấy (m), in: trong phòng điều khiển
 export const SHOTS={
-  overview:{t:[2,3,-172],d:[.7,.5,1],r:44},patrol:{t:[-5.2,1.5,-170],d:[.12,.36,1],r:5.4},
-  ccr:{t:[-34,1.3,-30],d:[.35,.85,1],r:5.6,in:1},console:{t:[-33.5,1.3,-31],d:[.45,.8,1],r:3.4,in:1},fg:{t:[-28.8,1.3,-31],d:[.4,.8,1],r:3.4,in:1},dptc:{t:[-37.6,1.3,-31],d:[.5,.8,1],r:3.4,in:1},esd:{t:[-39.4,1.2,-27],d:[1,.75,.55],r:2.7,in:1},
-  ign:{t:[28,1.1,-140],d:[-.45,.42,1],r:4},basin:{t:[22,1,-174],d:[.3,.55,1],r:6.4},gate:{t:[60,1.5,168],d:[-.3,.38,-1],r:9},muster:{t:[53,1.2,138],d:[-.35,.45,1],r:7.5},g7:{t:[246,1.3,-19],d:[-1,.42,.5],r:6.5},
-  leak:{t:[-7.4,1.3,-172.4],d:[.22,.42,1],r:5},tugs:{t:[128,2,-226],d:[-.35,.35,1],r:27},contract:{t:[36,1.2,-139],d:[-.3,.4,1],r:8},mcc:{t:[78,1.3,-33.6],d:[.4,.35,1],r:3},pump:{t:[69,1.1,-117.6],d:[.35,.42,1],r:4.4},
-  hut:{t:[-23.6,1.5,-169.6],d:[.7,.32,1],r:4},ship:{t:[2,8,-184],d:[.8,.42,1],r:20},tn:{t:[-110,2.1,96],d:[.5,.24,-1],r:9.5},tnExit:{t:[-106,2,94],d:[.6,.3,-1],r:10},tnout:{t:[-80,1.4,93],d:[.55,.5,-1],r:14},cp:{t:[45.4,1.3,-126],d:[-.3,.3,1],r:3.8},
+  overview:{t:[2,3,-172],d:[.7,.5,1],r:44},patrol:{t:[-5.4,1.3,-169.8],d:[.12,.32,1],r:3.9},
+  ccr:{t:[-34,1.3,-30],d:[.35,.85,1],r:5.6,in:1},console:{t:[-33.7,1.2,-31.1],d:[.95,.62,.55],r:2.7,in:1},fg:{t:[-29.1,1.2,-31.1],d:[.9,.62,.55],r:2.7,in:1},dptc:{t:[-37.6,1.2,-30.9],d:[-.4,.6,1],r:2.9,in:1},esd:{t:[-39.4,1.2,-27],d:[1,.75,.55],r:2.7,in:1},
+  ign:{t:[28,1.1,-140],d:[-.45,.42,1],r:4},basin:{t:[22,1,-174],d:[.3,.55,1],r:6.4},gate:{t:[58.6,1.3,167.6],d:[-.3,.34,-1],r:6.4},muster:{t:[53,1.1,138],d:[-.35,.4,1],r:6},g7:{t:[245.6,1.1,-19],d:[-1,.38,.5],r:5.2},
+  leak:{t:[-7.4,1.3,-172.4],d:[.22,.42,1],r:5},tugs:{t:[128,2,-226],d:[-.35,.35,1],r:27},contract:{t:[36,1.1,-138.4],d:[.55,.34,1],r:6.2},mcc:{t:[78,1.3,-33.6],d:[.4,.35,1],r:3},pump:{t:[69,1.1,-117.6],d:[.35,.42,1],r:4.4},
+  hut:{t:[-23.4,1.2,-169.4],d:[.7,.3,1],r:3.2},ship:{t:[2,8,-184],d:[.8,.42,1],r:20},tn:{t:[-108.6,1.8,96],d:[.5,.24,-1],r:7.4},tnExit:{t:[-106,2,94],d:[.6,.3,-1],r:10},tnout:{t:[-80,1.4,93],d:[.55,.5,-1],r:14},cp:{t:[45.4,1.3,-126],d:[-.3,.3,1],r:3.8},
   recon:{t:[-5.4,1.2,-171.4],d:[.12,.4,1],r:4.2},station:{t:[100,2,30],d:[-.25,.34,1],r:9.5},trucks:{f:()=>truckW.g.position,d:[.75,.5,.7],r:13},hmi:{t:[-33.5,3,-36.6],d:[.02,.04,1],r:2.12,in:1,fix:1},
-  both:{t:[14.5,3,-177.5],d:[.55,.42,1],r:15},curtain:{t:[2,4.6,-180],d:[.7,.27,1],r:21},truckW:{t:[16,1.6,-141.6],d:[-.3,.42,1],r:9},langA:{t:[-1.6,1.8,-172],d:[-.2,.5,1],r:7.8},truckP:{t:[31,1.6,-141.8],d:[-.3,.42,1],r:9},fire:{t:[13,1,-159],d:[.16,.95,1],r:25},
+  both:{t:[14.5,3,-177.5],d:[.55,.42,1],r:15},curtain:{t:[2,4.6,-180],d:[.7,.27,1],r:21},truckW:{t:[16,1.6,-141.6],d:[-.3,.42,1],r:9},langA:{t:[-2,1.6,-171.8],d:[-.62,.55,1],r:7},truckP:{t:[31,1.6,-141.8],d:[-.3,.42,1],r:9},fire:{t:[13,1,-159],d:[.16,.95,1],r:25},
   gatein:{t:[60,1.6,160],d:[-.5,.42,-1],r:12},arms:{t:[0,9,-178],d:[.85,.2,1],r:14},secure:{t:[11,1,-146.5],d:[1,.55,-.25],r:7.5},stageW:{t:[51,1.5,-138.5],d:[-1,.34,.22],r:5},stageP:{t:[67,1.5,-138.5],d:[-1,.34,.22],r:5}};
 
 // ---------- camera ----------
@@ -46,7 +46,7 @@ function updCam(dt,t){
   cv.addEventListener('wheel',e=>{e.preventDefault();C.zoom=clamp(C.zoom*Math.exp(e.deltaY*.001),.45,2.2)},{passive:false})}
 
 // ---------- nhãn trên hiện trường ----------
-const TAGS=[['foam','Foam tại hố thu gom',[22,2.6,-174.5]],['curtain','Màn nước ADV-00401',[16,9.5,-181.5]],['water','Xe nước',()=>V(truckW.g.position.x,4.9,truckW.g.position.z)],['lang','Lăng A phun phân tán',[1.6,3.3,-171.6]],['powder','Xe bột, trực sẵn',()=>V(truckP.g.position.x,5.1,truckP.g.position.z)],['leak','Điểm rò rỉ',[-8,2.9,-172.6]],['tug','Tàu lai trực hỗ trợ',()=>V(tugs[0].g.position.x,8,tugs[0].g.position.z)],['arm','Cần nhập vẫn nối',[0,12,-181]],['wind','Gió: Đông → Tây',()=>V(sock.position.x-1,9.2,sock.position.z)]];
+const TAGS=[['foam','Foam tại hố thu gom',[22,2.6,-174.5]],['curtain','Màn nước ADV-00401',[16,9.5,-181.5]],['water','Xe nước',()=>V(truckW.g.position.x,4.9,truckW.g.position.z)],['lang','Lăng A phun phân tán',[1.6,5,-172.4]],['powder','Xe bột, trực sẵn',()=>V(truckP.g.position.x,5.1,truckP.g.position.z)],['leak','Điểm rò rỉ',[-8,2.9,-172.6]],['tug','Tàu lai trực hỗ trợ',()=>V(tugs[0].g.position.x,8,tugs[0].g.position.z)],['arm','Cần nhập vẫn nối',[0,12,-181]],['wind','Gió: Đông → Tây',()=>V(sock.position.x-1,9.2,sock.position.z)]];
 const INFO=new Set(['leak','wind','tug','arm']);
 const box=document.getElementById('tags'),tags={};let nTag=0;
 for(const [k,txt,p] of TAGS){const e=document.createElement('div');e.className='tag '+k;const b=document.createElement('b'),s=document.createElement('span');s.textContent=txt;e.append(b,s);e.hidden=true;box.append(e);tags[k]={e,b,s,txt,p:typeof p==='function'?p:()=>V(...p),on:false}}
@@ -70,7 +70,7 @@ export function reset(){
   lngTrucks.forEach((t,i)=>{t.g.visible=true;t.g.position.set(-117+i*7,0,100);t.g.rotation.y=PI});tnH.forEach(h=>h.set(1));tn=[1,1,1];
   tape.visible=false;setLamp(lampE,0x18c04a);setLamp(lampP,0xff2a1a);frost.visible=true;
   FOG.forEach(f=>f.n.visible=false);POW.n.visible=false;
-  at(A.tc,-35.4,-28.6,[-34,-32],'radio');at(A.dcs,-33.5,-30.7,[-33.5,-33],'work');at(A.jetty,-22.7,-168.9,[0,-172]);at(A.tf,-3.2,-167.6,[-8,-172]);
+  at(A.tc,-35.7,-29.9,[-34,-32],'radio');at(A.dcs,-33.5,-30.7,[-33.5,-33],'work');at(A.jetty,-22.7,-168.9,[0,-172]);at(A.tf,-3.2,-167.6,[-8,-172]);
   at(A.c[0],GRX,-141.6,[GRX,-140],'work');at(A.c[1],31.2,-139.6,[GRX,-140.6]);for(let i=2;i<6;i++)at(A.c[i],14+i*2.2,96+(i%2)*1.6,[50,137]);
   at(A.bv,55.2,166.6,[60,160]);at(A.bv2,249,-17.4,[243,-19]);at(A.mcc,80.4,-32,[78,-34]);at(A.tn,-106.4,95.2,[-110,97]);
   crewAt();shot('overview',true)}
@@ -118,10 +118,13 @@ export const ACT={
 export const EV={
   confirm(){},alarm(){alarm=true;snd.siren(1);truckW.on=truckP.on=true;wind()},contract(){walk(A.c[0],[[36,-139],[58,-134]],1.7);walk(A.c[1],[[38,-137.4],[58,-132]],1.7)},
   handover(){at(A.ch,44.6,-125,[46.2,-126],'radio');at(A.ch2,46.6,-124.8,[45,-127]);snd.siren(0)},outside(){},safe(){A.ch.pose='radio';alarm=false;truckW.on=truckP.on=false;ext.forEach(t=>t.on=false)},end(){},intro(){}};
+// nhân vật đang nói trên bộ đàm
+const SPK={tc:A.tc,ch:A.ch,tf:A.tf,dcs:A.dcs,jetty:A.jetty,mcc:A.mcc,tn:A.tn,pccc:A.p[6],bv:A.bv};
+export const talk=w=>speak(SPK[w]);
 export const start=()=>running=true,halt=()=>{running=false;snd.siren(0)};
 
 // ---------- vòng lặp ----------
-let tPrev=performance.now(),q=isTouch?.75:1,slow=0,frames=0,acc=0;
+let tPrev=performance.now(),q=isTouch?.8:1,slow=0,fast=0,frames=0,acc=0;
 export function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=50;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);const s=innerHeight*renderer.getPixelRatio()/(2*Math.tan(camera.fov*PI/360));for(const p of[vapor,wat,foamPS])p.mat.uniforms.scale.value=s}
 addEventListener('resize',resize);resize();
 let t=0;
@@ -133,7 +136,10 @@ export function step(dt){t+=dt;updMovers(dt);updPeople(dt,camera.position);updCa
   T.water.offset.set(t*.006,t*.01);sock.rotation.y=Math.sin(t*1.3)*.12;ship.g.position.y=-3+Math.sin(t*.5)*.06;
   snd.ambient(K.leak.k*(C.dist<120?1:.3),Math.max(K.curtain.k,K.fog.k)*(C.shot.in?.1:1))}
 function loop(now){requestAnimationFrame(loop);let dt=(now-tPrev)/1000;tPrev=now;if(document.hidden)return;
-  if(dt<.5){acc+=dt;if(++frames===45){const a=acc/45;frames=0;acc=0;if(a>.042&&++slow<5){q=Math.max(.35,q*.75);const pr=Math.max(.8,renderer.getPixelRatio()*.85);renderer.setPixelRatio(pr);resize();if(slow===2)renderer.shadowMap.enabled=false,scene.traverse(o=>o.material&&(o.material.needsUpdate=true))}}}
+  if(dt<.5){acc+=dt;if(++frames===45){const a=acc/45;frames=0;acc=0;
+    // máy khỏe thì tăng độ nét, máy yếu thì giảm dần để không giật
+    if(!slow&&a<.0185){if(++fast===3){const m=Math.min(devicePixelRatio,isTouch?2.5:3);if(m>renderer.getPixelRatio()){renderer.setPixelRatio(m);resize()}}}else fast=0;
+    if(a>.036&&++slow<6){q=Math.max(.35,q*.75);const pr=Math.max(.9,renderer.getPixelRatio()*.82);renderer.setPixelRatio(pr);resize();if(slow===3)renderer.shadowMap.enabled=false,scene.traverse(o=>o.material&&(o.material.needsUpdate=true))}}}
   step(Math.min(.05,dt));renderer.render(scene,camera);updTags()}
 export const go=()=>requestAnimationFrame(loop);
 export const info=()=>renderer.info.render;

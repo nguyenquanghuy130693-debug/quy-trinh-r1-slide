@@ -7,7 +7,7 @@ const def=(n,rate,k=0)=>K[n]={k,to:k,rate};
 def('leak',.22);def('pool',.06);def('gut',.08);def('basin',.06);def('foam',.075);def('curtain',.45);def('fog',.7);def('disp',.12);def('grind',1,1);
 export function resetFx(){for(const n in K){K[n].k=K[n].to=n==='grind'?1:0}last=-1;vapor.n=wat.n=foamPS.n=0;hoses.forEach(h=>{h.set(0);h.to=0})}
 const NOISE=`float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
-const TAIL='\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
+const TAIL='\n#include <colorspace_fragment>\n';
 // ---- màn nước
 const curU={t:{value:0},k:{value:0}};
 const cur=new THREE.Mesh(new THREE.PlaneGeometry(72,12),new THREE.ShaderMaterial({uniforms:curU,transparent:true,depthWrite:false,side:THREE.DoubleSide,
@@ -26,14 +26,14 @@ const cone=(r,h)=>{const g=new THREE.ConeGeometry(r,h,40,1,true);g.translate(0,-
 const fogG=[cone(3.6,9.5),cone(2.3,9.8),cone(1,8)];
 export const FOG=[{h:A.p[0],s:A.p[1],pos:[1.7,-169.5],aim:V(-7.5,3.1,-170.6)},{h:A.p[2],s:A.p[3],pos:[2.1,-174.4],aim:V(-7.2,2.7,-174.6)}].map(f=>{
   f.n=nozzle(f.h,0xc4151b);const g=new THREE.Group();fogG.forEach(q=>{const m=new THREE.Mesh(q,fogMat);m.renderOrder=4;g.add(m)});g.visible=false;scene.add(g);f.g=g;
-  f.o=V(f.pos[0],1.3,f.pos[1]);f.d=f.aim.clone().sub(f.o).normalize();f.o.addScaledVector(V(f.d.x,0,f.d.z).normalize(),.95);g.position.copy(f.o);g.lookAt(f.aim);return f});
+  f.o=V(f.pos[0],.8,f.pos[1]);f.d=f.aim.clone().sub(f.o).normalize();f.o.addScaledVector(V(f.d.x,0,f.d.z).normalize(),.86);g.position.copy(f.o);g.lookAt(f.aim);return f});
 export const POW={h:A.p[4],s:A.p[5],pos:[10.6,-169.7],n:nozzle(A.p[4],0x1f63b8)};
 // vòi: từ cửa ra phía sau xe tới lăng
-const Hz=(f,i)=>[f.pos[0]-.45,1.0,f.pos[1]+.05];
+const Hz=(f,i)=>[f.pos[0]-.22,.74,f.pos[1]+.03];
 export const hoses=[
   hose([[12.3,1.05,-142.1],[10.6,.09,-142.9],[7,.09,-145],[2.3,.09,-150],[2.1,.09,-160],[2.4,.09,-166.6],[4.1,.09,-168.9],[3.1,.5,-169.4],Hz(FOG[0])],0xd63a22),
   hose([[12.3,1.05,-140.9],[10,.09,-141.1],[4.5,.09,-143.5],[.6,.09,-150],[.4,.09,-160],[1,.09,-167],[3.6,.09,-170.6],[4.8,.09,-173.4],[3.4,.5,-174.3],Hz(FOG[1])],0xd63a22),
-  hose([[28.5,1.15,-141.5],[26,.09,-141.9],[18,.09,-145.2],[8,.09,-147.4],[4.9,.09,-150.5],[4.9,.09,-160],[4.7,.09,-168.4],[8,.09,-170.4],[12.4,.09,-170.3],[12,.5,-169.8],[11.1,1.0,-169.65]],0x1f63b8)];
+  hose([[28.5,1.15,-141.5],[26,.09,-141.9],[18,.09,-145.2],[8,.09,-147.4],[4.9,.09,-150.5],[4.9,.09,-160],[4.7,.09,-168.4],[8,.09,-170.4],[12.4,.09,-170.3],[12,.4,-169.8],[10.9,.72,-169.67]],0x1f63b8)];
 // ---- foam giãn nở cao
 const NF=isTouch?110:190,fm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,isTouch?1:2),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,emissive:0x8fa3b8,emissiveIntensity:.28}),NF),fd=[];
 for(let i=0;i<NF;i++){const x=(R()-.5)*(BAS.w-1.7),z=(R()-.5)*(BAS.d-1.7);fd.push({x,z,y:.25+R()*.55,s:.5+R()*.55,o:(BAS.w/2-x)/BAS.w*.62+R()*.16})}

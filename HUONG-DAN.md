@@ -39,6 +39,10 @@ Trong bài này, ADV do phòng điều khiển mở từ màn hình DCS: màn n�
 
 Tàu LNG ở lại cầu, không tháo cần nhập, tàu lai chỉ trực hỗ trợ: theo yêu cầu của người phụ trách bài, vì sự cố đã được kiểm soát.
 
+Tên gọi "Trạm nạp xe bồn" theo yêu cầu của người phụ trách bài. Riêng dòng nguồn trích dẫn giữ tên mục trong quy trình (VHV Cầu cân TN LNG).
+
+Nhân vật vẽ kiểu chibi để dễ nhìn trên điện thoại, chỉ mang tính minh họa. Máy khỏe tự hiện nét hơn, máy yếu tự giảm nét để không giật.
+
 Phương án sai, thang điểm, vị trí người và xe trong mô phỏng do người soạn bài đặt ra, không có trong quy trình.
 
 ## Sửa kịch bản, dựng lại trang
