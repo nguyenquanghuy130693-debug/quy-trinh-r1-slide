@@ -10,21 +10,24 @@ export function summary(g){
   return {n,score,first,avg,wrong,rank:score>=cfg.xuatSac?'Xuất sắc':score>=cfg.dat?'Đạt':'Chưa đạt',cls:score>=cfg.xuatSac?'a':score>=cfg.dat?'b':'c',role:g.role==='all'?'Toàn ca':WHO[g.role].name,
     when:g.start.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})}}
 const verdict=a=>a.ok?(a.tries.length===1?'Đúng ngay':`Đúng ở lần ${a.tries.length}`):a.tries.length?'Không chọn được đáp án đúng':'Không phản hồi';
+// mã riêng cho mỗi lượt chơi, bỏ các ký tự dễ đọc nhầm
+const CHU='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const taoMa=()=>'LNG-'+Array.from(crypto.getRandomValues(new Uint32Array(6)),x=>CHU[x%CHU.length]).join('');
 export function report(g){const s=summary(g),L=[];
-  L.push('KẾT QUẢ DIỄN TẬP ỨNG CỨU RÒ RỈ LNG TẠI CẦU CẢNG','',`Họ tên: ${g.name}`);if(g.unit)L.push(`Ca, đơn vị: ${g.unit}`);
+  L.push('KẾT QUẢ DIỄN TẬP ỨNG CỨU RÒ RỈ LNG TẠI CẦU CẢNG','',g.thu?'Chế độ: Chơi thử':`Mã lượt chơi: ${g.ma}`);
   L.push(`Vị trí: ${s.role}`,`Bắt đầu: ${s.when}`,'',`ĐIỂM: ${s.score}/100 (${s.rank})`,`Đúng ngay lần đầu: ${s.first}/${s.n} lệnh`,`Số lần chọn sai: ${s.wrong}`,`Phản ứng trung bình: ${vn(s.avg)} giây`,`Tổng thời gian xử lý: ${mmss(g.total)}`,'','CHI TIẾT TỪNG LỆNH');
   g.ans.forEach((a,i)=>{const o=ORDERS.find(x=>x.q===a.q);L.push(`${i+1}. ${o.name}: ${verdict(a)}, ${vn(a.time)} giây, ${a.pts} điểm`)});
   const bad=g.ans.filter(a=>a.tries.some(k=>k!==0)||!a.ok);
   if(bad.length){L.push('','CÁC LỰA CHỌN SAI');bad.forEach(a=>{const o=ORDERS.find(x=>x.q===a.q);L.push(`- ${o.name}`);a.tries.filter(k=>k!==0).forEach(k=>L.push(`  Đã chọn: ${o.opts[k]}`));L.push(`  Đáp án đúng: ${o.opts[0]}`)})}
-  return {subject:`Kết quả diễn tập rò rỉ LNG cầu cảng: ${g.name}, ${s.score}/100`,body:L.join('\n')}}
-const slip=(g,s)=>({id:crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),ten:g.name,donvi:g.unit,vitri:s.role,batdau:g.start.toISOString(),diem:s.score,xeploai:s.rank,dungngay:s.first,solenh:s.n,sai:s.wrong,tb:+s.avg.toFixed(1),tong:Math.round(g.total),
+  return {subject:`Kết quả diễn tập rò rỉ LNG cầu cảng: ${g.thu?'Chơi thử':g.ma}, ${s.score}/100`,body:L.join('\n')}}
+const slip=(g,s)=>({id:crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),ten:g.ma,donvi:'',vitri:s.role,batdau:g.start.toISOString(),diem:s.score,xeploai:s.rank,dungngay:s.first,solenh:s.n,sai:s.wrong,tb:+s.avg.toFixed(1),tong:Math.round(g.total),
   ct:g.ans.map(a=>{const o=ORDERS.find(x=>x.q===a.q);return {n:o.name,ok:a.ok,t:+a.time.toFixed(1),p:a.pts,s:a.tries.filter(k=>k!==0).map(k=>o.opts[k])}})});
 export function results(box,g,again,home){
-  const s=summary(g),rp=report(g),p=slip(g,s);box.hidden=false;box.replaceChildren();
-  const sum=el('div','sum'),big=el('div','big',s.score);big.append(el('small',null,'/100'));const d=el('div');d.append(el('div','rank '+s.cls,s.rank),el('p',null,[g.name,g.unit,s.role].filter(Boolean).join(', ')),el('p',null,s.when));sum.append(big,d);
+  if(!g.thu)g.ma=taoMa();const s=summary(g),rp=report(g);box.hidden=false;box.replaceChildren();
+  const sum=el('div','sum'),big=el('div','big',s.score);big.append(el('small',null,'/100'));const d=el('div');d.append(el('div','rank '+s.cls,s.rank),el('p',null,s.role),el('p',null,s.when),el('p','ma',g.thu?'Chơi thử, không lưu điểm':'Mã: '+g.ma));sum.append(big,d);
   const dl=el('dl');[['Đúng ngay lần đầu',`${s.first}/${s.n} lệnh`],['Số lần chọn sai',s.wrong],['Phản ứng trung bình',vn(s.avg)+' giây'],['Tổng thời gian xử lý',mmss(g.total)]].forEach(([a,b])=>{const w=el('div');w.append(el('dt',null,a),el('dd',null,b));dl.append(w)});
-  // lưu kết quả ngầm: không hiện trạng thái, lỗi mạng thì giữ trên máy và tự thử lại sau. Màn hình đầu có một dòng cho biết kết quả được lưu.
-  keep(p);flush().then(()=>waiting(p.id)&&flush());
+  // chỉ chế độ tính điểm mới lưu; lỗi mạng thì giữ trên máy và tự thử lại sau
+  if(!g.thu){const p=slip(g,s);keep(p);flush().then(()=>waiting(p.id)&&flush())}
   const send=el('section','send'),row=el('div','row'),cp=el('button','btn ghost','Sao chép kết quả');
   cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(rp.subject+'\n\n'+rp.body);ok=true}catch(e){const t=el('textarea');t.value=rp.subject+'\n\n'+rp.body;document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}cp.textContent=ok?'Đã sao chép':'Không sao chép được';setTimeout(()=>cp.textContent='Sao chép kết quả',2200)};
   row.append(cp);if(navigator.share){const sh=el('button','btn ghost','Chia sẻ');sh.onclick=()=>navigator.share({title:rp.subject,text:rp.body}).catch(()=>{});row.append(sh)}

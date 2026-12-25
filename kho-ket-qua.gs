@@ -4,7 +4,7 @@
  * Ai cũng nộp được phiếu, chỉ người có mật khẩu mới đọc được.
  * Mật khẩu nằm ở ô B1 của trang tính "Cài đặt", đổi trực tiếp tại đó. Không ghi mật khẩu vào mã này.
  */
-var COT = ['Nhận lúc', 'Họ tên', 'Ca, đơn vị', 'Vị trí', 'Bắt đầu', 'Điểm', 'Xếp loại', 'Đúng ngay', 'Số lệnh', 'Số lần sai', 'Phản ứng TB (giây)', 'Tổng thời gian (giây)', 'Mã phiếu', 'Chi tiết'];
+var COT = ['Nhận lúc', 'Mã lượt chơi', 'Ca, đơn vị', 'Vị trí', 'Bắt đầu', 'Điểm', 'Xếp loại', 'Đúng ngay', 'Số lệnh', 'Số lần sai', 'Phản ứng TB (giây)', 'Tổng thời gian (giây)', 'Mã phiếu', 'Chi tiết'];
 var TOI_DA = 20000;      // số phiếu lưu tối đa
 var SAI_LIEN_TIEP = 5;   // sai chừng này lần liền thì khóa 15 phút
 var SAI_MOT_NGAY = 20;   // sai chừng này lần trong ngày thì khóa đến hết ngày

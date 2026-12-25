@@ -37,16 +37,14 @@
   <h1>Diễn tập ứng cứu rò rỉ LNG tại cầu cảng</h1>
   <p class="lead">Nghe lệnh trưởng ca qua bộ đàm, chọn đúng 1 trong 5 hành động. Trả lời càng nhanh, điểm càng cao.</p>
   <form id="form" novalidate>
-    <label for="fn">Họ và tên</label>
-    <input id="fn" name="name" autocomplete="name" maxlength="60" required aria-describedby="fnE">
-    <p id="fnE" class="err" hidden>Nhập họ và tên để bắt đầu.</p>
-    <label for="fu">Ca, đơn vị <span>(không bắt buộc)</span></label>
-    <input id="fu" name="unit" maxlength="60" autocomplete="organization">
-    <fieldset><legend>Vị trí tham gia</legend><div id="roles"></div></fieldset>
+    <fieldset><legend>Chế độ</legend><div class="pick">
+      <label class="role"><input type="radio" name="mode" value="diem" checked><b>Tính điểm</b><i></i><small>Lưu điểm theo mã riêng của lượt chơi, không cần tên.</small></label>
+      <label class="role"><input type="radio" name="mode" value="thu"><b>Chơi thử</b><i></i><small>Không lưu điểm.</small></label>
+    </div></fieldset>
+    <fieldset><legend>Vị trí tham gia</legend><div id="roles" class="pick"></div></fieldset>
     <button class="btn" type="submit" id="go">Bắt đầu diễn tập</button>
     <button class="btn ghost" type="button" id="test">Nghe thử bộ đàm</button>
     <p id="load" class="note"></p>
-    <p class="note">Cứ chơi thoải mái, làm lại bao nhiêu lần cũng được. Kết quả được lưu lại.</p>
   </form>
   <details><summary>Cách chấm điểm</summary><div id="rule"></div></details>
   <details><summary>Căn cứ</summary><ul class="src">

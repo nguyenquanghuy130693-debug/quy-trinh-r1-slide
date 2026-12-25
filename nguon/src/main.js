@@ -79,7 +79,7 @@ async function drill(info){const r=++run;g={...info,log:[],ans:[],t0:0};window._
     $('prog').style.transform='scaleX(1)';g.total=now();finish()}
   catch(e){if(e!==STOP)throw e}}
 function finish(){run++;st.halt();snd.stop();lock&&lock.release().catch(()=>{});$('bLog').hidden=true;$('log').hidden=true;$('phase').textContent='Kết quả';body.className='ready s-res';scrollTo(0,0);
-  results($('res'),g,()=>drill({name:g.name,unit:g.unit,role:g.role}),home)}
+  results($('res'),g,()=>drill({thu:g.thu,role:g.role}),home)}
 function home(){run++;st.halt();snd.stop();$('log').hidden=true;$('bLog').hidden=true;$('clock').hidden=true;$('res').hidden=true;$('phase').textContent='Kho cảng LNG';$('prog').style.transform='scaleX(0)';body.className='ready s-start';st.reset();measure()}
 setInterval(()=>{if(g&&g.t0&&body.classList.contains('s-run'))$('clock').lastChild.textContent=mmss(now())},250);
 
@@ -87,10 +87,9 @@ setInterval(()=>{if(g&&g.t0&&body.classList.contains('s-run'))$('clock').lastChi
 {const box=$('roles'),n=k=>k==='all'?ORDERS.length:ORDERS.filter(o=>o.role===k).length;
  for(const k of['all',...ROLE_KEYS]){const l=el('label','role'),i=el('input');i.type='radio';i.name='role';i.value=k;i.checked=k==='all';l.append(i,el('b',null,k==='all'?'Toàn ca':WHO[k].name),el('i',null,n(k)+' lệnh'),el('small',null,ROLE_DESC[k]));box.append(l)}
  const c=cfg,ul=el('ul');[`Mỗi lệnh tối đa ${c.diemDung[0]+c.diemTocDo} điểm. Điểm cuối là trung bình các lệnh đã trả lời.`,`Chọn đúng lần 1 được ${c.diemDung[0]} điểm, lần 2 được ${c.diemDung[1]}, lần 3 được ${c.diemDung[2]}.`,`Đúng ngay lần 1 trong ${c.nhanhGiay} giây được cộng đủ ${c.diemTocDo} điểm tốc độ, giảm dần về 0 ở giây ${c.chamGiay}.`,`Đồng hồ phản ứng chạy khi trưởng ca nói xong. Quá ${c.hetGiay} giây tính là không phản hồi.`,`Từ ${c.xuatSac} điểm là Xuất sắc, từ ${c.dat} điểm là Đạt.`].forEach(t=>ul.append(el('li',null,t)));$('rule').append(ul);
- try{const s=JSON.parse(localStorage.getItem('dtlng')||'{}');$('fn').value=s.name||'';$('fu').value=s.unit||''}catch(e){}}
-$('form').addEventListener('submit',e=>{e.preventDefault();const f=$('fn'),name=f.value.trim();$('fnE').hidden=!!name;f.setAttribute('aria-invalid',!name);if(!name)return f.focus();
-  snd.unlock();const unit=$('fu').value.trim();try{localStorage.setItem('dtlng',JSON.stringify({name,unit}))}catch(e){}document.activeElement&&document.activeElement.blur();drill({name,unit,role:document.querySelector('[name=role]:checked').value})});
-$('fn').addEventListener('input',()=>{$('fnE').hidden=true;$('fn').removeAttribute('aria-invalid')});
+ try{localStorage.removeItem('dtlng')}catch(e){}}
+const chon=n=>document.querySelector(`[name=${n}]:checked`).value;
+$('form').addEventListener('submit',e=>{e.preventDefault();snd.unlock();document.activeElement&&document.activeElement.blur();drill({thu:chon('mode')==='thu',role:chon('role')})});
 $('test').onclick=async()=>{const b=$('test');if(snd.talking())return snd.stop();snd.unlock();b.textContent='Đang phát, bấm để dừng';await snd.play('alarm_0');b.textContent='Nghe thử bộ đàm'};
 $('skip').onclick=()=>snd.stop();
 $('bSnd').onclick=()=>{const m=!snd.S.muted();snd.mute(m);$('bSnd').setAttribute('aria-pressed',m);$('bSnd').setAttribute('aria-label',m?'Bật tiếng':'Tắt tiếng')};

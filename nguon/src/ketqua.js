@@ -23,12 +23,12 @@ function ve(){
   const q=$('fT').value.trim().toLocaleLowerCase('vi'),v=$('fV').value,n=+$('fN').value,d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(n?n-1:0));
   const L=P.filter(p=>(!v||p.vitri===v)&&(!q||(p.ten+' '+p.donvi).toLocaleLowerCase('vi').includes(q))&&(!n||new Date(p.nhan)>=d)),tb=f=>L.length?L.reduce((s,p)=>s+Number(f(p)||0),0)/L.length:0;
   const dat=L.filter(p=>p.diem>=cfg.dat).length;
-  $('tk').replaceChildren(...[['Số phiếu',L.length],['Số người',new Set(L.map(p=>p.ten.toLocaleLowerCase('vi').replace(/\s+/g,' ')+'|'+p.donvi.toLocaleLowerCase('vi'))).size],['Điểm trung bình',L.length?vn(tb(p=>p.diem)):'0'],[`Đạt từ ${cfg.dat} điểm`,`${dat}/${L.length} phiếu`],['Phản ứng trung bình',vn(tb(p=>p.tb))+' giây']].map(([a,b])=>{const w=el('div');w.append(el('dt',null,a),el('dd',null,b));return w}));
+  $('tk').replaceChildren(...[['Số lượt chơi',L.length],['Điểm trung bình',L.length?vn(tb(p=>p.diem)):'0'],[`Đạt từ ${cfg.dat} điểm`,`${dat}/${L.length} lượt`],['Phản ứng trung bình',vn(tb(p=>p.tb))+' giây']].map(([a,b])=>{const w=el('div');w.append(el('dt',null,a),el('dd',null,b));return w}));
   // tỉ lệ phiếu không đúng ngay lần đầu, theo từng lệnh
   const M=new Map();L.forEach(p=>p.ct.forEach(c=>{const m=M.get(c.n)||{n:0,s:0};m.n++;if(!c.ok||c.s.length)m.s++;M.set(c.n,m)}));
   const H=[...M].filter(([,m])=>m.s).sort((a,b)=>b[1].s/b[1].n-a[1].s/a[1].n||b[1].s-a[1].s).slice(0,5);
   $('hay').replaceChildren(...H.map(([t,m])=>{const l=el('li');l.append(el('span',null,t),el('b',null,`${m.s}/${m.n} lượt sai`));return l}));$('hS').hidden=$('hay').hidden=!H.length;
-  $('hP').textContent=L.length?`Từng phiếu (${L.length})`:P.length?'Không có phiếu nào khớp bộ lọc':'Chưa có phiếu nào';
+  $('hP').textContent=L.length?`Từng lượt chơi (${L.length})`:P.length?'Không có lượt nào khớp bộ lọc':'Chưa có lượt nào';
   $('ds').hidden=!L.length;$('ds').replaceChildren(...L.map(p=>{const li=el('li'),dt=el('details'),sm=el('summary'),mt=el('span','mt'),c=p.diem>=cfg.xuatSac?'g1':p.diem>=cfg.dat?'gb':'g3';
     mt.append(el('b',c,p.xeploai),`, ${[p.vitri,p.donvi].filter(Boolean).join(', ')}. ${luc(p.nhan)}`);sm.append(el('span','pt '+c,p.diem),el('span','nm',p.ten),mt);dt.append(sm);
     // chỉ dựng chi tiết khi mở phiếu
