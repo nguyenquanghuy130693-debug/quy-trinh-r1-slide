@@ -1,4 +1,5 @@
 // Nộp phiếu về kho kết quả. Phiếu chưa nộp được giữ trên máy và tự nộp lại lần sau.
+export const THU='Chơi thử';
 const cfg=window.DRILL_CONFIG,KEY='dtlng_cho';let mem=[],busy=null;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return mem}};
 const save=a=>{mem=a;try{localStorage.setItem(KEY,JSON.stringify(a.slice(-30)));return true}catch(e){return false}};

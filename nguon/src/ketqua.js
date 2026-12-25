@@ -1,10 +1,10 @@
 // Trang xem kết quả của người phụ trách. Mật khẩu do kho kết quả kiểm tra, không nằm trong trang này.
-import {call} from './store.js';
+import {call,THU} from './store.js';
 const $=id=>document.getElementById(id),cfg=window.DRILL_CONFIG,el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const vn=(x,d=1)=>Number(x||0).toFixed(d).replace('.',','),mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 const luc=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})};
 const KEY='dtlng_the',the=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},nhoThe=v=>{try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}};
-let mk=null,P=[];
+let mk=null,P=[],T=[];
 const LOI={khoangay:'Sai mật khẩu quá nhiều lần. Trang khóa đến hết hôm nay. Bạn vẫn xem được trong Google Sheet.',chuadat:'Chưa đặt mật khẩu. Nhập mật khẩu vào ô B1 của trang "Cài đặt" trong Google Sheet.',maychu:'Kho kết quả đang bận. Thử lại sau ít phút.',hetthe:''};
 const loi=r=>r.loi==='sai'?(r.con?`Sai mật khẩu. Còn ${r.con} lần thử.`:'Sai mật khẩu. Trang khóa 15 phút.'):r.loi==='khoa'?`Trang đang khóa. Thử lại sau ${r.phut} phút.`:LOI[r.loi]??LOI.maychu;
 const err=t=>{$('mkE').hidden=!t;$('mkE').textContent=t||'';$('mk').setAttribute('aria-invalid',!!t)};
@@ -15,7 +15,7 @@ async function lay(o,b,cho){const cu=b.textContent;b.disabled=true;b.textContent
   finally{b.disabled=false;b.textContent=cu}}
 LOI.mang='Không kết nối được với kho kết quả. Kiểm tra mạng rồi thử lại.';
 
-function vao(r){P=r.phieu.sort((a,b)=>a.nhan<b.nhan?1:-1);$('login').hidden=true;$('dash').hidden=false;$('bOut').hidden=false;$('bSheet').href=/^https:\/\/docs\.google\.com\//.test(r.link)?r.link:'#';
+function vao(r){r.phieu.sort((a,b)=>a.nhan<b.nhan?1:-1);T=r.phieu.filter(p=>p.ten===THU);P=r.phieu.filter(p=>p.ten!==THU);$('login').hidden=true;$('dash').hidden=false;$('bOut').hidden=false;$('bSheet').href=/^https:\/\/docs\.google\.com\//.test(r.link)?r.link:'#';
   $('msg').textContent=`Cập nhật lúc ${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}.`+(r.tongphieu>3000?` Đang hiện 3000 phiếu mới nhất trong ${r.tongphieu} phiếu.`:'');
   const v=$('fV'),cu=v.value;v.replaceChildren(new Option('Tất cả',''),...[...new Set(P.map(p=>p.vitri))].sort((a,b)=>a.localeCompare(b,'vi')).map(x=>new Option(x,x)));v.value=cu;if(v.selectedIndex<0)v.value='';ve()}
 
@@ -23,7 +23,7 @@ function ve(){
   const q=$('fT').value.trim().toLocaleLowerCase('vi'),v=$('fV').value,n=+$('fN').value,d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(n?n-1:0));
   const L=P.filter(p=>(!v||p.vitri===v)&&(!q||(p.ten+' '+p.donvi).toLocaleLowerCase('vi').includes(q))&&(!n||new Date(p.nhan)>=d)),tb=f=>L.length?L.reduce((s,p)=>s+Number(f(p)||0),0)/L.length:0;
   const dat=L.filter(p=>p.diem>=cfg.dat).length;
-  $('tk').replaceChildren(...[['Số lượt chơi',L.length],['Điểm trung bình',L.length?vn(tb(p=>p.diem)):'0'],[`Đạt từ ${cfg.dat} điểm`,`${dat}/${L.length} lượt`],['Phản ứng trung bình',vn(tb(p=>p.tb))+' giây']].map(([a,b])=>{const w=el('div');w.append(el('dt',null,a),el('dd',null,b));return w}));
+  $('tk').replaceChildren(...[['Lượt tính điểm',L.length],['Lượt chơi thử',T.filter(p=>!n||new Date(p.nhan)>=d).length],['Điểm trung bình',L.length?vn(tb(p=>p.diem)):'0'],[`Đạt từ ${cfg.dat} điểm`,`${dat}/${L.length} lượt`],['Phản ứng trung bình',vn(tb(p=>p.tb))+' giây']].map(([a,b])=>{const w=el('div');w.append(el('dt',null,a),el('dd',null,b));return w}));
   // tỉ lệ phiếu không đúng ngay lần đầu, theo từng lệnh
   const M=new Map();L.forEach(p=>p.ct.forEach(c=>{const m=M.get(c.n)||{n:0,s:0};m.n++;if(!c.ok||c.s.length)m.s++;M.set(c.n,m)}));
   const H=[...M].filter(([,m])=>m.s).sort((a,b)=>b[1].s/b[1].n-a[1].s/a[1].n||b[1].s-a[1].s).slice(0,5);
@@ -36,7 +36,7 @@ function ve(){
       const ol=el('ol','ct');p.ct.forEach(c=>{const l=el('li'),ng=c.ok&&!c.s.length;l.append(el('span','nm',c.n),el('span',ng?'g1':c.ok?'g2':'g3',(ng?'Đúng ngay':c.ok?`Đúng ở lần ${c.s.length+1}`:c.s.length?'Không chọn được đáp án đúng':'Không phản hồi')+`, ${vn(c.t)} giây, ${c.p} điểm`));c.s.forEach(x=>l.append(el('span','sai','Đã chọn sai: '+x)));ol.append(l)});b.append(ol);dt.append(b)});
     li.append(dt);return li}))}
 
-function ra(t){mk=null;P=[];nhoThe(null);$('dash').hidden=true;$('bOut').hidden=true;$('login').hidden=false;$('ds').replaceChildren();$('hay').replaceChildren();$('tk').replaceChildren();$('mk').value='';err(t);$('mk').focus()}
+function ra(t){mk=null;P=[];T=[];nhoThe(null);$('dash').hidden=true;$('bOut').hidden=true;$('login').hidden=false;$('ds').replaceChildren();$('hay').replaceChildren();$('tk').replaceChildren();$('mk').value='';err(t);$('mk').focus()}
 $('login').addEventListener('submit',async e=>{e.preventDefault();const v=$('mk').value.trim();if(!v){err('Nhập mật khẩu.');return $('mk').focus()}err('');const r=await lay({mk:v,nho:$('nho').checked},$('vao'),'Đang mở…');if(r.ok){mk=v;$('mk').value='';vao(r)}else{err(loi(r));$('mk').select()}});
 $('mk').addEventListener('input',()=>err(''));
 $('bNew').onclick=async()=>{const r=await lay(mk?{mk}:{the:the()},$('bNew'),'Đang tải…');if(r.ok)vao(r);else if(['sai','hetthe','khoa','khoangay'].includes(r.loi))ra(r.loi==='hetthe'?'Nhập lại mật khẩu.':loi(r));else $('msg').textContent=loi(r)};

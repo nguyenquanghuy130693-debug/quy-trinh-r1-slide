@@ -1,7 +1,7 @@
 // Chấm điểm, phiếu kết quả, nộp về kho
 import {ORDERS,WHO} from './scenario.js';
 import {mmss,rich} from './main.js';
-import {keep,waiting,flush} from './store.js';
+import {keep,waiting,flush,THU} from './store.js';
 const cfg=window.DRILL_CONFIG,el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const vn=(x,d=1)=>x.toFixed(d).replace('.',',');
 export function summary(g){
@@ -22,12 +22,14 @@ export function report(g){const s=summary(g),L=[];
   return {subject:`Kết quả diễn tập rò rỉ LNG cầu cảng: ${g.thu?'Chơi thử':g.ma}, ${s.score}/100`,body:L.join('\n')}}
 const slip=(g,s)=>({id:crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),ten:g.ma,donvi:'',vitri:s.role,batdau:g.start.toISOString(),diem:s.score,xeploai:s.rank,dungngay:s.first,solenh:s.n,sai:s.wrong,tb:+s.avg.toFixed(1),tong:Math.round(g.total),
   ct:g.ans.map(a=>{const o=ORDERS.find(x=>x.q===a.q);return {n:o.name,ok:a.ok,t:+a.time.toFixed(1),p:a.pts,s:a.tries.filter(k=>k!==0).map(k=>o.opts[k])}})});
+// lượt chơi thử chỉ để đếm: không kèm điểm, lựa chọn hay vị trí
+const demThu=g=>({...slip(g,summary(g)),ten:THU,vitri:THU,diem:0,xeploai:'Không tính điểm',dungngay:0,solenh:0,sai:0,tb:0,tong:0,ct:[{n:THU,ok:false,t:0,p:0,s:[]}]});
 export function results(box,g,again,home){
   if(!g.thu)g.ma=taoMa();const s=summary(g),rp=report(g);box.hidden=false;box.replaceChildren();
   const sum=el('div','sum'),big=el('div','big',s.score);big.append(el('small',null,'/100'));const d=el('div');d.append(el('div','rank '+s.cls,s.rank),el('p',null,s.role),el('p',null,s.when),el('p','ma',g.thu?'Chơi thử, không lưu điểm':'Mã: '+g.ma));sum.append(big,d);
   const dl=el('dl');[['Đúng ngay lần đầu',`${s.first}/${s.n} lệnh`],['Số lần chọn sai',s.wrong],['Phản ứng trung bình',vn(s.avg)+' giây'],['Tổng thời gian xử lý',mmss(g.total)]].forEach(([a,b])=>{const w=el('div');w.append(el('dt',null,a),el('dd',null,b));dl.append(w)});
-  // chỉ chế độ tính điểm mới lưu; lỗi mạng thì giữ trên máy và tự thử lại sau
-  if(!g.thu){const p=slip(g,s);keep(p);flush().then(()=>waiting(p.id)&&flush())}
+  // chế độ tính điểm lưu phiếu, chế độ chơi thử chỉ đếm thêm một lượt; lỗi mạng thì giữ trên máy và tự thử lại sau
+  const p=g.thu?demThu(g):slip(g,s);keep(p);flush().then(()=>waiting(p.id)&&flush());
   const send=el('section','send'),row=el('div','row'),cp=el('button','btn ghost','Sao chép kết quả');
   cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(rp.subject+'\n\n'+rp.body);ok=true}catch(e){const t=el('textarea');t.value=rp.subject+'\n\n'+rp.body;document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}cp.textContent=ok?'Đã sao chép':'Không sao chép được';setTimeout(()=>cp.textContent='Sao chép kết quả',2200)};
   row.append(cp);if(navigator.share){const sh=el('button','btn ghost','Chia sẻ');sh.onclick=()=>navigator.share({title:rp.subject,text:rp.body}).catch(()=>{});row.append(sh)}

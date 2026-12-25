@@ -27,7 +27,7 @@ Lưu ý:
 - Mã chỉ xin quyền trên đúng bảng tính chứa nó.
 - Ai có đường link trang cũng nộp được phiếu, nên có thể có phiếu nộp thử hoặc phiếu giả. Xóa phiếu: xóa dòng đó trong Google Sheet.
 - Phiếu chưa nộp được (mất mạng, kho chưa bật) giữ trên máy người thi và tự nộp khi mở lại trang trên máy đó.
-- Không hỏi họ tên và ca. Chế độ "Tính điểm" lưu mỗi lượt chơi với một mã riêng dạng LNG-XXXXXX, hiện ở màn hình kết quả. Chế độ "Chơi thử" không lưu gì.
+- Không hỏi họ tên và ca. Chế độ "Tính điểm" lưu mỗi lượt chơi với một mã riêng dạng LNG-XXXXXX, hiện ở màn hình kết quả. Chế độ "Chơi thử" không lưu điểm, chỉ đếm thêm một lượt.
 - Trang xem kết quả ở địa chỉ `ket-qua.html`, không có liên kết từ trang diễn tập.
 
 ## Căn cứ
