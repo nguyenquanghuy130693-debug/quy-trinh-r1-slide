@@ -14,7 +14,6 @@ const b64=f=>fs.readFileSync(f).toString('base64');let h=fs.readFileSync('index.
 const au={};for(const f of fs.readdirSync('dist/audio'))au[f.replace('.mp3','')]=b64('dist/audio/'+f);
 const sub=(a,b)=>{if(!h.includes(a))throw a;h=h.split(a).join(b)};
 sub('<link rel="stylesheet" href="style.css">',`<style>${css}</style>`);sub('href="logo.jpg"',`href="data:image/jpeg;base64,${b64('dist/logo.jpg')}"`);sub('src="logo.jpg"',`src="data:image/jpeg;base64,${b64('dist/logo.jpg')}"`);
-sub('href="ket-qua.html"','href="https://nguyenquanghuy130693-debug.github.io/quy-trinh-r1-slide/ket-qua.html"');
 sub('<script src="config.js"></script>',`<script>${fs.readFileSync('config.js','utf8')}window.__AUDIO=${JSON.stringify(au)}</script>`);
 sub('<script type="module" src="app.js"></script>',`<script type="module">${fs.readFileSync('dist/app.js','utf8').replace(/<\/script/g,'<\\/script')}</script>`);
 fs.writeFileSync('standalone.html',h);

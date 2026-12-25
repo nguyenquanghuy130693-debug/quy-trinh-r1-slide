@@ -117,9 +117,9 @@ details p,details ul{margin:0 0 12px;font-size:14.5px}
 .sum p{margin:2px 0 0;color:var(--mut);font-size:15px}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 18px;margin:0 0 18px;padding:14px 0;border-block:1px solid var(--line)}
 dt{font-size:13.5px;color:var(--mut)}dd{margin:0;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.send{background:var(--blue2);border-radius:14px;padding:14px;margin-bottom:22px}
+.send{margin-bottom:22px}
 .send p{margin:0 0 10px;font-size:14.5px}
-.send .row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}.send .row .btn{margin:0}
+.send .row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px}.send .row .btn{margin:0}
 .send .st{font-weight:600}
 .rl{list-style:none;margin:10px 0 22px;padding:0;border-bottom:1px solid var(--line)}
 .rl>li{border-top:1px solid var(--line)}

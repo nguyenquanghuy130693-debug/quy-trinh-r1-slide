@@ -23,15 +23,12 @@ export function results(box,g,again,home){
   const s=summary(g),rp=report(g),p=slip(g,s);box.hidden=false;box.replaceChildren();
   const sum=el('div','sum'),big=el('div','big',s.score);big.append(el('small',null,'/100'));const d=el('div');d.append(el('div','rank '+s.cls,s.rank),el('p',null,[g.name,g.unit,s.role].filter(Boolean).join(', ')),el('p',null,s.when));sum.append(big,d);
   const dl=el('dl');[['Đúng ngay lần đầu',`${s.first}/${s.n} lệnh`],['Số lần chọn sai',s.wrong],['Phản ứng trung bình',vn(s.avg)+' giây'],['Tổng thời gian xử lý',mmss(g.total)]].forEach(([a,b])=>{const w=el('div');w.append(el('dt',null,a),el('dd',null,b));dl.append(w)});
-  // nộp kết quả
-  const send=el('section','send'),st=el('p','st'),lai=el('button','btn','Nộp lại'),row=el('div','row'),cp=el('button','btn ghost','Sao chép phiếu');
-  const giu=keep(p),nop=async()=>{lai.hidden=true;if(!cfg.khoKetQua){st.textContent=giu?'Kho kết quả chưa bật. Phiếu đang giữ trên máy này và sẽ tự nộp khi bạn mở lại trang sau khi kho được bật.':'Kho kết quả chưa bật. Bấm Sao chép phiếu để gửi cho người phụ trách.';return}
-    st.textContent='Đang nộp phiếu cho người phụ trách…';await flush();if(waiting(p.id))await flush();const con=waiting(p.id);lai.hidden=!con;st.classList.toggle('ok',!con);
-    st.textContent=!con?'Đã nộp phiếu cho người phụ trách.':giu?'Chưa nộp được. Phiếu đang giữ trên máy này và sẽ tự nộp khi bạn mở lại trang lúc có mạng.':'Chưa nộp được. Bấm Nộp lại hoặc Sao chép phiếu để gửi cho người phụ trách.'};
-  lai.onclick=nop;st.setAttribute('role','status');
-  cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(rp.subject+'\n\n'+rp.body);ok=true}catch(e){const t=el('textarea');t.value=rp.subject+'\n\n'+rp.body;document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}cp.textContent=ok?'Đã sao chép':'Không sao chép được';setTimeout(()=>cp.textContent='Sao chép phiếu',2200)};
+  // lưu kết quả ngầm: không hiện trạng thái, lỗi mạng thì giữ trên máy và tự thử lại sau. Màn hình đầu có một dòng cho biết kết quả được lưu.
+  keep(p);flush().then(()=>waiting(p.id)&&flush());
+  const send=el('section','send'),row=el('div','row'),cp=el('button','btn ghost','Sao chép kết quả');
+  cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(rp.subject+'\n\n'+rp.body);ok=true}catch(e){const t=el('textarea');t.value=rp.subject+'\n\n'+rp.body;document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}cp.textContent=ok?'Đã sao chép':'Không sao chép được';setTimeout(()=>cp.textContent='Sao chép kết quả',2200)};
   row.append(cp);if(navigator.share){const sh=el('button','btn ghost','Chia sẻ');sh.onclick=()=>navigator.share({title:rp.subject,text:rp.body}).catch(()=>{});row.append(sh)}
-  send.append(st,lai,row);nop();
+  send.append(row);
   // từng lệnh
   const ul=el('ol','rl');g.ans.forEach((a,i)=>{const o=ORDERS.find(x=>x.q===a.q),li=el('li'),dt=el('details'),sm=el('summary'),mt=el('span','mt'),bd=el('div','bd');
     mt.append(el('b',a.ok&&a.tries.length===1?'g1':a.ok?'g2':'g3',verdict(a)),`, ${vn(a.time)} giây`);sm.append(el('span','n',i+1),el('span','nm',o.name),el('span','pt',a.pts+' điểm'),mt);
