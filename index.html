@@ -14,6 +14,8 @@
 <body class="s-start">
 <canvas id="c" aria-label="Mô phỏng 3D cầu cảng LNG. Kéo để xoay, chụm hai ngón để phóng to."></canvas>
 <div id="tags" aria-hidden="true"></div>
+<div id="cells" aria-hidden="true" hidden></div>
+<div id="board" hidden><ul></ul><p id="cap" hidden></p></div>
 
 <header id="bar">
   <img src="logo.jpg" alt="Petrovietnam PV GAS" width="165" height="140">
@@ -49,6 +51,7 @@
   <details><summary>Cách chấm điểm</summary><div id="rule"></div></details>
   <details><summary>Căn cứ</summary><ul class="src">
     <li>Trình tự và nội dung lệnh: KCTV.CAM.04.703 Rev.01 (30/03/2026), mục V, VI.2, VII.2, VIII.3 và IX.</li>
+    <li>Các việc ở bước 2 đến 9 và bước 14 của KCTV.CAM.04.703 được bố trí cho các vị trí làm song song theo yêu cầu của người phụ trách bài. Cách gom thành một loạt lệnh do người soạn bài đặt ra.</li>
     <li>Nguyên tắc phun phân tán của đường lăng: KCTV.CAM.04.705 Rev.01 (30/03/2026), mục 5.4 bước 15.</li>
     <li>Phòng điều khiển mở ADV-00401 (màn nước) bằng HS-00401 trước, sau đó mở ADV-01001 (foam) bằng HS-01001A: KCTV.VH.491 Rev.02 (19/08/2025), mục 1.8, 4.1.4 và 4.1.6.</li>
     <li>Xe nước, xe bột: KCTV.HD.9590 Rev.01 (16/03/2026), mục 4.1.1 và 4.2.7.</li>

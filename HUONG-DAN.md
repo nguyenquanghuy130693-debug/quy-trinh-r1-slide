@@ -39,6 +39,8 @@ Lưu ý:
 Trong bài này, ADV do phòng điều khiển mở từ màn hình DCS: màn nước ADV-00401 trước, foam ADV-01001 sau, theo KCTV.VH.491 mục 4.1.4. Bước 2 và bước 13 của 703 ghi foam trước. Bước 13 của 703 ghi trách nhiệm chung là "VHV, tiểu đội PCCC".
 - KCTV.HD.9590 Rev.01 (16/03/2026), mục 4.1.1, 4.2.7: xe bột, xe nước.
 
+Giai đoạn xử lý ban đầu chạy song song theo yêu cầu của người phụ trách bài: trưởng ca ra 6 lệnh liền một mạch, sau đó phòng điều khiển, bảo vệ, MCC, Jetty, trạm nạp xe bồn và nhà thầu cùng làm. Người thi trả lời việc của vị trí mình, các vị trí khác do máy đóng. Các việc lấy từ bước 2 đến 9 và bước 14 của 703. Cách gom lệnh và thời gian máy hoàn thành từng việc do người soạn bài đặt ra. Lời loạt lệnh nằm ở `SERIES`, thứ tự việc nằm ở `PAR_ORDER` trong `nguon/src/scenario.js`.
+
 Tàu LNG ở lại cầu, không tháo cần nhập, tàu lai chỉ trực hỗ trợ: theo yêu cầu của người phụ trách bài, vì sự cố đã được kiểm soát.
 
 Tên gọi "Trạm nạp xe bồn" theo yêu cầu của người phụ trách bài. Riêng dòng nguồn trích dẫn giữ tên mục trong quy trình (VHV Cầu cân TN LNG).

@@ -75,7 +75,7 @@ export const FLOW = [
   { ev: 'alarm', ph: 2, shot: 'overview', src: P703 + ', bước 2', lines: [
     { who: 'tc', txt: 'Diễn tập, diễn tập. Báo động! Rò rỉ LNG tại cầu cảng. Tất cả các vị trí dừng làm hàng. Tàu dừng làm hàng ngay lập tức, chuẩn bị rời cầu cảng.', say: 'Diễn tập, diễn tập. Báo động! Rò rỉ eo en gi tại cầu cảng. Tất cả các vị trí dừng làm hàng. Tàu dừng làm hàng ngay lập tức, chuẩn bị rời cầu cảng.' } ] },
 
-  { q: 'curtain', ph: 2, role: 'dcs', loc: 'console', fxshot: 'curtain', name: 'Phòng điều khiển mở ADV-00401 tạo màn nước', who: 'tc',
+  { q: 'curtain', ph: 2, par: true, role: 'dcs', loc: 'console', fxshot: 'curtain', name: 'Phòng điều khiển mở ADV-00401 tạo màn nước', who: 'tc',
     txt: 'Phòng điều khiển, kích hoạt ADV-00401, phân tán hơi LNG và cách ly giữa tàu và bờ.',
     say: 'Phòng điều khiển, kích hoạt van không không bốn không một, tạo màn nước cách ly giữa tàu và bờ.',
     opts: [
@@ -88,7 +88,7 @@ export const FLOW = [
     src: P491 + ', mục 1.8, 4.1.3 và 4.1.4; ' + P703 + ', bước 13',
     rep: { who: 'dcs', txt: 'Phòng điều khiển báo cáo: ADV-00401 đã mở, màn nước phun kín, cách ly giữa tàu và bờ.', say: 'Phòng điều khiển báo cáo. Van không không bốn không một đã mở. Màn nước phun kín, cách ly giữa tàu và bờ.' } },
 
-  { q: 'foamact', ph: 2, role: 'dcs', loc: 'console', fxshot: 'basin', name: 'Phòng điều khiển mở ADV-01001 phun foam', who: 'tc',
+  { q: 'foamact', ph: 2, par: true, role: 'dcs', loc: 'console', fxshot: 'basin', name: 'Phòng điều khiển mở ADV-01001 phun foam', who: 'tc',
     txt: 'Phòng điều khiển, kích hoạt tiếp ADV-01001, phun foam phủ lên khu vực LNG rò rỉ.',
     say: 'Phòng điều khiển, kích hoạt tiếp van không một không không một, phun bọt phôm phủ lên khu vực rò rỉ.',
     opts: [
@@ -101,7 +101,7 @@ export const FLOW = [
     src: P491 + ', mục 4.1.4, 4.1.6 và 4.2.1; ' + P703 + ', bước 2',
     rep: { who: 'dcs', txt: 'Phòng điều khiển báo cáo: ADV-01001 đã mở, foam đang phun xuống hố thu gom.', say: 'Phòng điều khiển báo cáo. Van không một không không một đã mở. Bọt phôm đang phun xuống hố thu gom.' } },
 
-  { q: 'evac', ph: 2, role: 'bv', loc: 'gate', fxshot: 'muster', name: 'Mở cổng, sơ tán người không liên quan', who: 'tc',
+  { q: 'evac', ph: 2, par: true, role: 'bv', loc: 'gate', fxshot: 'muster', name: 'Mở cổng, sơ tán người không liên quan', who: 'tc',
     txt: 'Bảo vệ, sơ tán tất cả người không liên quan ra điểm tập kết.',
     say: 'Bảo vệ, sơ tán tất cả người không liên quan ra điểm tập kết.',
     opts: [
@@ -114,7 +114,7 @@ export const FLOW = [
     src: P703 + ', bước 2 và bước 6',
     rep: { who: 'bv', txt: 'Bảo vệ báo cáo: cổng chính đã mở rộng, đang đưa người về điểm tập kết số 1 và số 2.', say: 'Bảo vệ báo cáo. Cổng chính đã mở rộng. Đang đưa người về điểm tập kết số một và số hai.' } },
 
-  { q: 'bqd', ph: 2, role: 'dcs', loc: 'dptc', name: 'Báo Ban Quản đốc', who: 'tc',
+  { q: 'bqd', ph: 2, par: true, role: 'dcs', loc: 'dptc', name: 'Báo Ban Quản đốc', who: 'tc',
     txt: 'Phòng điều khiển, thông báo sự cố cho Ban Quản đốc và yêu cầu hỗ trợ.',
     say: 'Phòng điều khiển, thông báo sự cố cho Ban Quản đốc và yêu cầu hỗ trợ.',
     opts: [
@@ -127,7 +127,7 @@ export const FLOW = [
     src: P703 + ', bước 2; mục IX (VHV PĐK)',
     rep: { who: 'dcs', txt: 'Đã báo Ban Quản đốc. Ban Quản đốc đang ra hiện trường.', say: 'Đã báo Ban Quản đốc. Ban Quản đốc đang ra hiện trường.' } },
 
-  { q: 'headcount', ph: 2, role: 'bv', loc: 'g7', name: 'Rà soát nhân sự', who: 'tc',
+  { q: 'headcount', ph: 2, par: true, role: 'bv', loc: 'g7', name: 'Rà soát nhân sự', who: 'tc',
     txt: 'Bảo vệ, rà soát nhân sự, báo cáo có ai bị thương hoặc còn ở bên trong không.',
     say: 'Bảo vệ, rà soát nhân sự, báo cáo có ai bị thương hoặc còn ở bên trong không.',
     opts: [
@@ -140,7 +140,7 @@ export const FLOW = [
     src: P703 + ', bước 3, 5, 6; mục IX (Bảo vệ)',
     rep: { who: 'bv', txt: 'Bảo vệ báo cáo: các đơn vị đã báo đủ người, không có ai bị thương.', say: 'Bảo vệ báo cáo. Các đơn vị đã báo đủ người. Không có ai bị thương.' } },
 
-  { q: 'esd', ph: 2, role: 'dcs', loc: 'esd', fxshot: 'leak', name: 'Nhấn Emergency Stop', who: 'tc',
+  { q: 'esd', ph: 2, par: true, role: 'dcs', loc: 'esd', fxshot: 'leak', name: 'Nhấn Emergency Stop', who: 'tc',
     txt: 'Phòng điều khiển, nhấn Emergency Stop tại bảng ESD Auxiliary console của kho LNG, kho lạnh, kho định áp.',
     say: 'Phòng điều khiển, nhấn nút dừng khẩn cấp của kho eo en gi, kho lạnh và kho định áp.',
     opts: [
@@ -153,7 +153,7 @@ export const FLOW = [
     src: P703 + ', bước 4; mục VI.2.a(2)',
     rep: { who: 'dcs', txt: 'Phòng điều khiển báo cáo: đã nhấn dừng khẩn cấp cả ba kho, các van đã đóng.', say: 'Phòng điều khiển báo cáo. Đã nhấn dừng khẩn cấp cả ba kho. Các van đã đóng.' } },
 
-  { q: 'gpp', ph: 2, role: 'dcs', loc: 'dptc', name: 'Báo GPP, NCS dừng bơm hàng', who: 'tc',
+  { q: 'gpp', ph: 2, par: true, role: 'dcs', loc: 'dptc', name: 'Báo GPP, NCS dừng bơm hàng', who: 'tc',
     txt: 'Phòng điều khiển, thông báo GPP, NCS dừng bơm hàng xuống kho cảng.',
     say: 'Phòng điều khiển, thông báo cho gi pi pi và en xi ét dừng bơm hàng xuống kho cảng.',
     opts: [
@@ -166,7 +166,7 @@ export const FLOW = [
     src: P703 + ', bước 4',
     rep: { who: 'dcs', txt: 'GPP và NCS xác nhận đã dừng bơm hàng xuống kho cảng.', say: 'Gi pi pi và en xi ét đã xác nhận. Hai bên đã dừng bơm hàng xuống kho cảng.' } },
 
-  { q: 'tug', ph: 2, role: 'dcs', loc: 'console', fxshot: 'tugs', name: 'Báo Cảng vụ, tàu lai sẵn sàng', who: 'tc',
+  { q: 'tug', ph: 2, par: true, role: 'dcs', loc: 'console', fxshot: 'tugs', name: 'Báo Cảng vụ, tàu lai sẵn sàng', who: 'tc',
     txt: 'Phòng điều khiển, báo Cảng vụ Hàng hải và yêu cầu tàu lai chuẩn bị sẵn sàng.',
     say: 'Phòng điều khiển, báo Cảng vụ Hàng hải và yêu cầu tàu lai chuẩn bị sẵn sàng.',
     opts: [
@@ -179,10 +179,10 @@ export const FLOW = [
     src: P703 + ', mục VI.2.a(4)(5); mục VII.2.c',
     rep: { who: 'dcs', txt: 'Đã báo Cảng vụ Hàng hải. Các tàu lai đang đứng phía đầu gió, trực hỗ trợ.', say: 'Đã báo Cảng vụ Hàng hải. Các tàu lai đang đứng phía đầu gió, trực hỗ trợ.' } },
 
-  { ev: 'contract', ph: 2, shot: 'contract', src: P703 + ', bước 5 và bước 7', lines: [
+  { ev: 'contract', ph: 2, par: true, shot: 'contract', src: P703 + ', bước 5 và bước 7', lines: [
     { who: 'nar', txt: 'Nhà thầu dừng máy móc, cô lập thiết bị và rời khu vực nguy hiểm. Tổ Hỗ trợ sản xuất, lực lượng bảo dưỡng sửa chữa tham gia đội hình ứng cứu.', say: 'Nhà thầu dừng máy móc, cô lập thiết bị và rời khu vực nguy hiểm. Tổ hỗ trợ sản xuất và lực lượng bảo dưỡng sửa chữa tham gia đội hình ứng cứu.' } ] },
 
-  { q: 'elec', ph: 2, role: 'mcc', loc: 'mcc', name: 'Cô lập điện khu vực sự cố', who: 'tc',
+  { q: 'elec', ph: 2, par: true, role: 'mcc', loc: 'mcc', name: 'Cô lập điện khu vực sự cố', who: 'tc',
     txt: 'VHV MCC, cô lập điện khu vực sự cố.',
     say: 'Vận hành viên điện, cô lập điện khu vực sự cố.',
     opts: [
@@ -195,7 +195,7 @@ export const FLOW = [
     src: P703 + ', bước 14; mục IX (VHV MCC)',
     rep: { who: 'mcc', txt: 'VHV MCC báo cáo: đã cô lập điện khu vực cầu cảng, nguồn bơm chữa cháy vẫn giữ.', say: 'Vận hành viên điện báo cáo. Đã cô lập điện khu vực cầu cảng. Nguồn bơm chữa cháy vẫn giữ.' } },
 
-  { q: 'pump', ph: 2, role: 'mcc', loc: 'pump', name: 'Vận hành bơm chữa cháy', who: 'tc',
+  { q: 'pump', ph: 2, par: true, role: 'mcc', loc: 'pump', name: 'Vận hành bơm chữa cháy', who: 'tc',
     txt: 'VHV MCC, cấp điện và vận hành bơm chữa cháy.',
     say: 'Vận hành viên điện, cấp điện và vận hành bơm chữa cháy.',
     opts: [
@@ -208,7 +208,7 @@ export const FLOW = [
     src: P703 + ', bước 14; mục IX (VHV MCC)',
     rep: { who: 'mcc', txt: 'Bơm chữa cháy đã chạy, mạng nước có áp ổn định.', say: 'Bơm chữa cháy đã chạy. Mạng nước có áp ổn định.' } },
 
-  { q: 'shipstop', ph: 2, role: 'jetty', loc: 'hut', fxshot: 'ship', name: 'Báo tàu dừng làm hàng', who: 'tc',
+  { q: 'shipstop', ph: 2, par: true, role: 'jetty', loc: 'hut', fxshot: 'ship', name: 'Báo tàu dừng làm hàng', who: 'tc',
     txt: 'VHV Jetty, thông báo tàu dừng làm hàng, chuẩn bị sẵn sàng rời Jetty.',
     say: 'Vận hành viên cầu cảng, thông báo tàu dừng làm hàng, chuẩn bị sẵn sàng rời cầu.',
     opts: [
@@ -221,7 +221,7 @@ export const FLOW = [
     src: P703 + ', bước 8; mục VI.2.a(3), VI.2.b',
     rep: { who: 'ship', txt: 'Tàu LNG nghe rõ: đã dừng bơm hàng, đóng van ESD phía tàu, sẵn sàng rời cầu khi có yêu cầu.', say: 'Tàu nghe rõ. Đã dừng bơm hàng, đã đóng van phía tàu. Sẵn sàng rời cầu khi có yêu cầu.' } },
 
-  { q: 'tn1', ph: 2, role: 'tn', loc: 'tn', name: 'Tháo cần nạp xe bồn', who: 'tc',
+  { q: 'tn1', ph: 2, par: true, role: 'tn', loc: 'tn', name: 'Tháo cần nạp xe bồn', who: 'tc',
     txt: 'Trạm nạp xe bồn, dừng nạp, tháo cần nạp cho xe bồn.',
     say: 'Trạm nạp xe bồn, dừng nạp, tháo cần nạp cho xe bồn.',
     opts: [
@@ -234,7 +234,7 @@ export const FLOW = [
     src: P703 + ', bước 9; mục IX (VHV Cầu cân TN LNG)',
     rep: { who: 'tn', txt: 'Trạm nạp xe bồn báo cáo: đã dừng nạp, tháo hết cần nạp, ghi nhận xong số lượng hàng.', say: 'Trạm nạp xe bồn báo cáo. Đã dừng nạp, tháo hết cần nạp, ghi nhận xong số lượng hàng.' } },
 
-  { q: 'tn2', ph: 2, role: 'tn', loc: 'tnExit', fxshot: 'tnout', name: 'Đưa xe bồn ra khỏi trạm nạp', who: 'tc',
+  { q: 'tn2', ph: 2, par: true, role: 'tn', loc: 'tnExit', fxshot: 'tnout', name: 'Đưa xe bồn ra khỏi trạm nạp', who: 'tc',
     txt: 'Trạm nạp xe bồn, di dời toàn bộ xe bồn ra khỏi khu vực trạm nạp.',
     say: 'Trạm nạp xe bồn, di dời toàn bộ xe bồn ra khỏi khu vực trạm nạp.',
     opts: [
@@ -405,6 +405,20 @@ export const FLOW = [
     { who: 'nar', txt: 'Kết thúc diễn tập. Mời xem kết quả.', say: 'Kết thúc diễn tập. Mời xem kết quả.' } ] },
 ];
 
+// Loạt lệnh của trưởng ca trong giai đoạn xử lý ban đầu. Ra lệnh liền một mạch theo thứ tự này, sau đó các vị trí cùng làm song song.
+// clip: dùng lại đoạn tiếng đã có. Các việc cụ thể là những lệnh có par: true ở trên.
+export const SERIES = [
+  { to: 'dcs', txt: 'Phòng điều khiển, mở màn nước ADV-00401 trước, foam ADV-01001 sau, rồi nhấn Emergency Stop ba kho.', say: 'Phòng điều khiển, mở màn nước trước, phun bọt phôm sau, rồi nhấn nút dừng khẩn cấp của ba kho.' },
+  { to: 'bv', txt: 'Bảo vệ, sơ tán người không liên quan ra điểm tập kết, rà soát nhân sự rồi báo cáo.', say: 'Bảo vệ, sơ tán người không liên quan ra điểm tập kết, rà soát nhân sự rồi báo cáo.' },
+  { to: 'dcs', txt: 'Phòng điều khiển, báo sự cố cho Ban Quản đốc và yêu cầu hỗ trợ; báo GPP, NCS dừng bơm hàng xuống kho cảng; báo Cảng vụ Hàng hải và tàu lai.', say: 'Phòng điều khiển, báo sự cố cho Ban Quản đốc và yêu cầu hỗ trợ, thông báo gi pi pi và en xi ét dừng bơm hàng xuống kho cảng, báo Cảng vụ Hàng hải và tàu lai.' },
+  { to: 'mcc', txt: 'VHV MCC, cô lập điện khu vực sự cố, vận hành bơm chữa cháy.', say: 'Vận hành viên điện, cô lập điện khu vực sự cố, vận hành bơm chữa cháy.' },
+  { to: 'jetty', clip: 'shipstop_cmd' },
+  { to: 'tn', txt: 'Trạm nạp xe bồn, dừng nạp, tháo cần nạp, di dời toàn bộ xe bồn ra khỏi trạm nạp.', say: 'Trạm nạp xe bồn, dừng nạp, tháo cần nạp, di dời toàn bộ xe bồn ra khỏi trạm nạp.' },
+];
+export const SERIES_GO = { txt: 'Các vị trí thực hiện đồng thời, xong việc nào báo cáo việc đó.', say: 'Các vị trí thực hiện đồng thời. Xong việc nào, báo cáo việc đó.' };
+// thứ tự đưa việc ra cho người chơi; trong cùng một vị trí thì việc trước xong mới tới việc sau
+export const PAR_ORDER = ['curtain', 'foamact', 'evac', 'elec', 'shipstop', 'tn1', 'esd', 'headcount', 'pump', 'tn2', 'bqd', 'gpp', 'tug'];
+
 export const ORDERS = FLOW.filter(f => f.q);
 export const ROLE_KEYS = ['dcs', 'jetty', 'tf', 'pccc', 'bv', 'mcc', 'tn'];
 export const ROLE_DESC = {
@@ -428,6 +442,8 @@ export function clips() {
   }
   for (const k in ACK) add(`ack_${k}`, k, ACK[k]);
   WRONG.forEach((w, i) => add(`wrong_${i}`, 'tc', w));
+  SERIES.forEach((l, i) => l.clip || add(`loat_${i}`, 'tc', l));
+  add('loat_go', 'tc', SERIES_GO);
   add('again', 'tc', AGAIN);
   return out;
 }

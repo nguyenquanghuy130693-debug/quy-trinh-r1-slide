@@ -118,7 +118,7 @@ export function updPeople(dt,cam){for(const h of all){if(!h.g.visible)continue;
   if(h.path){const p=h.g.position,q=h.path[0],dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz);
     if(L<.15){h.path.shift();if(!h.path.length){h.path=null;const d=h.done;h.done=null;d&&d()}}
     else{const st=Math.min(L,h.spd*dt);p.x+=dx/L*st;p.z+=dz/L*st;let da=Math.atan2(dx,dz)-h.g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));h.g.rotation.y+=da*Math.min(1,dt*8);h.yaw=h.g.rotation.y}}
-  const d2=h.g.position.distanceToSquared(cam);if(d2<160*160)anim(h,dt,cam,d2)}}
+  let c=cam,d2=1e9;if(Array.isArray(cam)){for(const x of cam){const d=h.g.position.distanceToSquared(x);if(d<d2){d2=d;c=x}}}else d2=h.g.position.distanceToSquared(cam);if(d2<160*160)anim(h,dt,c,d2)}}
 
 const Y={suit:0xffc400,helmet:0xffffff,comm:1},FF={suit:0x2c3350,helmet:0xe0202b,scba:true,fire:1,glove:0xffd23f},TH={suit:0x9fc4e4,hood:true,glove:0x7fa9cf,scba:true},GD={suit:0x3f6a3c,helmet:0xffffff,vest:0xff7a1a,comm:1},CT={suit:0x2f7fe0,helmet:0xffd23f};
 export const A={

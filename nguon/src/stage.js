@@ -52,10 +52,30 @@ const box=document.getElementById('tags'),tags={};let nTag=0;
 for(const [k,txt,p] of TAGS){const e=document.createElement('div');e.className='tag '+k;const b=document.createElement('b'),s=document.createElement('span');s.textContent=txt;e.append(b,s);e.hidden=true;box.append(e);tags[k]={e,b,s,txt,p:typeof p==='function'?p:()=>V(...p),on:false}}
 export function tag(k,on=true,txt){const g=tags[k];if(on&&!g.on&&!INFO.has(k))g.b.textContent=++nTag;g.on=on;g.s.textContent=txt||g.txt;g.e.classList.toggle('ok',!!txt);g.e.hidden=false;g.w=g.e.offsetWidth;g.e.hidden=true}
 const pv=V();
-function updTags(){for(const s of placeLabels){const d=s.position.distanceTo(camera.position);s.visible=d>36&&d<330;const z=clamp(d*.034,1.4,7);s.scale.set(z*s.userData.ar,z,1)}const W=innerWidth,H=innerHeight,used=[];for(const k in tags){const g=tags[k];let show=g.on&&!C.shot.in;if(show){pv.copy(g.p());const d=pv.distanceTo(camera.position);pv.project(camera);const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H;show=pv.z<1&&d<(INFO.has(k)?170:C.shot.r<30?150:0)&&x>view.x+20&&x<view.x+view.w-20&&y>view.y+22&&y<view.y+view.h-6;
+function updTags(){if(cells.length){for(const k in tags)tags[k].e.hidden=true;return}for(const s of placeLabels){const d=s.position.distanceTo(camera.position);s.visible=d>36&&d<330;const z=clamp(d*.034,1.4,7);s.scale.set(z*s.userData.ar,z,1)}const W=innerWidth,H=innerHeight,used=[];for(const k in tags){const g=tags[k];let show=g.on&&!C.shot.in;if(show){pv.copy(g.p());const d=pv.distanceTo(camera.position);pv.project(camera);const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H;show=pv.z<1&&d<(INFO.has(k)?170:C.shot.r<30?150:0)&&x>view.x+20&&x<view.x+view.w-20&&y>view.y+22&&y<view.y+view.h-6;
     if(show){let yy=y;for(let n=0;n<5;n++){const o=used.find(u=>Math.abs(u.x-x)<(u.w+g.w)/2+4&&Math.abs(u.y-yy)<27);if(!o)break;yy=o.y-28}
       const xx=clamp(x,view.x+g.w/2+4,view.x+view.w-g.w/2-4);if(yy<view.y+20)show=false;else{used.push({x:xx,y:yy,w:g.w});g.e.style.transform=`translate(${xx.toFixed(1)}px,${yy.toFixed(1)}px) translate(-50%,-50%)`}}}
   if(g.e.hidden===show)g.e.hidden=!show}}
+
+// ---------- chia màn hình: nhiều vị trí làm cùng lúc ----------
+const cellBox=document.getElementById('cells'),cellShot={};let cells=[];
+export const cell=(k,s)=>{cellShot[k]=s};
+export function split(list){
+  cells=(list||[]).map(([k,name])=>{const e=document.createElement('div');e.textContent=name;return {k,e,cam:V(),shot:null,t:V(),d:V()}});cellBox.replaceChildren(...cells.map(c=>c.e));cellBox.hidden=!cells.length;document.body.classList.toggle('split',!!cells.length);
+  renderer.setScissorTest(!!cells.length);renderer.shadowMap.autoUpdate=!cells.length;
+  if(!cells.length){renderer.setViewport(0,0,innerWidth,innerHeight);resize()}}
+const csp=new THREE.Spherical();
+function drawCells(){
+  const W=innerWidth,H=innerHeight,vw=view.w<W&&H>=600?W:view.w,n=cells.length,cols=vw>view.h*1.15?3:2,rows=Math.ceil(n/cols),gap=3,w=Math.floor((vw-gap*(cols-1))/cols),h=Math.floor((view.h-gap*(rows-1))/rows);if(w<20||h<20)return;
+  const roof=ccrRoof.visible,tf=Math.tan(camera.fov*PI/360);for(const s of placeLabels)s.visible=false;
+  renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.setClearColor(0xe8f1fc,1);renderer.clear();renderer.setScissorTest(true);
+  camera.clearViewOffset();camera.aspect=w/h;camera.updateProjectionMatrix();for(const p of[vapor,wat,foamPS])p.mat.uniforms.scale.value=h*renderer.getPixelRatio()/(2*tf);
+  cells.forEach((c,i)=>{const s=SHOTS[cellShot[c.k]],x=view.x+(i%cols)*(w+gap),y=view.y+Math.floor(i/cols)*(h+gap);if(!s)return;
+    csp.setFromVector3(td.set(...s.d));csp.phi=clamp(csp.phi,.25,1.5);csp.radius=Math.max(3.2,s.r/Math.max(.13,tf*Math.min(1,w/h)));
+    tt.copy(s.f?s.f():c.t.set(...s.t));camera.position.setFromSpherical(csp).add(tt);camera.position.y=Math.max(1.1,camera.position.y);camera.up.copy(up);camera.lookAt(tt);c.cam.copy(camera.position);ccrRoof.visible=!s.in;
+    renderer.setViewport(x,H-y-h,w,h);renderer.setScissor(x,H-y-h,w,h);renderer.render(scene,camera);
+    const z=x+','+y+','+w;if(c.z!==z){c.z=z;c.e.style.cssText=`left:${x}px;top:${vw>view.w&&i>=cols?y+38:y+h}px;max-width:${w}px`}});
+  ccrRoof.visible=roof}
 
 // ---------- hiện trường ----------
 let gateK=0,gateTo=0,alarm=false,tn=[1,1,1],running=false;
@@ -63,7 +83,7 @@ const DESK={console:[-33.5,-30.7],fg:[-29,-30.7],dptc:[-38,-30.7]};
 const crewAt=()=>{A.p.forEach((h,i)=>at(h,94.5+i*1.9,31.2+(i%2)*.9,[100,60]))};
 export function reset(){
   resetFx();movers.length=0;hide(...people);nTag=0;for(const k in tags){tags[k].on=false;tags[k].b.textContent=''}
-  gateK=gateTo=0;alarm=false;snd.siren(0);foamOn.v=false;setAdv(0,false);setAdv(1,false);
+  split(null);gateK=gateTo=0;alarm=false;snd.siren(0);foamOn.v=false;setAdv(0,false);setAdv(1,false);
   arms.forEach(a=>{a.k=1;poseArm(a)});ship.g.visible=true;ship.g.position.set(0,-3,-206);ship.g.rotation.y=0;tugs[0].g.position.set(300,-3,-330);tugs[1].g.position.set(340,-3,-360);
   truckW.g.position.set(95.5,0,26);truckP.g.position.set(104.5,0,26);truckW.g.rotation.y=truckP.g.rotation.y=0;truckW.on=truckP.on=false;
   ext.forEach((t,i)=>{t.g.position.set(330+i*14,0,200);t.g.rotation.y=-PI/2;t.on=true});
@@ -97,6 +117,8 @@ export const PRE={
   recheck(){K.fog.to=.22;at(A.r1,-4.4,-170.6,[-8,-172.8]);at(A.r2,-3.6,-172.9,[-8,-172.8])},secure(){at(A.bv,9.5,-144.7,[6,-160]);at(A.bv2,17.5,-144.6,[14,-160])}};
 // phòng điều khiển bấm nút HS trên màn hình DCS, van ngoài hiện trường mở theo
 const press=(i,was)=>{shot('hmi');setTimeout(()=>{if(!running)return;setAdv(i,was,true);setTimeout(()=>running&&setAdv(i,true),TEST?0:600)},TEST?0:900)};
+// vị trí không do người chơi giữ: mở van mà không chuyển góc máy
+export const QUIET={curtain(){setAdv(1,true,true)},foamact(){setAdv(0,true,true)}};
 export const KEY={foamact(){press(0,false)},foam(){shot('hmi')},curtain(){press(1,false)}};
 // hành động khi vận hành viên đã chọn đúng
 export const ACT={
@@ -128,7 +150,7 @@ let tPrev=performance.now(),q=isTouch?.8:1,slow=0,fast=0,frames=0,acc=0;
 export function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=50;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);const s=innerHeight*renderer.getPixelRatio()/(2*Math.tan(camera.fov*PI/360));for(const p of[vapor,wat,foamPS])p.mat.uniforms.scale.value=s}
 addEventListener('resize',resize);resize();
 let t=0;
-export function step(dt){t+=dt;updMovers(dt);updPeople(dt,camera.position);updCam(dt,t);updFx(dt,t,q,camera.position);
+export function step(dt){t+=dt;updMovers(dt);updPeople(dt,cells.length&&cells[0].z?cells.map(c=>c.cam):camera.position);updCam(dt,t);updFx(dt,t,q,camera.position);
   tnH.forEach((h,i)=>{if(h.k!==tn[i])h.set(clamp(h.k+(tn[i]-h.k>0?1:-1)*dt*.5,0,1))});
   gateK+=clamp(gateTo-gateK,-dt*.5,dt*.5);gateL.forEach((g,i)=>g.rotation.y=(i?1:-1)*gateK*1.75);
   const bl=Math.sin(t*9)>0;beacons.forEach(b=>b.material.emissiveIntensity=alarm?(bl?2.4:.15):0);
@@ -136,11 +158,11 @@ export function step(dt){t+=dt;updMovers(dt);updPeople(dt,camera.position);updCa
   T.water.offset.set(t*.006,t*.01);sock.rotation.y=Math.sin(t*1.3)*.12;ship.g.position.y=-3+Math.sin(t*.5)*.06;
   snd.ambient(K.leak.k*(C.dist<120?1:.3),Math.max(K.curtain.k,K.fog.k)*(C.shot.in?.1:1))}
 function loop(now){requestAnimationFrame(loop);let dt=(now-tPrev)/1000;tPrev=now;if(document.hidden)return;
-  if(dt<.5){acc+=dt;if(++frames===45){const a=acc/45;frames=0;acc=0;
+  if(dt<.5&&!cells.length){acc+=dt;if(++frames===45){const a=acc/45;frames=0;acc=0;
     // máy khỏe thì tăng độ nét, máy yếu thì giảm dần để không giật
     if(!slow&&a<.0185){if(++fast===3){const m=Math.min(devicePixelRatio,isTouch?2.5:3);if(m>renderer.getPixelRatio()){renderer.setPixelRatio(m);resize()}}}else fast=0;
     if(a>.036&&++slow<6){q=Math.max(.35,q*.75);const pr=Math.max(.9,renderer.getPixelRatio()*.82);renderer.setPixelRatio(pr);resize();if(slow===3)renderer.shadowMap.enabled=false,scene.traverse(o=>o.material&&(o.material.needsUpdate=true))}}}
-  step(Math.min(.05,dt));renderer.render(scene,camera);updTags()}
+  step(Math.min(.05,dt));cells.length?drawCells():renderer.render(scene,camera);updTags()}
 export const go=()=>requestAnimationFrame(loop);
 export const info=()=>renderer.info.render;
 export const dbg={C,K,A,step,draw(){renderer.render(scene,camera);updTags()}};
