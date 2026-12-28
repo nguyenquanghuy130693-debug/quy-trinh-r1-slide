@@ -2,7 +2,7 @@ import {S,CASES,setCase,SERIES_GO,PHASES,WHO,ACK,WRONG,clips} from './cases.js';
 import * as snd from './snd.js';
 import * as st from './stage.js';
 import {results} from './result.js';
-import {flush} from './store.js';
+import {flush,demTruy} from './store.js';
 const $=id=>document.getElementById(id),cfg=window.DRILL_CONFIG,el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const body=document.body,panel=$('panel'),STOP=Symbol('dừng');
 let run=0,g=null;
@@ -152,5 +152,5 @@ document.querySelectorAll('[name=sc]').forEach(i=>i.onchange=()=>{if(i.checked){
 chonSC(document.querySelector('[name=sc]:checked').value);
 document.fonts.ready.finally(()=>{st.reset();measure();st.go();requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.add('ready')))});
 // phiếu chưa nộp được của lần trước
-flush();addEventListener('online',flush);
+flush();addEventListener('online',flush);demTruy();
 if(TEST){window.__st=st;window.__FLOW=()=>S.FLOW}
