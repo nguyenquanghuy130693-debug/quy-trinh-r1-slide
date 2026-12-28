@@ -308,7 +308,7 @@ const vapor=new PS(isTouch?420:700),wat=new PS(isTouch?1500:2600,{map:T.drop}),f
 const WIND=V(-2.6,0,.3);
 function textSprite(txt,col='#0b3a78',bg='rgba(255,255,255,.93)',fs=40){const c=document.createElement('canvas');const x=c.getContext('2d');const F=`700 ${fs}px "Be Vietnam Pro",sans-serif`;x.font=F;const w=Math.ceil(x.measureText(txt).width)+36;c.width=w;c.height=fs+26;x.font=F;x.fillStyle=bg;x.beginPath();x.roundRect(0,0,w,c.height,14);x.fill();x.fillStyle=col;x.textBaseline='middle';x.fillText(txt,18,c.height/2+2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));s.userData.ar=w/c.height;return s}
 const placeLabels=[];
-function placeLabel(txt,x,y,z,size=3.2){const s=textSprite(txt);s.scale.set(size*s.userData.ar,size,1);s.position.set(x,y,z);scene.add(s);placeLabels.push(s)}
+function placeLabel(txt,x,y,z,size=3.2){const s=textSprite(txt);s.scale.set(size*s.userData.ar,size,1);s.position.set(x,y,z);s.userData.t=txt;scene.add(s);placeLabels.push(s)}
 [['Phòng điều khiển (CCR)',-30,8,-30],['Nhà MCC',78,8,-40],['Nhà bơm chữa cháy',70,8,-126],['Trạm PCCC',100,10,22],['Nhà điều hành',60,12,120],['Nhà ăn',18,8,122],['Cổng chính',60,6,174],['Cổng số 7 · Điểm tập kết 1',252,6,-20],['Điểm tập kết 2',60,5,140],['Trạm nạp xe bồn',-110,10,100],['Kho LNG',-205,58,40],['TK-0701',-120,36,-62],['TK-0801',-66,36,-98],['Chỉ huy hiện trường',46,5.2,-127]].forEach(a=>placeLabel(...a));
 
 // ---------- vehicles ----------

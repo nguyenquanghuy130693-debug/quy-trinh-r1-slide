@@ -1,6 +1,6 @@
-# Diễn tập ứng cứu rò rỉ LNG tại cầu cảng
+# Diễn tập ứng cứu sự cố: rò rỉ LNG tại cầu cảng, rò rỉ Odorant tại bồn V-2701
 
-Trang web mô phỏng 3D, chạy trên điện thoại và máy tính. Người thi nghe lệnh trưởng ca qua bộ đàm, chọn 1 trong 5 hành động, nhận điểm, phiếu kết quả được nộp về kho riêng của người phụ trách.
+Trang web mô phỏng 3D, chạy trên điện thoại và máy tính. Người thi chọn 1 trong 2 sự cố ở màn hình đầu, nghe lệnh trưởng ca qua bộ đàm, chọn 1 trong 5 hành động, nhận điểm, phiếu kết quả được nộp về kho riêng của người phụ trách.
 
 Trang xem kết quả: https://nguyenquanghuy130693-debug.github.io/quy-trinh-r1-slide/ket-qua.html, cần mật khẩu.
 
@@ -27,10 +27,11 @@ Lưu ý:
 - Mã chỉ xin quyền trên đúng bảng tính chứa nó.
 - Ai có đường link trang cũng nộp được phiếu, nên có thể có phiếu nộp thử hoặc phiếu giả. Xóa phiếu: xóa dòng đó trong Google Sheet.
 - Phiếu chưa nộp được (mất mạng, kho chưa bật) giữ trên máy người thi và tự nộp khi mở lại trang trên máy đó.
-- Không hỏi họ tên và ca. Chế độ "Tính điểm" lưu mỗi lượt chơi với một mã riêng dạng LNG-XXXXXX, hiện ở màn hình kết quả. Chế độ "Chơi thử" không lưu điểm, chỉ đếm thêm một lượt.
+- Không hỏi họ tên và ca. Chế độ "Tính điểm" lưu mỗi lượt chơi với một mã riêng, LNG-XXXXXX cho rò rỉ LNG, OD-XXXXXX cho rò rỉ Odorant, hiện ở màn hình kết quả. Chế độ "Chơi thử" không lưu điểm, chỉ đếm thêm một lượt.
+- Tên sự cố ghi ở cột "Ca, đơn vị" của Google Sheet. Trang xem kết quả có bộ lọc theo sự cố.
 - Trang xem kết quả ở địa chỉ `ket-qua.html`, không có liên kết từ trang diễn tập.
 
-## Căn cứ
+## Căn cứ: rò rỉ LNG tại cầu cảng
 
 - KCTV.CAM.04.703 Rev.01 (30/03/2026), mục V, VI.2, VII.2, VIII.3, IX: trình tự và nội dung lệnh.
 - KCTV.CAM.04.705 Rev.01 (30/03/2026), mục 5.4 bước 15: nguyên tắc phun phân tán của đường lăng.
@@ -49,9 +50,20 @@ Nhân vật vẽ kiểu chibi để dễ nhìn trên điện thoại, chỉ mang
 
 Phương án sai, thang điểm, vị trí người và xe trong mô phỏng do người soạn bài đặt ra, không có trong quy trình.
 
+## Căn cứ: rò rỉ Odorant tại bồn V-2701
+
+- KCTV.CAM.04.712 Rev.01, mục IV.1 "Tình huống rò rỉ Ethyl Mercaptan (Odorant)": tình huống (khoảng 100 kg, 20 lít/phút), trình tự 4 giai đoạn, nội dung lệnh. Phụ lục 1: sơ cứu khi hít phải, bắn vào mắt, bắn vào da. Sơ đồ tổ chức ƯCKC cấp 1: việc của phòng điều khiển, VHV TF, MCC, tiểu đội PCCC.
+- KCTV.HD.103 Rev.03, mục 4, mục 5, Hình 1, Hình 2: van N2, N3, V-10, V-11, V-13, V-15, giới hạn cháy nổ 2,8% đến 18,2% thể tích, phản ứng mãnh liệt với axit và chất oxi hóa mạnh, mặt nạ phòng độc, găng tay cao su.
+
+Quy trình không ghi rõ, do người soạn bài đặt ra: điểm rò ở ống mềm, van cần đóng để cô lập (suy ra từ KCTV.HD.103), gió từ Đông sang Tây, một người của tổ HTSX bị nạn, trưởng ca quyết định nhấn ESD Kho lạnh, tiểu đội PCCC đắp đê cát, tổ HTSX bơm hút và thấm hút, phòng điều khiển đọc hướng gió, cách gom loạt lệnh và thứ tự việc song song.
+
+712 ghi 02 VHV trinh sát mặc quần áo cách nhiệt. Bài này thêm mặt nạ phòng độc và găng tay cao su theo KCTV.HD.103 mục 4.
+
+Vị trí bồn, hình dáng thiết bị, màu hơi và màu vũng Odorant trong mô phỏng chỉ để minh họa.
+
 ## Sửa kịch bản, dựng lại trang
 
-Mã nguồn nằm trong thư mục `nguon/`. Kịch bản, câu lệnh và 5 lựa chọn nằm trong `nguon/src/scenario.js`. Dựng lại: `cd nguon && npm install && node build.mjs`, trang mới nằm trong `nguon/dist/`. Giọng đọc trong thư mục `audio/`, nếu đổi câu thoại thì phải tạo lại tệp âm thanh tương ứng.
+Mã nguồn nằm trong thư mục `nguon/`. Kịch bản, câu lệnh và 5 lựa chọn nằm trong `nguon/src/scenario.js` (LNG) và `nguon/src/scenario_od.js` (Odorant). Dựng lại: `cd nguon && npm install && node build.mjs`, trang mới nằm trong `nguon/dist/`. Giọng đọc trong thư mục `audio/`, nếu đổi câu thoại thì phải tạo lại tệp âm thanh tương ứng.
 
 ## Giấy phép thành phần
 

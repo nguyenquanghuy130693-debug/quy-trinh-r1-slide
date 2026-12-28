@@ -3,7 +3,7 @@ import {THREE,scene,V,R,clamp,lerp,PI,isTouch,BAS,curtainN,vapor,wat,foamPS,WIND
 import {A,nozzle,hose} from './actors.js';
 // mức hiện tại (k) tiến dần tới mức đích (to)
 export const K={};
-const def=(n,rate,k=0)=>K[n]={k,to:k,rate};
+export const def=(n,rate,k=0)=>K[n]={k,to:k,rate};
 def('leak',.22);def('pool',.06);def('gut',.08);def('basin',.06);def('foam',.075);def('curtain',.45);def('fog',.7);def('disp',.12);def('grind',1,1);
 export function resetFx(){for(const n in K){K[n].k=K[n].to=n==='grind'?1:0}last=-1;vapor.n=wat.n=foamPS.n=0;hoses.forEach(h=>{h.set(0);h.to=0})}
 const NOISE=`float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
@@ -19,11 +19,11 @@ const cur=new THREE.Mesh(new THREE.PlaneGeometry(72,12),new THREE.ShaderMaterial
 cur.position.set(0,6.4,-181.5);cur.visible=false;cur.renderOrder=3;scene.add(cur);
 // ---- lăng A: chùm phun phân tán
 const fogU={t:{value:0},k:{value:0}};
-const fogMat=new THREE.ShaderMaterial({uniforms:fogU,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+export const fogMat=new THREE.ShaderMaterial({uniforms:fogU,transparent:true,depthWrite:false,side:THREE.DoubleSide,
   vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:NOISE+`varying vec2 u;uniform float t,k;void main(){float l=1.-u.y;float s=ns(vec2(u.x*46.,l*5.-t*9.)),s2=ns(vec2(u.x*110.,l*12.-t*16.));float a=(.3+.8*s*s+.4*s2*s2)*pow(1.-l,.45)*smoothstep(0.,.04,l)*step(l,k);gl_FragColor=vec4(mix(vec3(.75,.87,.98),vec3(1.),s),clamp(a*.7,0.,.9));${TAIL}}`});
 const cone=(r,h)=>{const g=new THREE.ConeGeometry(r,h,40,1,true);g.translate(0,-h/2,0);g.rotateX(-PI/2);return g};
-const fogG=[cone(3.6,9.5),cone(2.3,9.8),cone(1,8)];
+export const fogG=[cone(3.6,9.5),cone(2.3,9.8),cone(1,8)];
 export const FOG=[{h:A.p[0],s:A.p[1],pos:[1.7,-169.5],aim:V(-7.5,3.1,-170.6)},{h:A.p[2],s:A.p[3],pos:[2.1,-174.4],aim:V(-7.2,2.7,-174.6)}].map(f=>{
   f.n=nozzle(f.h,0xc4151b);const g=new THREE.Group();fogG.forEach(q=>{const m=new THREE.Mesh(q,fogMat);m.renderOrder=4;g.add(m)});g.visible=false;scene.add(g);f.g=g;
   f.o=V(f.pos[0],.8,f.pos[1]);f.d=f.aim.clone().sub(f.o).normalize();f.o.addScaledVector(V(f.d.x,0,f.d.z).normalize(),.86);g.position.copy(f.o);g.lookAt(f.aim);return f});
@@ -67,6 +67,6 @@ export function updFx(dt,t,q,eye){
     if(K.grind.k>.5&&eye.distanceToSquared(GR)<90*90)for(let i=n('s',90*q,dt);i>0;i--)wat.emit(GR.x,GR.y,GR.z,(R()-.5)*2.6,R()*2.4,1+R()*2.6,.5,.09,.05,1,[1,.75,.25],[1,.35,.05],-9.8,0);
   }
   cur.visible=K.curtain.k>.01;curU.k.value=K.curtain.k;curU.t.value=t;
-  fogU.k.value=K.fog.k;fogU.t.value=t;FOG.forEach(f=>f.g.visible=K.fog.k>.02);
+  fogU.k.value=Math.max(K.fog.k,K.ofog?K.ofog.k:0);fogU.t.value=t;FOG.forEach(f=>f.g.visible=K.fog.k>.02);
   vapor.update(dt,WIND);wat.update(dt);foamPS.update(dt)}
 export const foamOn={v:false};

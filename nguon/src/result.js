@@ -1,5 +1,5 @@
 // Chấm điểm, phiếu kết quả, nộp về kho
-import {ORDERS,WHO} from './scenario.js';
+import {S,WHO} from './cases.js';
 import {mmss,rich} from './main.js';
 import {keep,waiting,flush,THU} from './store.js';
 const cfg=window.DRILL_CONFIG,el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -12,21 +12,21 @@ export function summary(g){
 const verdict=a=>a.ok?(a.tries.length===1?'Đúng ngay':`Đúng ở lần ${a.tries.length}`):a.tries.length?'Không chọn được đáp án đúng':'Không phản hồi';
 // mã riêng cho mỗi lượt chơi, bỏ các ký tự dễ đọc nhầm
 const CHU='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-const taoMa=()=>'LNG-'+Array.from(crypto.getRandomValues(new Uint32Array(6)),x=>CHU[x%CHU.length]).join('');
+const taoMa=()=>S.ma+Array.from(crypto.getRandomValues(new Uint32Array(6)),x=>CHU[x%CHU.length]).join('');
 export function report(g){const s=summary(g),L=[];
-  L.push('KẾT QUẢ DIỄN TẬP ỨNG CỨU RÒ RỈ LNG TẠI CẦU CẢNG','',g.thu?'Chế độ: Chơi thử':`Mã lượt chơi: ${g.ma}`);
+  L.push('KẾT QUẢ DIỄN TẬP ỨNG CỨU '+S.dai,'',g.thu?'Chế độ: Chơi thử':`Mã lượt chơi: ${g.ma}`);
   L.push(`Vị trí: ${s.role}`,`Bắt đầu: ${s.when}`,'',`ĐIỂM: ${s.score}/100 (${s.rank})`,`Đúng ngay lần đầu: ${s.first}/${s.n} lệnh`,`Số lần chọn sai: ${s.wrong}`,`Phản ứng trung bình: ${vn(s.avg)} giây`,`Tổng thời gian xử lý: ${mmss(g.total)}`,'','CHI TIẾT TỪNG LỆNH');
-  g.ans.forEach((a,i)=>{const o=ORDERS.find(x=>x.q===a.q);L.push(`${i+1}. ${o.name}: ${verdict(a)}, ${vn(a.time)} giây, ${a.pts} điểm`)});
+  g.ans.forEach((a,i)=>{const o=S.ORDERS.find(x=>x.q===a.q);L.push(`${i+1}. ${o.name}: ${verdict(a)}, ${vn(a.time)} giây, ${a.pts} điểm`)});
   const bad=g.ans.filter(a=>a.tries.some(k=>k!==0)||!a.ok);
-  if(bad.length){L.push('','CÁC LỰA CHỌN SAI');bad.forEach(a=>{const o=ORDERS.find(x=>x.q===a.q);L.push(`- ${o.name}`);a.tries.filter(k=>k!==0).forEach(k=>L.push(`  Đã chọn: ${o.opts[k]}`));L.push(`  Đáp án đúng: ${o.opts[0]}`)})}
-  return {subject:`Kết quả diễn tập rò rỉ LNG cầu cảng: ${g.thu?'Chơi thử':g.ma}, ${s.score}/100`,body:L.join('\n')}}
-const slip=(g,s)=>({id:crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),ten:g.ma,donvi:'',vitri:s.role,batdau:g.start.toISOString(),diem:s.score,xeploai:s.rank,dungngay:s.first,solenh:s.n,sai:s.wrong,tb:+s.avg.toFixed(1),tong:Math.round(g.total),
-  ct:g.ans.map(a=>{const o=ORDERS.find(x=>x.q===a.q);return {n:o.name,ok:a.ok,t:+a.time.toFixed(1),p:a.pts,s:a.tries.filter(k=>k!==0).map(k=>o.opts[k])}})});
+  if(bad.length){L.push('','CÁC LỰA CHỌN SAI');bad.forEach(a=>{const o=S.ORDERS.find(x=>x.q===a.q);L.push(`- ${o.name}`);a.tries.filter(k=>k!==0).forEach(k=>L.push(`  Đã chọn: ${o.opts[k]}`));L.push(`  Đáp án đúng: ${o.opts[0]}`)})}
+  return {subject:`Kết quả diễn tập, ${S.ten}: ${g.thu?'Chơi thử':g.ma}, ${s.score}/100`,body:L.join('\n')}}
+const slip=(g,s)=>({id:crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),ten:g.ma,donvi:S.ten,vitri:s.role,batdau:g.start.toISOString(),diem:s.score,xeploai:s.rank,dungngay:s.first,solenh:s.n,sai:s.wrong,tb:+s.avg.toFixed(1),tong:Math.round(g.total),
+  ct:g.ans.map(a=>{const o=S.ORDERS.find(x=>x.q===a.q);return {n:o.name,ok:a.ok,t:+a.time.toFixed(1),p:a.pts,s:a.tries.filter(k=>k!==0).map(k=>o.opts[k])}})});
 // lượt chơi thử chỉ để đếm: không kèm điểm, lựa chọn hay vị trí
 const demThu=g=>({...slip(g,summary(g)),ten:THU,vitri:THU,diem:0,xeploai:'Không tính điểm',dungngay:0,solenh:0,sai:0,tb:0,tong:0,ct:[{n:THU,ok:false,t:0,p:0,s:[]}]});
 export function results(box,g,again,home){
   if(!g.thu)g.ma=taoMa();const s=summary(g),rp=report(g);box.hidden=false;box.replaceChildren();
-  const sum=el('div','sum'),big=el('div','big',s.score);big.append(el('small',null,'/100'));const d=el('div');d.append(el('div','rank '+s.cls,s.rank),el('p',null,s.role),el('p',null,s.when),el('p','ma',g.thu?'Chơi thử, không lưu điểm':'Mã: '+g.ma));sum.append(big,d);
+  const sum=el('div','sum'),big=el('div','big',s.score);big.append(el('small',null,'/100'));const d=el('div');d.append(el('div','rank '+s.cls,s.rank),el('p',null,S.ten+', '+s.role),el('p',null,s.when),el('p','ma',g.thu?'Chơi thử, không lưu điểm':'Mã: '+g.ma));sum.append(big,d);
   const dl=el('dl');[['Đúng ngay lần đầu',`${s.first}/${s.n} lệnh`],['Số lần chọn sai',s.wrong],['Phản ứng trung bình',vn(s.avg)+' giây'],['Tổng thời gian xử lý',mmss(g.total)]].forEach(([a,b])=>{const w=el('div');w.append(el('dt',null,a),el('dd',null,b));dl.append(w)});
   // chế độ tính điểm lưu phiếu, chế độ chơi thử chỉ đếm thêm một lượt; lỗi mạng thì giữ trên máy và tự thử lại sau
   const p=g.thu?demThu(g):slip(g,s);keep(p);flush().then(()=>waiting(p.id)&&flush());
@@ -35,7 +35,7 @@ export function results(box,g,again,home){
   row.append(cp);if(navigator.share){const sh=el('button','btn ghost','Chia sẻ');sh.onclick=()=>navigator.share({title:rp.subject,text:rp.body}).catch(()=>{});row.append(sh)}
   send.append(row);
   // từng lệnh
-  const ul=el('ol','rl');g.ans.forEach((a,i)=>{const o=ORDERS.find(x=>x.q===a.q),li=el('li'),dt=el('details'),sm=el('summary'),mt=el('span','mt'),bd=el('div','bd');
+  const ul=el('ol','rl');g.ans.forEach((a,i)=>{const o=S.ORDERS.find(x=>x.q===a.q),li=el('li'),dt=el('details'),sm=el('summary'),mt=el('span','mt'),bd=el('div','bd');
     mt.append(el('b',a.ok&&a.tries.length===1?'g1':a.ok?'g2':'g3',verdict(a)),`, ${vn(a.time)} giây`);sm.append(el('span','n',i+1),el('span','nm',o.name),el('span','pt',a.pts+' điểm'),mt);
     const p=(h,t)=>{const e=el('p');e.append(el('strong',null,h),rich(el('span'),t));bd.append(e)};
     a.tries.filter(k=>k!==0).forEach(k=>p('Đã chọn sai',o.opts[k]));p('Đáp án đúng',o.opts[0]);p('Vì sao',o.why);bd.append(el('cite',null,'Nguồn: '+o.src));dt.append(sm,bd);li.append(dt);ul.append(li)});

@@ -5,7 +5,7 @@ const blobs={};let ctx,amb,sir,sirO,his,wtr,fin=null,muted=false;
 export const S={muted:()=>muted,dur:id=>DUR[id]||3};
 const SILENT='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
 const src=id=>blobs[id]||(window.__AUDIO?blobs[id]='data:audio/mpeg;base64,'+window.__AUDIO[id]:`audio/${id}.mp3`);
-export async function preload(ids,cb){if(window.__AUDIO)return cb(1);let i=0,ok=0;const work=async()=>{while(i<ids.length){const id=ids[i++];try{const r=await fetch(`audio/${id}.mp3`);if(r.ok)blobs[id]=URL.createObjectURL(await r.blob())}catch(e){}cb(++ok/ids.length)}};await Promise.all(Array.from({length:6},work))}
+export async function preload(ids,cb){if(window.__AUDIO)return cb(1);let i=0,ok=0;const work=async()=>{while(i<ids.length){const id=ids[i++];if(!blobs[id])try{const r=await fetch(`audio/${id}.mp3`);if(r.ok)blobs[id]=URL.createObjectURL(await r.blob())}catch(e){}cb(++ok/ids.length)}};await Promise.all(Array.from({length:6},work))}
 export function unlock(){el.src=SILENT;el.play().catch(()=>{});
   if(ctx){ctx.resume();return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();ctx.resume();

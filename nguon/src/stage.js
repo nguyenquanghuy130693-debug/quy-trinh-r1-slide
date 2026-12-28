@@ -2,6 +2,8 @@
 import {THREE,scene,camera,renderer,sun,sunDir,water,T,V,clamp,lerp,PI,isTouch,BAS,arms,poseArm,ccrRoof,placeLabels,vapor,wat,foamPS,lngTrucks,ship,tugs,drive,movers,updMovers,tape,beacons,sock} from './world.js';
 import {A,at,walk,hide,people,speak,updPeople,truckW,truckP,ext,lampE,lampP,setLamp,tnH,gateL,frost,setAdv} from './actors.js';
 import {K,resetFx,updFx,hoses,FOG,POW,foamOn} from './fx.js';
+import * as OD from './od.js';
+import {S} from './cases.js';
 import * as snd from './snd.js';
 
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -14,7 +16,7 @@ export const SHOTS={
   hut:{t:[-23.4,1.2,-169.4],d:[.7,.3,1],r:3.2},ship:{t:[2,8,-184],d:[.8,.42,1],r:20},tn:{t:[-108.6,1.8,96],d:[.5,.24,-1],r:7.4},tnExit:{t:[-106,2,94],d:[.6,.3,-1],r:10},tnout:{t:[-80,1.4,93],d:[.55,.5,-1],r:14},cp:{t:[45.4,1.3,-126],d:[-.3,.3,1],r:3.8},
   recon:{t:[-5.4,1.2,-171.4],d:[.12,.4,1],r:4.2},station:{t:[100,2,30],d:[-.25,.34,1],r:9.5},trucks:{f:()=>truckW.g.position,d:[.75,.5,.7],r:13},hmi:{t:[-33.5,3,-36.6],d:[.02,.04,1],r:2.12,in:1,fix:1},
   both:{t:[14.5,3,-177.5],d:[.55,.42,1],r:15},curtain:{t:[2,4.6,-180],d:[.7,.27,1],r:21},truckW:{t:[16,1.6,-141.6],d:[-.3,.42,1],r:9},langA:{t:[-2,1.6,-171.8],d:[-.62,.55,1],r:7},truckP:{t:[31,1.6,-141.8],d:[-.3,.42,1],r:9},fire:{t:[13,1,-159],d:[.16,.95,1],r:25},
-  gatein:{t:[60,1.6,160],d:[-.5,.42,-1],r:12},arms:{t:[0,9,-178],d:[.85,.2,1],r:14},secure:{t:[11,1,-146.5],d:[1,.55,-.25],r:7.5},stageW:{t:[51,1.5,-138.5],d:[-1,.34,.22],r:5},stageP:{t:[67,1.5,-138.5],d:[-1,.34,.22],r:5}};
+  gatein:{t:[60,1.6,160],d:[-.5,.42,-1],r:12},arms:{t:[0,9,-178],d:[.85,.2,1],r:14},secure:{t:[11,1,-146.5],d:[1,.55,-.25],r:7.5},stageW:{t:[51,1.5,-138.5],d:[-1,.34,.22],r:5},stageP:{t:[67,1.5,-138.5],d:[-1,.34,.22],r:5},...OD.SHOTS};
 
 // ---------- camera ----------
 const C={shot:SHOTS.overview,t:V(2,3,-172),d:V(.7,.5,1).normalize(),r:44,dist:90,from:null,k:1,T:1,yaw:0,pit:0,zoom:1,vis:null,cx:0,cy:0};
@@ -46,13 +48,13 @@ function updCam(dt,t){
   cv.addEventListener('wheel',e=>{e.preventDefault();C.zoom=clamp(C.zoom*Math.exp(e.deltaY*.001),.45,2.2)},{passive:false})}
 
 // ---------- nhãn trên hiện trường ----------
-const TAGS=[['foam','Foam tại hố thu gom',[22,2.6,-174.5]],['curtain','Màn nước ADV-00401',[16,9.5,-181.5]],['water','Xe nước',()=>V(truckW.g.position.x,4.9,truckW.g.position.z)],['lang','Lăng A phun phân tán',[1.6,5,-172.4]],['powder','Xe bột, trực sẵn',()=>V(truckP.g.position.x,5.1,truckP.g.position.z)],['leak','Điểm rò rỉ',[-8,2.9,-172.6]],['tug','Tàu lai trực hỗ trợ',()=>V(tugs[0].g.position.x,8,tugs[0].g.position.z)],['arm','Cần nhập vẫn nối',[0,12,-181]],['wind','Gió: Đông → Tây',()=>V(sock.position.x-1,9.2,sock.position.z)]];
-const INFO=new Set(['leak','wind','tug','arm']);
+const TAGS=[['foam','Foam tại hố thu gom',[22,2.6,-174.5]],['curtain','Màn nước ADV-00401',[16,9.5,-181.5]],['water','Xe nước',()=>V(truckW.g.position.x,4.9,truckW.g.position.z)],['lang','Lăng A phun phân tán',[1.6,5,-172.4]],['powder','Xe bột, trực sẵn',()=>V(truckP.g.position.x,5.1,truckP.g.position.z)],['leak','Điểm rò rỉ',[-8,2.9,-172.6]],['tug','Tàu lai trực hỗ trợ',()=>V(tugs[0].g.position.x,8,tugs[0].g.position.z)],['arm','Cần nhập vẫn nối',[0,12,-181]],['wind','Gió: Đông → Tây',()=>V(sock.position.x-1,9.2,sock.position.z)],...OD.TAGS];
+const INFO=new Set(['leak','wind','tug','arm',...OD.INFO]);
 const box=document.getElementById('tags'),tags={};let nTag=0;
 for(const [k,txt,p] of TAGS){const e=document.createElement('div');e.className='tag '+k;const b=document.createElement('b'),s=document.createElement('span');s.textContent=txt;e.append(b,s);e.hidden=true;box.append(e);tags[k]={e,b,s,txt,p:typeof p==='function'?p:()=>V(...p),on:false}}
 export function tag(k,on=true,txt){const g=tags[k];if(on&&!g.on&&!INFO.has(k))g.b.textContent=++nTag;g.on=on;g.s.textContent=txt||g.txt;g.e.classList.toggle('ok',!!txt);g.e.hidden=false;g.w=g.e.offsetWidth;g.e.hidden=true}
 const pv=V();
-function updTags(){if(cells.length){for(const k in tags)tags[k].e.hidden=true;return}for(const s of placeLabels){const d=s.position.distanceTo(camera.position);s.visible=d>36&&d<330;const z=clamp(d*.034,1.4,7);s.scale.set(z*s.userData.ar,z,1)}const W=innerWidth,H=innerHeight,used=[];for(const k in tags){const g=tags[k];let show=g.on&&!C.shot.in;if(show){pv.copy(g.p());const d=pv.distanceTo(camera.position);pv.project(camera);const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H;show=pv.z<1&&d<(INFO.has(k)?170:C.shot.r<30?150:0)&&x>view.x+20&&x<view.x+view.w-20&&y>view.y+22&&y<view.y+view.h-6;
+function updTags(){if(cells.length){for(const k in tags)tags[k].e.hidden=true;return}for(const s of placeLabels){const d=s.position.distanceTo(camera.position);s.visible=!s.userData.off&&d>36&&d<330;const z=clamp(d*.034,1.4,7);s.scale.set(z*s.userData.ar,z,1)}const W=innerWidth,H=innerHeight,used=[];for(const k in tags){const g=tags[k];let show=g.on&&!C.shot.in;if(show){pv.copy(g.p());const d=pv.distanceTo(camera.position);pv.project(camera);const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H;show=pv.z<1&&d<(INFO.has(k)?170:C.shot.r<(S.k==='od'?18:30)?150:0)&&x>view.x+20&&x<view.x+view.w-20&&y>view.y+22&&y<view.y+view.h-6;
     if(show){let yy=y;for(let n=0;n<5;n++){const o=used.find(u=>Math.abs(u.x-x)<(u.w+g.w)/2+4&&Math.abs(u.y-yy)<27);if(!o)break;yy=o.y-28}
       const xx=clamp(x,view.x+g.w/2+4,view.x+view.w-g.w/2-4);if(yy<view.y+20)show=false;else{used.push({x:xx,y:yy,w:g.w});g.e.style.transform=`translate(${xx.toFixed(1)}px,${yy.toFixed(1)}px) translate(-50%,-50%)`}}}
   if(g.e.hidden===show)g.e.hidden=!show}}
@@ -78,11 +80,11 @@ function drawCells(){
   ccrRoof.visible=roof}
 
 // ---------- hiện trường ----------
-let gateK=0,gateTo=0,alarm=false,tn=[1,1,1],running=false;
+let luot=0,gateK=0,gateTo=0,alarm=false,tn=[1,1,1],running=false;
 const DESK={console:[-33.5,-30.7],fg:[-29,-30.7],dptc:[-38,-30.7]};
 const crewAt=()=>{A.p.forEach((h,i)=>at(h,94.5+i*1.9,31.2+(i%2)*.9,[100,60]))};
 export function reset(){
-  resetFx();movers.length=0;hide(...people);nTag=0;for(const k in tags){tags[k].on=false;tags[k].b.textContent=''}
+  luot++;resetFx();movers.length=0;hide(...people);nTag=0;for(const k in tags){tags[k].on=false;tags[k].b.textContent=''}
   split(null);gateK=gateTo=0;alarm=false;snd.siren(0);foamOn.v=false;setAdv(0,false);setAdv(1,false);
   arms.forEach(a=>{a.k=1;poseArm(a)});ship.g.visible=true;ship.g.position.set(0,-3,-206);ship.g.rotation.y=0;tugs[0].g.position.set(300,-3,-330);tugs[1].g.position.set(340,-3,-360);
   truckW.g.position.set(95.5,0,26);truckP.g.position.set(104.5,0,26);truckW.g.rotation.y=truckP.g.rotation.y=0;truckW.on=truckP.on=false;
@@ -93,9 +95,9 @@ export function reset(){
   at(A.tc,-35.7,-29.9,[-34,-32],'radio');at(A.dcs,-33.5,-30.7,[-33.5,-33],'work');at(A.jetty,-22.7,-168.9,[0,-172]);at(A.tf,-3.2,-167.6,[-8,-172]);
   at(A.c[0],GRX,-141.6,[GRX,-140],'work');at(A.c[1],31.2,-139.6,[GRX,-140.6]);for(let i=2;i<6;i++)at(A.c[i],14+i*2.2,96+(i%2)*1.6,[50,137]);
   at(A.bv,55.2,166.6,[60,160]);at(A.bv2,249,-17.4,[243,-19]);at(A.mcc,80.4,-32,[78,-34]);at(A.tn,-106.4,95.2,[-110,97]);
-  crewAt();shot('overview',true)}
+  crewAt();OD.show(false);A.h.forEach(h=>hide(h));if(S.k==='od')od.reset();shot(S.home,true)}
 const GRX=29.6;
-export const wind=()=>tag('wind');
+export const wind=()=>tag(S.k==='od'?'owind':'wind');
 const team=()=>{FOG.forEach(f=>{at(f.h,...f.pos,[f.aim.x,f.aim.z],'nozzle');f.n.visible=true;const a=Math.atan2(f.aim.x-f.pos[0],f.aim.z-f.pos[1]);at(f.s,f.pos[0]-Math.sin(a)*1.15+.1,f.pos[1]-Math.cos(a)*1.15,[f.aim.x,f.aim.z],'support')})};
 const route=x=>[[95,40],[62,40],[62,1],[24,1],[10,-10],[10,-126],[20,-138.5],[x,-138.5]];
 const stage=(t,x)=>{const k=movers.findIndex(m=>m.obj===t);if(k>=0)movers.splice(k,1);t.g.position.set(x,0,-138.5);t.g.rotation.y=PI/2};
@@ -141,8 +143,13 @@ export const EV={
   confirm(){},alarm(){alarm=true;snd.siren(1);truckW.on=truckP.on=true;wind()},contract(){walk(A.c[0],[[36,-139],[58,-134]],1.7);walk(A.c[1],[[38,-137.4],[58,-132]],1.7)},
   handover(){at(A.ch,44.6,-125,[46.2,-126],'radio');at(A.ch2,46.6,-124.8,[45,-127]);snd.siren(0)},outside(){},safe(){A.ch.pose='radio';alarm=false;truckW.on=truckP.on=false;ext.forEach(t=>t.on=false)},end(){},intro(){}};
 // nhân vật đang nói trên bộ đàm
-const SPK={tc:A.tc,ch:A.ch,tf:A.tf,dcs:A.dcs,jetty:A.jetty,mcc:A.mcc,tn:A.tn,pccc:A.p[6],bv:A.bv};
-export const talk=w=>speak(SPK[w]);
+const LSPK={tc:A.tc,ch:A.ch,tf:A.tf,dcs:A.dcs,jetty:A.jetty,mcc:A.mcc,tn:A.tn,pccc:A.p[6],bv:A.bv};
+export const talk=w=>speak((S.k==='od'?od.SPK:LSPK)[w]);
+// ---------- sự cố rò rỉ Odorant: dùng lại các việc giống nhau, thêm phần riêng ----------
+const od=OD.make({tag,isRun:()=>running,late:(f,ms)=>{const n=luot;setTimeout(()=>running&&n===luot&&f(),TEST?0:ms)}});
+Object.assign(PRE,od.PRE);Object.assign(ACT,od.ACT);Object.assign(EV,od.EV);
+ACT.od_evac=()=>ACT.evac();ACT.od_elec=()=>ACT.elec();ACT.od_pump=()=>ACT.pump();
+EV.od_alarm=()=>EV.alarm();const hand=EV.od_hand;EV.od_hand=()=>{hand();snd.siren(0)};const safe=EV.od_safe;EV.od_safe=()=>{safe();EV.safe()};
 export const start=()=>running=true,halt=()=>{running=false;snd.siren(0)};
 
 // ---------- vòng lặp ----------
@@ -150,13 +157,13 @@ let tPrev=performance.now(),q=isTouch?.8:1,slow=0,fast=0,frames=0,acc=0;
 export function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=50;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);const s=innerHeight*renderer.getPixelRatio()/(2*Math.tan(camera.fov*PI/360));for(const p of[vapor,wat,foamPS])p.mat.uniforms.scale.value=s}
 addEventListener('resize',resize);resize();
 let t=0;
-export function step(dt){t+=dt;updMovers(dt);updPeople(dt,cells.length&&cells[0].z?cells.map(c=>c.cam):camera.position);updCam(dt,t);updFx(dt,t,q,camera.position);
+export function step(dt){t+=dt;updMovers(dt);updPeople(dt,cells.length&&cells[0].z?cells.map(c=>c.cam):camera.position);updCam(dt,t);OD.upd(dt,t,q,cells.length&&cells[0].z?cells[0].cam:camera.position);updFx(dt,t,q,camera.position);
   tnH.forEach((h,i)=>{if(h.k!==tn[i])h.set(clamp(h.k+(tn[i]-h.k>0?1:-1)*dt*.5,0,1))});
   gateK+=clamp(gateTo-gateK,-dt*.5,dt*.5);gateL.forEach((g,i)=>g.rotation.y=(i?1:-1)*gateK*1.75);
   const bl=Math.sin(t*9)>0;beacons.forEach(b=>b.material.emissiveIntensity=alarm?(bl?2.4:.15):0);
   [truckW,truckP,...ext].forEach(k=>k.lb.forEach((l,i)=>l.material.emissiveIntensity=k.on?((bl?i:1-i)?3:.1):0));
   T.water.offset.set(t*.006,t*.01);sock.rotation.y=Math.sin(t*1.3)*.12;ship.g.position.y=-3+Math.sin(t*.5)*.06;
-  snd.ambient(K.leak.k*(C.dist<120?1:.3),Math.max(K.curtain.k,K.fog.k)*(C.shot.in?.1:1))}
+  snd.ambient(Math.max(K.leak.k,K.oleak.k*.6)*(C.dist<120?1:.3),Math.max(K.curtain.k,K.fog.k,K.ofog.k,K.orua.k*.5)*(C.shot.in?.1:1))}
 function loop(now){requestAnimationFrame(loop);let dt=(now-tPrev)/1000;tPrev=now;if(document.hidden)return;
   if(dt<.5&&!cells.length){acc+=dt;if(++frames===45){const a=acc/45;frames=0;acc=0;
     // máy khỏe thì tăng độ nét, máy yếu thì giảm dần để không giật
@@ -166,3 +173,5 @@ function loop(now){requestAnimationFrame(loop);let dt=(now-tPrev)/1000;tPrev=now
 export const go=()=>requestAnimationFrame(loop);
 export const info=()=>renderer.info.render;
 export const dbg={C,K,A,step,draw(){renderer.render(scene,camera);updTags()}};
+
+export const vic=OD.vic;

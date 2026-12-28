@@ -20,6 +20,8 @@ export const WHO = {
   tn: { name: 'VHV Trạm nạp', short: 'VHV Trạm nạp', col: '#ad1457' },
   pccc: { name: 'Tiểu đội PCCC', short: 'Tiểu đội PCCC', col: '#c62828' },
   bv: { name: 'Bảo vệ', short: 'Bảo vệ', col: '#33691e' },
+  htsx: { name: 'Tổ HTSX (Hỗ trợ sản xuất)', short: 'Tổ HTSX', col: '#00695c' },
+  yt: { name: 'Nhóm y tế', short: 'Nhóm y tế', col: '#ad1457' },
 };
 
 export const ACK = {
@@ -30,6 +32,8 @@ export const ACK = {
   tn: { txt: 'Trạm nạp xe bồn nghe rõ, thực hiện ngay.', say: 'Trạm nạp xe bồn nghe rõ, thực hiện ngay.' },
   pccc: { txt: 'Tiểu đội PCCC nghe rõ, thực hiện ngay.', say: 'Tiểu đội phòng cháy chữa cháy nghe rõ, thực hiện ngay.' },
   bv: { txt: 'Bảo vệ nghe rõ, thực hiện ngay.', say: 'Bảo vệ nghe rõ, thực hiện ngay.' },
+  htsx: { txt: 'Tổ HTSX nghe rõ, thực hiện ngay.', say: 'Tổ hỗ trợ sản xuất nghe rõ, thực hiện ngay.' },
+  yt: { txt: 'Nhóm y tế nghe rõ, thực hiện ngay.', say: 'Nhóm y tế nghe rõ, thực hiện ngay.' },
 };
 export const WRONG = [
   { txt: 'Chưa đúng. Nhớ lại phương án và chọn lại.', say: 'Chưa đúng. Nhớ lại phương án và chọn lại.' },
@@ -431,19 +435,3 @@ export const ROLE_DESC = {
   mcc: 'Cô lập điện, vận hành bơm chữa cháy.',
   tn: 'Tháo cần nạp, đưa xe bồn ra khỏi trạm nạp.',
 };
-
-// danh sách đoạn tiếng
-export function clips() {
-  const out = [];
-  const add = (id, who, l) => out.push({ id, who, txt: l.txt, say: l.say });
-  for (const f of FLOW) {
-    if (f.ev) f.lines.forEach((l, i) => add(`${f.ev}_${i}`, l.who, l));
-    else { add(`${f.q}_cmd`, f.who, f); add(`${f.q}_rep`, f.rep.who, f.rep); }
-  }
-  for (const k in ACK) add(`ack_${k}`, k, ACK[k]);
-  WRONG.forEach((w, i) => add(`wrong_${i}`, 'tc', w));
-  SERIES.forEach((l, i) => l.clip || add(`loat_${i}`, 'tc', l));
-  add('loat_go', 'tc', SERIES_GO);
-  add('again', 'tc', AGAIN);
-  return out;
-}

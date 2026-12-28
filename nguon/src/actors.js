@@ -100,6 +100,8 @@ function anim(h,dt,cam,d2){const sp=h.path?h.spd:0;h.t+=dt;const run=sp>3.5;h.ph
   else if(rad){set(1,-1.32+br*.02,-1.5,.42);set(0,.05,-.25,-.32)}
   else if(st&&h.pose==='nozzle'){const w=Math.sin(h.t*26)*.012;set(0,-1.2+w,-.2,.52);set(1,-1.05+w,-.35,-.5);h.torso.rotation.x=.16+w;L[0].hj.rotation.x=-.42;L[0].kn.rotation.x=.25;L[1].hj.rotation.x=.4;h.hips.position.y=HB-.03}
   else if(st&&h.pose==='support'){const w=Math.sin(h.t*20)*.01;set(0,-1.25+w,-.2,.1);set(1,-1.25+w,-.2,-.1);h.torso.rotation.x=.2;L[0].hj.rotation.x=-.35;L[1].hj.rotation.x=.38;h.hips.position.y=HB-.03}
+  else if(st&&h.pose==='sit'){set(0,-.7,-.7,.12);set(1,-1.5,-1.5,.3);h.torso.rotation.x=.16;for(const i of[0,1]){L[i].hj.rotation.x=-1.45;L[i].kn.rotation.x=.5}h.hips.position.y=.24}
+  else if(h.lie){set(0,.05,-.2,.14);set(1,.05,-.2,-.14)}
   else if(st&&h.pose==='point'){set(1,-1.55+br*.03,-.03,.08);set(0,.1,-1.1,-.75)}
   else{set(0,-s*a*.95,-(run?1.2:.3));set(1,s*a*.95,-(run?1.2:.3))}
   // quay về phía người xem: thân quay khi đứng nói bộ đàm hoặc chờ, còn lại chỉ ngoái đầu
@@ -110,11 +112,13 @@ function anim(h,dt,cam,d2){const sp=h.path?h.spd:0;h.t+=dt;const run=sp>3.5;h.ph
   h.head.rotation.set((st?0:.04)+Math.sin(h.t*9)*.035*h.talk+(h.pose==='work'&&st?.1:0)-(d2<900?.06:0),h.hy,Math.sin(h.t*1.3)*.035+s*a*.05);
   h.mo.visible=h.talk>.3;h.ms.visible=!h.mo.visible;h.mo.scale.set(1,.35+o*.85,1);
   h.bk-=dt;if(h.bk<0)h.bk=2+Math.random()*3.5;h.eyes.scale.y=h.bk<.13?.12:1;
+  if(h.lie){h.g.rotation.set(-PI/2,0,0);h.g.position.set(0,.86,.7);h.head.rotation.set(0,0,0);h.eyes.scale.y=.12;d2=1}
   const near=d2<55*55;if(h.near!==near){h.near=near;h.ol.forEach(m=>m.visible=near)}}
-export function at(h,x,z,look,pose='idle'){h.path=null;h.g.position.set(x,0,z);if(look){h.yaw=Math.atan2(look[0]-x,look[1]-z);h.g.rotation.y=h.yaw}h.pose=pose;h.g.visible=true;return h}
+export function at(h,x,z,look,pose='idle'){h.path=h.follow=null;h.g.position.set(x,0,z);if(look){h.yaw=Math.atan2(look[0]-x,look[1]-z);h.g.rotation.y=h.yaw}h.pose=pose;h.g.visible=true;return h}
 export function walk(h,path,spd=1.6,done){h.g.visible=true;h.path=path.map(p=>V(p[0],0,p[1]));h.spd=spd;h.done=done;return h}
 export const hide=(...hs)=>hs.forEach(h=>{h.g.visible=false;h.path=null});
-export function updPeople(dt,cam){for(const h of all){if(!h.g.visible)continue;
+export function updPeople(dt,cam){for(const h of all){if(!h.g.visible){h.follow=null;continue}
+  if(h.follow){const [c,o]=h.follow,a=c.rotation.y;h.path=null;h.g.position.set(c.position.x+Math.sin(a)*o,0,c.position.z+Math.cos(a)*o);h.g.rotation.y=h.yaw=a;h.pose='support'}
   if(h.path){const p=h.g.position,q=h.path[0],dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz);
     if(L<.15){h.path.shift();if(!h.path.length){h.path=null;const d=h.done;h.done=null;d&&d()}}
     else{const st=Math.min(L,h.spd*dt);p.x+=dx/L*st;p.z+=dz/L*st;let da=Math.atan2(dx,dz)-h.g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));h.g.rotation.y+=da*Math.min(1,dt*8);h.yaw=h.g.rotation.y}}

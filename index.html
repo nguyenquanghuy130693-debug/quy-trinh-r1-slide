@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Mô phỏng 3D diễn tập ứng cứu rò rỉ LNG tại cầu cảng: nghe lệnh trưởng ca qua bộ đàm, chọn hành động, chấm điểm.">
-<meta property="og:title" content="Diễn tập ứng cứu rò rỉ LNG tại cầu cảng">
+<meta name="description" content="Mô phỏng 3D diễn tập ứng cứu rò rỉ LNG tại cầu cảng và rò rỉ Odorant tại bồn V-2701: nghe lệnh trưởng ca qua bộ đàm, chọn hành động, chấm điểm.">
+<meta property="og:title" content="Diễn tập ứng cứu sự cố: rò rỉ LNG, rò rỉ Odorant">
 <meta property="og:description" content="Nghe lệnh trưởng ca qua bộ đàm, chọn đúng hành động, nhận điểm ngay trên điện thoại.">
-<title>Diễn tập ứng cứu rò rỉ LNG tại cầu cảng</title>
+<title>Diễn tập ứng cứu sự cố: rò rỉ LNG, rò rỉ Odorant</title>
 <link rel="icon" href="logo.jpg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="s-start">
-<canvas id="c" aria-label="Mô phỏng 3D cầu cảng LNG. Kéo để xoay, chụm hai ngón để phóng to."></canvas>
+<canvas id="c" aria-label="Mô phỏng 3D kho cảng. Kéo để xoay, chụm hai ngón để phóng to."></canvas>
 <div id="tags" aria-hidden="true"></div>
 <div id="cells" aria-hidden="true" hidden></div>
 <div id="board" hidden><ul></ul><p id="cap" hidden></p></div>
@@ -36,9 +36,13 @@
 
 <section id="start" class="card">
   <div class="in">
-  <h1>Diễn tập ứng cứu rò rỉ LNG tại cầu cảng</h1>
+  <h1>Diễn tập ứng cứu sự cố tại Kho cảng</h1>
   <p class="lead">Nghe lệnh trưởng ca qua bộ đàm, chọn đúng 1 trong 5 hành động. Trả lời càng nhanh, điểm càng cao.</p>
   <form id="form" novalidate>
+    <fieldset><legend>Chọn sự cố</legend><div class="pick">
+      <label class="role"><input type="radio" name="sc" value="lng" autocomplete="off" checked><b>Rò rỉ LNG tại cầu cảng</b><i id="n_lng"></i><small>Rò rỉ tại chân cần nhập khi tàu đang nhập hàng.</small></label>
+      <label class="role"><input type="radio" name="sc" value="od" autocomplete="off"><b>Rò rỉ Odorant tại bồn V-2701</b><i id="n_od"></i><small>Tràn đổ hóa chất Ethyl Mercaptan khi bơm từ bình di động vào bồn.</small></label>
+    </div></fieldset>
     <fieldset><legend>Chế độ</legend><div class="pick">
       <label class="role"><input type="radio" name="mode" value="diem" checked><b>Tính điểm</b><i></i><small>Lưu điểm theo mã riêng của lượt chơi, không cần tên.</small></label>
       <label class="role"><input type="radio" name="mode" value="thu"><b>Chơi thử</b><i></i><small>Không lưu điểm.</small></label>
@@ -49,13 +53,20 @@
     <p id="load" class="note"></p>
   </form>
   <details><summary>Cách chấm điểm</summary><div id="rule"></div></details>
-  <details><summary>Căn cứ</summary><ul class="src">
+  <details><summary>Căn cứ</summary><ul class="src" data-sc="lng">
     <li>Trình tự và nội dung lệnh: KCTV.CAM.04.703 Rev.01 (30/03/2026), mục V, VI.2, VII.2, VIII.3 và IX.</li>
     <li>Các việc ở bước 2 đến 9 và bước 14 của KCTV.CAM.04.703 được bố trí cho các vị trí làm song song theo yêu cầu của người phụ trách bài. Cách gom thành một loạt lệnh do người soạn bài đặt ra.</li>
     <li>Nguyên tắc phun phân tán của đường lăng: KCTV.CAM.04.705 Rev.01 (30/03/2026), mục 5.4 bước 15.</li>
     <li>Phòng điều khiển mở ADV-00401 (màn nước) bằng HS-00401 trước, sau đó mở ADV-01001 (foam) bằng HS-01001A: KCTV.VH.491 Rev.02 (19/08/2025), mục 1.8, 4.1.4 và 4.1.6.</li>
     <li>Xe nước, xe bột: KCTV.HD.9590 Rev.01 (16/03/2026), mục 4.1.1 và 4.2.7.</li>
     <li>Bốn phương án sai của mỗi lệnh, thang điểm, vị trí người và xe trong mô phỏng do người soạn bài đặt ra, không có trong quy trình.</li>
+  </ul><ul class="src" data-sc="od" hidden>
+    <li>Tình huống, trình tự và nội dung lệnh: KCTV.CAM.04.712 Rev.01, mục IV.1 (rò rỉ khoảng 100 kg, 20 lít/phút). Sơ cứu theo Phụ lục 1. Phân công theo Sơ đồ tổ chức ƯCKC cấp 1.</li>
+    <li>Van N2, N3, V-10, V-11, V-15, giới hạn cháy nổ, mặt nạ phòng độc và găng cao su: KCTV.HD.103 Rev.03, mục 4, mục 5, Hình 1 và Hình 2.</li>
+    <li>Quy trình không ghi điểm rò cụ thể, hướng gió, tình trạng người bị nạn. Bài này đặt điểm rò ở ống mềm, gió từ Đông sang Tây, một người của tổ HTSX hít phải hơi và bị Odorant bắn vào mắt, vào da.</li>
+    <li>Quy trình để trưởng ca xem xét nhấn ESD nếu cần. Bài này chọn dừng Kho lạnh. Việc đắp đê cát giao cho tiểu đội PCCC, bơm hút và thấm hút giao cho tổ HTSX, đọc hướng gió giao cho phòng điều khiển là do người soạn bài phân công.</li>
+    <li>Các việc của giai đoạn xử lý ban đầu được bố trí làm song song, cách gom thành một loạt lệnh do người soạn bài đặt ra.</li>
+    <li>Bốn phương án sai của mỗi lệnh, thang điểm, vị trí bồn, người và xe, màu hơi Odorant trong mô phỏng do người soạn bài đặt ra, không có trong quy trình.</li>
   </ul></details>
   </div>
 </section>
