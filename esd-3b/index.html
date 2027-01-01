@@ -73,6 +73,7 @@ dialog{border:0;border-radius:12px;padding:20px 22px;max-width:580px;width:92vw;
 .pr{display:grid;grid-template-columns:1fr 104px 48px;gap:8px;align-items:center;padding:5px 0;font-size:14px}.pr input{width:100%}
 .alarmbar{display:flex;gap:12px;align-items:center;background:var(--redl);border-left:0;padding:8px 18px;color:#8f1d18;font-weight:600;flex-wrap:wrap}.alarmbar[hidden]{display:none}.alarmbar span{flex:1 1 260px}
 svg text{font-family:inherit;fill:var(--ink)}.click{cursor:pointer}.click:hover .vb{stroke-width:4}
+.click{touch-action:manipulation;user-select:none;-webkit-user-select:none}.click:hover .hit{fill:#1899dc1f}.sel .hit{fill:#1899dc2e;stroke:var(--sky);stroke-width:2}.hint{margin:0 0 4px;font-size:14px;color:var(--mut)}#fp .hd{cursor:move;touch-action:none}
 .flow{fill:none;stroke-linecap:butt}.an{stroke:#fff;stroke-width:2.4;stroke-dasharray:7 15;opacity:.95}
 @media(max-width:1099px){main{grid-template-columns:minmax(0,1fr)}.right{border-left:0;border-top:1px solid var(--line)}#fp{right:12px}.left{display:contents}main{padding-top:8px}main>.left>*{margin-inline:14px;order:3}main>.left>.mim{order:1;margin-top:6px}.right{order:2}main{padding-bottom:24px}.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi div:nth-child(5){border:0}}
 @media(max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr));position:sticky;top:0;z-index:10}.kpi div{padding:5px 9px}.kpi b{font-size:18px}.kpi div:nth-child(odd){border:0}header{padding:10px 12px}header img{height:46px}.left{padding:8px 12px 20px}#fp{left:8px;right:8px;bottom:8px;width:auto}.seg button{padding:8px 9px}}
@@ -490,7 +491,7 @@ const PIPES=[
  ['k','ng','M1140 330V215H706V240',4,()=>S.q.pad/.5],['l','lng','M985 560V400H716',3,()=>0],
  ['m','lng','M900 600H985V455H1065',6,()=>S.qa/144],['n','lng','M985 600V565H1065',6,()=>S.qb/144],
  ['o','ng','M1115 455H1140V330H1195',6,()=>S.so/288],['p','ng','M1115 565H1140V455',6,()=>S.qb/144],['q','lng','M300 162V98',3,()=>S.xv['XV-30105'].pos*.5*S.bogc.run]];
-const valve=(tag,x,y,o={})=>`<g class="click" data-s="${tag}" tabindex="0" role="button" aria-label="${tag}"><rect x="${x-22}" y="${y-22}" width="44" height="44" fill="transparent"/><g transform="translate(${x} ${y})${o.v?' rotate(90)':''}"><path class="vb" id="v_${tag}" d="M-13 -9L13 9V-9L-13 9Z" stroke="#0d2748" stroke-width="1.5"/>${o.c?'<path d="M0 0V-13M-8 -13a8 7 0 0 1 16 0z" fill="#fff" stroke="#0d2748" stroke-width="1.5"/>':''}</g><text x="${x+(o.dx??0)}" y="${y+(o.dy??30)}" font-size="12.5" font-weight="600" text-anchor="${o.a||'middle'}">${tag}</text>${o.c?`<text id="o_${tag}" x="${x+(o.dx??0)}" y="${y+(o.dy??30)+15}" font-size="14" font-weight="700" fill="var(--blue)" text-anchor="${o.a||'middle'}" style="fill:var(--blue)"></text>`:''}</g>`;
+const valve=(tag,x,y,o={})=>`<g class="click" data-s="${tag}" tabindex="0" role="button" aria-label="${tag}"><rect x="${x-22}" y="${y-22}" width="44" height="44" class="hit" fill="transparent"/><g transform="translate(${x} ${y})${o.v?' rotate(90)':''}"><path class="vb" id="v_${tag}" d="M-13 -9L13 9V-9L-13 9Z" stroke="#0d2748" stroke-width="1.5"/>${o.c?'<path d="M0 0V-13M-8 -13a8 7 0 0 1 16 0z" fill="#fff" stroke="#0d2748" stroke-width="1.5"/>':''}</g><text x="${x+(o.dx??0)}" y="${y+(o.dy??30)}" font-size="12.5" font-weight="600" text-anchor="${o.a||'middle'}">${tag}</text>${o.c?`<text id="o_${tag}" x="${x+(o.dx??0)}" y="${y+(o.dy??30)+15}" font-size="14" font-weight="700" fill="var(--blue)" text-anchor="${o.a||'middle'}" style="fill:var(--blue)"></text>`:''}</g>`;
 const TAGS=[ // giá trị đo: id, x, y, nhãn, hàm
  ['PI-10601',228,566,()=>f(S.p601,2)+' MPaG'],['FI-30502/30502A',258,640,()=>f(S.q.pcv+S.q.ro+S.q.lng)+' m³/h'],['FIC-30501',498,352,()=>f(S.q.lng)+' m³/h'],
  ['Qua PCV-30505',565,566,()=>f(S.q.pcv)+' m³/h'],['RO-30501',545,688,()=>f(S.q.ro)+' m³/h'],['LNG ra Recondenser',755,560,()=>f(S.q.rec)+' m³/h'],
@@ -500,7 +501,7 @@ const TAGS=[ // giá trị đo: id, x, y, nhãn, hàm
  ['FICA-50111',1090,488,()=>f(S.qa)+' t/h'],['FICA-50211',1090,598,()=>f(S.qb)+' t/h'],['TIA-50103',1186,490,()=>f(S.Tng[0])+' °C'],['TIA-50203',1186,538,()=>f(S.Tng[1])+' °C'],['PICA-60131',1085,285,()=>f(S.pl,2)+' MPaG'],
  ['PICA-20103',85,452,()=>f(S.tank,1)+' kPaG'],['Xả đuốc',42,16,()=>f(S.q.flare,1)+' t/h']];
 const yH=h=>470-(h/8000)*220;
-$('mim').innerHTML=`<svg viewBox="0 0 1220 710" role="img" aria-label="Sơ đồ công nghệ cụm BOG, Recondenser, bơm cao áp và ORV">
+$('mim').innerHTML=`<p class="hint">Nhấn đúp vào van hoặc thiết bị trên sơ đồ để mở bảng điều khiển.</p><svg viewBox="0 0 1220 710" role="img" aria-label="Sơ đồ công nghệ cụm BOG, Recondenser, bơm cao áp và ORV">
 ${PIPES.map(([id,c,d,w])=>`<path class="flow" d="${d}" stroke="${COL[c]}" stroke-width="${w}"/><path class="flow an" id="f_${id}" d="${d}"/>`).join('')}
 <g stroke="#0d2748" stroke-width="1.6"><path d="M25 640V425Q90 375 155 425V640Z" fill="#fff"/><path d="M26 639V535H154V639Z" fill="#cfe4f8" stroke="none"/><path d="M25 640V425Q90 375 155 425V640Z" fill="none"/></g>
 <text x="90" y="490" text-anchor="middle" font-size="13" font-weight="600">TS-T-0201</text>
@@ -519,6 +520,7 @@ ${[[440,'ORV-A'],[550,'ORV-B']].map(([y,t])=>`<rect x="1065" y="${y}" width="50"
 <rect x="1152" y="318" width="26" height="24" fill="#fff" stroke="#0d2748" stroke-width="1.5"/><text x="1165" y="334" font-size="11" text-anchor="middle">ME</text><text x="1184" y="308" font-size="11.5" text-anchor="middle">Hộ tiêu thụ</text>
 <text x="1095" y="668" font-size="13" text-anchor="middle" id="riv"></text><text x="1095" y="686" font-size="12" text-anchor="middle" style="fill:var(--mut)">nước sông mỗi ORV</text>
 <text x="300" y="177" font-size="11.5" text-anchor="middle" style="fill:var(--mut)">LNG desuperheater</text>
+<g class="click" data-s="TANK" tabindex="0" role="button" aria-label="Bồn TS-T-0201"><rect class="hit" x="25" y="400" width="130" height="178" fill="transparent"/></g><g class="click" data-s="RECON" tabindex="0" role="button" aria-label="Recondenser"><rect class="hit" x="628" y="240" width="88" height="240" fill="transparent"/></g><g class="click" data-s="KO" tabindex="0" role="button" aria-label="K.O. Drum"><rect class="hit" x="311" y="64" width="42" height="56" fill="transparent"/></g><g class="click" data-s="ORVA" tabindex="0" role="button" aria-label="ORV-A"><rect class="hit" x="1063" y="438" width="54" height="36" fill="transparent"/></g><g class="click" data-s="ORVB" tabindex="0" role="button" aria-label="ORV-B"><rect class="hit" x="1063" y="548" width="54" height="36" fill="transparent"/></g><g class="click" data-s="ME" tabindex="0" role="button" aria-label="Metering"><rect class="hit" x="1150" y="316" width="30" height="28" fill="transparent"/></g><g class="click" data-s="FLARE" tabindex="0" role="button" aria-label="Đuốc"><rect class="hit" x="44" y="36" width="32" height="54" fill="transparent"/></g>
 ${valve('PCV-80101',140,48,{c:1,dy:-37})}${valve('XV-30102',245,90)}${valve('XV-30105',300,136,{v:1,a:'end',dx:-16,dy:5})}
 ${valve('HCV-30203',409,52,{dy:-15})}${valve('XV-30202',500,90)}${valve('XV-30502',605,90)}
 ${valve('PCV-30512',560,190,{c:1,dy:24})}${valve('XV-30501',400,500,{v:1,a:'end',dx:-16,dy:5})}${valve('FCV-30501',470,318,{c:1,dy:-38})}
@@ -530,23 +532,43 @@ ${TAGS.map(([t,x,y],i)=>`<g text-anchor="middle"><text x="${x}" y="${y}" font-si
 $('lpS').innerHTML=[0,1,2].map(i=>`<g class="click" data-s="lp${i}" tabindex="0" role="button" aria-label="P-0401${'ABC'[i]}"><circle id="lp${i}" cx="${48+i*42}" cy="600" r="16" stroke="#0d2748" stroke-width="1.5"/><text x="${48+i*42}" y="605" font-size="13" font-weight="700" text-anchor="middle" style="fill:#fff">${'ABC'[i]}</text></g>`).join('')+'<text x="90" y="660" font-size="12.5" font-weight="600" text-anchor="middle">Bơm LP P-0401</text>';
 $('hpS').innerHTML=[0,1,2].map(i=>`<g class="click" data-s="hp${i}" tabindex="0" role="button" aria-label="P-0402${'ABC'[i]}"><circle id="hp${i}" cx="${868+i*36}" cy="600" r="16" stroke="#0d2748" stroke-width="1.5"/><text x="${868+i*36}" y="605" font-size="13" font-weight="700" text-anchor="middle" style="fill:#fff">${'ABC'[i]}</text></g>`).join('')+'<text x="915" y="636" font-size="12.5" font-weight="600" text-anchor="middle">Bơm HP P-0402</text>';
 const pick=e=>{const g=e.target.closest('[data-s]');if(g)openFp(g.dataset.s)};
-$('mim').onclick=pick; $('mim').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}};
+let lastT=0,lastK=null;
+$('mim').onclick=e=>{ const g=e.target.closest('[data-s]'),k=g?.dataset.s,n=performance.now(); $('mim').querySelector('.sel')?.classList.remove('sel'); if(!g){lastK=null;return} g.classList.add('sel');
+  if(k==lastK&&n-lastT<450){lastK=null;getSelection()?.removeAllRanges();openFp(k);placeFp(g)} else {lastK=k;lastT=n} };
+$('mim').ondblclick=e=>e.preventDefault();
+/* đặt bảng cạnh van/thiết bị vừa nhấn, không tràn màn hình */
+function placeFp(g){ const E=$('fp'); if(innerWidth<=600)return; const a=g.getBoundingClientRect(),w=E.offsetWidth,h=E.offsetHeight; let x=a.right+14; if(x+w>innerWidth-8)x=a.left-w-14; x=clamp(x,8,innerWidth-w-8); const y=clamp(a.top-20,8,Math.max(8,innerHeight-h-8)); Object.assign(E.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'}); }
+function dockFp(){ Object.assign($('fp').style,{left:'',top:'',right:'',bottom:''}); }
+{ let d=null; $('fp').onpointerdown=e=>{ if(innerWidth<=600||!e.target.closest('.hd')||e.target.closest('button'))return; const b=$('fp').getBoundingClientRect(); d=[e.clientX-b.left,e.clientY-b.top]; $('fp').setPointerCapture(e.pointerId); };
+  $('fp').onpointermove=e=>{ if(d)Object.assign($('fp').style,{left:clamp(e.clientX-d[0],0,innerWidth-80)+'px',top:clamp(e.clientY-d[1],0,innerHeight-50)+'px',right:'auto',bottom:'auto'}) }; $('fp').onpointerup=$('fp').onpointercancel=()=>d=null; }
+ $('mim').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e);const g=e.target.closest('[data-s]');if(g)placeFp(g)}};
 
 /* --- thẻ van điều khiển, thiết bị --- */
 const CVS={'PCV-30505':['Bypass Recondenser, áp hút bơm HP','MPaG',()=>f(S.p505,2),2,.01],'FCV-30501':['LNG vào Recondenser','m³/h',()=>f(S.q.lng),0,1],'PCV-30512':['Xả áp Recondenser ra BOG header','MPaG',()=>f(S.p501,2),2,.01],
  'LCV-30511':['NG nâng áp, khống chế mức cao','%',()=>f(S.L502,1),1,.1],'FCV-50111':['LNG vào ORV-A','t/h',()=>f(S.qa),0,1],'FCV-50211':['LNG vào ORV-B','t/h',()=>f(S.qb),0,1],'PCV-80101':['Xả BOG ra đuốc','kPaG',()=>f(S.tank,1),1,.5],'VBA-30530':['Van tay nhánh 6" RO-30501','',()=>'',0,1]};
 $('cvs').innerHTML=Object.entries(CVS).map(([k,c])=>`<button class="cv" data-s="${k}"><span class="r"><b>${k}</b><span class="m"></span></span><small>${c[0]}</small><span class="r"><span class="o"></span><small class="pv"></small></span><span class="bar" style="display:block"><i></i></span></button>`).join('');
-$('cvs').onclick=pick;
+$('cvs').onclick=e=>{dockFp();pick(e)};
 const EQ=[['lp0','P-0401A'],['lp1','P-0401B'],['lp2','P-0401C'],['hp0','P-0402A'],['hp1','P-0402B'],['hp2','P-0402C'],['BOGC','BOGC-0301A'],['RIV','Bơm nước sông LPG'],['SENDOUT','Lưu lượng sendout']];
-$('eqs').innerHTML=EQ.map(([k,t])=>`<button data-s="${k}"><span class="dot"></span>${t}</button>`).join(''); $('eqs').onclick=pick;
+$('eqs').innerHTML=EQ.map(([k,t])=>`<button data-s="${k}"><span class="dot"></span>${t}</button>`).join(''); $('eqs').onclick=e=>{dockFp();pick(e)};
 const eqOn=k=>k=='BOGC'?S.bogc.run:k=='RIV'?S.riverLPG:k=='SENDOUT'?S.so>5:S[k.slice(0,2)][+k[2]];
 
 /* --- faceplate --- */
 const SRC={'PCV-30505':'SP 0,75; L 0,6 / H 0,9 MPaG (LS-0004). Giữ 25–85% (917).','FCV-30501':'Tỉ lệ BOG:LNG = 1:8. FDIA-30502 L 25 m³/h (LS-0004).','PCV-30512':'926: SP 0,77. P&ID: 0,75–0,81. LS-0004: 0,88 MPaG.','LCV-30511':'LIC-30511 AUTO SP 92,3%. Khi hạ mức: MAN 5–10% (9716).','PCV-80101':'SP 26 kPaG (LS-0004). Mở ở 25 kPaG khi BQĐ đồng ý (9716).','VBA-30530':'Mỗi nấc 5%, tankfarm thao tác (917).','FCV-50111':'Bước 0,1–0,3% khi tăng, 1–2% khi giảm (917).','FCV-50211':'Bước 0,1–0,3% khi tăng, 1–2% khi giảm (917).'};
+/* thiết bị chỉ xem thông số + lối tắt tới van/bơm liên quan: [tên, mô tả, [nhãn, giá trị], [tag liên quan]] */
+const INFO={
+ TANK:['Bồn TS-T-0201','Vận hành 20 ± 3 kPaG (PHY-9003). Mở đuốc ở 25, tránh 26 kPaG (9716).',[['PICA-20103',()=>f(S.tank,1)+' kPaG'],['BOG máy nén hút',()=>f(S.q.suck||0,1)+' t/h'],['Xả đuốc',()=>f(S.q.flare,1)+' t/h'],['Đã xả đuốc',()=>f(S.flareT,1)+' t']],['lp0','lp1','lp2','PCV-80101']],
+ RECON:['Recondenser TS-PRV-0303','LIA-30502 L 78,1 / H 92,3%. LIAHH-30501 39,4% và LIALL-30503 76% gây ESD 3-B (LS-0004).',[['LIA-30501',()=>f(S.L501,1)+' %'],['LIA-30502',()=>f(S.L502,1)+' %'],['PIA-30501',()=>f(S.p501,2)+' MPaG'],['TI-30501',()=>f(S.T501)+' °C'],['LNG vào',()=>f(S.q.lng)+' m³/h'],['BOG vào',()=>f(S.q.bog,1)+' t/h'],['LNG ra',()=>f(S.q.rec)+' m³/h']],['XV-30501','XV-30502','XV-30503','XV-30504','FCV-30501','PCV-30512','LCV-30511']],
+ KO:['BOG Suction K.O. Drum','TIC-30106 SP −110 °C.',[['TIC-30106',()=>f(S.ts)+' °C'],['BOG qua máy nén',()=>f(S.bogc.m,1)+' t/h']],['XV-30102','XV-30105','BOGC']],
+ ORVA:['ORV-A TS-V-0501A','Nhiệt độ NG ra L 10 / LL 5 °C; nước sông L 1850 / LL 1700 m³/h (LS-0004).',[['FICA-50111',()=>f(S.qa)+' t/h'],['TIA-50103',()=>f(S.Tng[0])+' °C'],['Nước sông',()=>f(S.water)+' m³/h']],['FCV-50111','RIV','SENDOUT']],
+ ORVB:['ORV-B TS-V-0501B','Nhiệt độ NG ra L 10 / LL 5 °C; nước sông L 1850 / LL 1700 m³/h (LS-0004).',[['FICA-50211',()=>f(S.qb)+' t/h'],['TIA-50203',()=>f(S.Tng[1])+' °C'],['Nước sông',()=>f(S.water)+' m³/h']],['FCV-50211','RIV','SENDOUT']],
+ ME:['Metering TS-ME-0601','PICA-60131 vận hành 4,5–6,0 MPaG (917). PIALL-60102 4,0 gây ESD 3-V (LS-0004).',[['Sendout',()=>f(S.so)+' t/h'],['PICA-60131',()=>f(S.pl,2)+' MPaG']],['SENDOUT','FCV-50111','FCV-50211']],
+ FLARE:['Đuốc','Nhận BOG qua PCV-80101. Phải xin ý kiến BQĐ trước khi mở (9716).',[['Đang xả',()=>f(S.q.flare,1)+' t/h'],['Đã xả',()=>f(S.flareT,1)+' t']],['PCV-80101']]};
+const nameOf=k=>({BOGC:'BOGC-0301A',RIV:'Bơm nước sông LPG',SENDOUT:'Lưu lượng sendout'})[k]||(/^[lh]p\d/.test(k)?(k[0]=='l'?'P-0401':'P-0402')+'ABC'[k[2]]:k);
 function closeFp(){sel=null;$('fp').hidden=true}
 function openFp(k){ sel=k; const E=$('fp'); E.hidden=false; let h='',t=k,d='';
   const hd=()=>`<div class="hd"><b>${t}</b><button class="x" data-a="x" aria-label="Đóng bảng điều khiển">✕</button></div><p>${d}</p>`;
-  if(CVS[k]){ const c=S.c[k],v=CVS[k]; d=v[0]+'. '+SRC[k]; const modes=k=='VBA-30530'?[]:k=='FCV-30501'?['CAS','AUTO','MAN']:['AUTO','MAN'];
+  if(INFO[k]){ const I=INFO[k]; t=I[0]; d=I[1]; h=hd()+`<dl>${I[2].map((x,i)=>`<dt>${x[0]}</dt><dd id="fi${i}"></dd>`).join('')}</dl><div class="ln">${I[3].map(x=>`<button data-a="nav" data-v="${x}">${nameOf(x)}</button>`).join('')}</div>`;
+  } else if(CVS[k]){ const c=S.c[k],v=CVS[k]; d=v[0]+'. '+SRC[k]; const modes=k=='VBA-30530'?[]:k=='FCV-30501'?['CAS','AUTO','MAN']:['AUTO','MAN'];
     h=hd()+(k=='PCV-80101'&&!S.told.flare?'<div class="ln"><button data-a="bf" class="p">Xin ý kiến BQĐ</button></div>':'')+(modes.length?`<div class="ln"><span>Chế độ</span>${modes.map(m=>`<button data-a="mode" data-v="${m}" aria-pressed="${c.mode==m}">${m=='CAS'?'CASCADE':m}</button>`).join('')}</div>`:'')+
     `<dl><dt>PV</dt><dd id="fpv"></dd><dt>Độ mở thực</dt><dd id="fpo"></dd></dl>`+
     (c.mode=='MAN'?`<div class="ln"><span>Độ mở</span><input type="number" id="fop" min="0" max="100" step="0.5" value="${c.op.toFixed(1)}" aria-label="Độ mở %"><button data-a="op">Đặt</button></div><input type="range" id="frg" min="0" max="100" step="0.5" value="${c.op}" aria-label="Độ mở"><div class="ln">${(k=='VBA-30530'?[-5,5]:[-5,-1,1,5]).map(x=>`<button data-a="d" data-v="${x}">${x>0?'+':'−'}${Math.abs(x)}%</button>`).join('')}</div>`
@@ -559,15 +581,16 @@ function openFp(k){ sel=k; const E=$('fp'); E.hidden=false; let h='',t=k,d='';
   } else if(/^[lh]p\d/.test(k)){ const l=k[0]=='l'; t=(l?'P-0401':'P-0402')+'ABC'[k[2]]; d=l?'Bơm thấp áp trong bồn.':'Dải 95–269 m³/h. Trip khi áp hút dưới 0,4 MPaG (LS-0004).';
     h=hd()+(l?'':`<dl><dt>Lưu lượng</dt><dd id="fpv"></dd></dl>`)+`<div class="ln"><button data-a="pm" data-v="1" class="p">Start</button><button data-a="pm" data-v="0">Stop</button></div>`+(S.esd3v?'<div class="ln"><button data-a="r3" class="d">Reset ESD 3-V</button></div>':'');
   } else if(k=='XV-30507'){ d='Trên đường LNG chính. Thuộc ESD 1, 2, 3-V, không thuộc ESD 3-B nên vẫn mở (P&ID 0305).'; h=hd();
-  } else if(k=='HCV-30203'){ return openFp('BOGC');
+  } else if(k=='HCV-30203'){ d='Kickback máy nén BOG-A. Mở khi khởi động Normal (917 PL7). ESD 3-B tự mở van này.'; h=hd()+`<dl><dt>Vị trí</dt><dd id="fpo"></dd></dl><div class="ln"><button data-a="hc" data-v="1" class="p">Mở</button><button data-a="hc" data-v="0">Đóng</button></div>`;
   } else { d=(XVS[k]?XVS[k][0]:'')+'. ESD 3-B đóng van này.'; h=hd()+`<dl><dt>Vị trí</dt><dd id="fpo"></dd></dl><div class="ln"><button data-a="xv" data-v="1" class="p">Mở</button><button data-a="xv" data-v="0">Đóng</button></div>`; }
   E.innerHTML=h; fpLive(); }
 function fpLive(){ if(!sel)return; const v=$('fpv'),o=$('fpo'),c=S.c[sel];
+  if(INFO[sel])return INFO[sel][2].forEach((x,i)=>$('fi'+i).textContent=x[1]()); if(sel=='HCV-30203'){o.textContent=S.hcv.pos>.99?'MỞ':S.hcv.pos<.01?'ĐÓNG':'đang chạy '+f(S.hcv.pos*100)+'%';return}
   if(c){ v&&(v.textContent=sel=='VBA-30530'?f(S.q.ro)+' m³/h':CVS[sel][2]()+' '+CVS[sel][1]); o&&(o.textContent=f(c.pos,1)+' %'); const shown=$('fp').querySelector('[data-a=mode][aria-pressed=true]'); if(shown&&shown.dataset.v!=c.mode)openFp(sel); }
   else if(sel=='SENDOUT')v.textContent=f(S.so)+' t/h'; else if(sel=='BOGC'){v.textContent=S.bogc.run?`chạy ${S.bogc.load}%`:'dừng';o.textContent=f(S.hcv.pos*100)+' %'}
   else if(sel[0]=='h'&&v)v.textContent=f(S.hpF[+sel[2]])+' m³/h'; else if(S.xv[sel]&&o)o.textContent=S.xv[sel].pos>.99?'MỞ':S.xv[sel].pos<.01?'ĐÓNG':'đang chạy '+f(S.xv[sel].pos*100)+'%'; }
 $('fp').onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b)return; const a=b.dataset.a,v=b.dataset.v,k=sel,num=i=>parseFloat(String($(i).value).replace(',','.'));
-  if(a=='x')return closeFp();
+  if(a=='x')return closeFp(); if(a=='nav')return openFp(v);
   act(()=>{ ({mode(){S.setMode(k,v)},op(){const n=num('fop');if(!isNaN(n)&&S.setOp(k,n))S.say(`${k} đặt độ mở ${f(n,1)}%`)},d(){if(S.setOp(k,S.c[k].op+ +v))S.say(`${k} đặt độ mở ${f(S.c[k].op,1)}%`)},sp(){const n=num('fsp');if(!isNaN(n)){S.setSp(k,n);S.say(`${k} SP = ${f(n,2)}`)}},rt(){const n=num('frt');if(n>0)S.c[k].rate=n},
     so(){if(!S.nhp)return S.no('Không còn bơm HP chạy.');S.target(+v);S.say(`Đặt sendout ${v} t/h, tốc độ ${f(S.c['FCV-50111'].rate,2)} t/phút`)},rt2(){const n=num('frt');if(n>0){S.c['FCV-50111'].rate=S.c['FCV-50211'].rate=n;S.say(`Tốc độ đổi lưu lượng ${f(n,2)} t/phút`)}},
     dk(){S.tell('ddk')},bf(){S.tell('flare')},bs(){S.startBOGC()},bt(){S.tripBOGC('VHV dừng')},ld(){S.bogc.run?S.setLoad(+v):S.no('Máy nén đang dừng.')},hc(){S.hcv.cmd=+v;S.say(`${+v?'Mở':'Đóng'} HCV-30203`)},rv(){S.setRiver(+v)},pm(){S.pump(k.slice(0,2),+k[2],+v)},r3(){S.reset3V()},xv(){S.xvCmd(k,+v)}})[a](); });
@@ -619,7 +642,7 @@ function steps(force){ const key=S.ph+Object.keys(S.latch).join()+(S.tESD!==null
   h+=PHASES.map((p,i)=>`<details class="ph ${i<S.ph?'done':i>S.ph||S.tESD===null?'lock':''}" ${i==S.ph&&S.tESD!==null?'open':''}><summary>${i+1}. ${p.t}${i<S.ph?' ✓':''}</summary>${p.steps.map(x=>{const ok=S.latch[x.id]!==undefined&&S.latch[x.id]!==null&&S.latch[x.id];const act=i==S.ph&&!ok&&S.tESD!==null;
     return `<div class="st ${ok?'ok':x==cur&&S.tESD!==null?'cur':''}"><span class="k">${ok?'✓':''}</span><div>${x.t}<small>${x.src}${ok?' · xong lúc '+rel(S.latch[x.id]):''}</small>${act&&x.diag&&!S.identified?`<div class="a">${Object.entries(CAUSES).map(([k,c])=>`<button data-dx="${k}">${c.t}</button>`).join('')}</div>`:act&&x.go?`<div class="a"><button class="p" data-go="${x.id}">${x.go}</button></div>`:act&&x.tag?`<div class="a"><button data-s="${x.tag}">Điều khiển ${x.tag=='SENDOUT'?'lưu lượng':x.tag}</button></div>`:''}</div></div>`}).join('')}</details>`).join('');
   $('p0').innerHTML=h; }
-$('p0').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.s)openFp(D.s);if(D.dx)act(()=>S.diagnose(D.dx));if(D.fl)act(()=>S.tell('flare'));if(D.r3)act(()=>S.reset3V());if(D.go)act(()=>{const x=PHASES.flatMap(p=>p.steps).find(x=>x.id==D.go);
+$('p0').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.s){dockFp();openFp(D.s)}if(D.dx)act(()=>S.diagnose(D.dx));if(D.fl)act(()=>S.tell('flare'));if(D.r3)act(()=>S.reset3V());if(D.go)act(()=>{const x=PHASES.flatMap(p=>p.steps).find(x=>x.id==D.go);
   if(D.go=='l50'){if(S.bogc.load<75)S.setLoad(S.bogc.load+25);else S.no('Đã ở 75%. Chờ mức và lưu lượng BOG ổn định.')}else x.auto(S)})};
 function log(){ if(tab!=1)return; const on=Object.values(S.active).sort((a,b)=>a.pr-b.pr||b.t-a.t);
   $('p1').innerHTML=`<h3 style="margin-top:0">Đang có ${on.length} cảnh báo</h3>`+(on.map(a=>`<div class="al on p${a.pr}"><time>${rel(a.t)}</time><span><b>${a.tag}</b>${a.txt} ${a.v}</span></div>`).join('')||'<p>Không có.</p>')+
