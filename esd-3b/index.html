@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mô phỏng ESD 3-B do mức Recondenser cao</title>
+<meta name="claude:search" content="Mô phỏng tương tác cho vận hành viên kho LNG: ESD 3-B do mức đỉnh Recondenser cao khi đang sendout 288 t/h. Có sơ đồ công nghệ động, van, lưu lượng, áp suất, nhiệt độ, độ mở van điều khiển, cảnh báo, trend và các bước khôi phục. Giao diện xanh trắng kiểu DCS. Operator training simulator, LNG terminal.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#fff;--ink:#0d2748;--mut:#4b6483;--blue:#0a4f9e;--sky:#1899dc;--pale:#eaf3fc;--line:#c9dcf0;--red:#d2312b;--redl:#fdeae8;--amb:#a85f00;--ambl:#fff2dc;--ok:#0b7f5a;--okl:#e2f5ee;--lng:#0a63c2;--bog:#dd8500;--ng:#0b8f6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Be Vietnam Pro",system-ui,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;padding:8px 12px;font-weight:600;min-height:40px}
+button:hover{background:var(--pale)}button.p{background:var(--blue);color:#fff}button.p:hover{background:#083f80}
+button.d{background:var(--red);border-color:var(--red);color:#fff}button.d:hover{background:#ad241f}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ffb52e;outline-offset:2px}
+select,input[type=number]{border:1px solid #8fb2d8;border-radius:6px;padding:7px 9px;min-height:40px;background:#fff;font-size:16px}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line)}
+header img{height:58px;width:auto;flex:none}
+h1{font-size:clamp(20px,2.1vw,29px);line-height:1.12;margin:0;font-weight:700;color:var(--blue);text-wrap:balance}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.ttl{flex:1 1 320px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--blue);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:8px 11px;border-right:1px solid var(--line)}.seg button:last-child{border:0}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.kpi{background:var(--blue);color:#fff;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:0 10px}
+.kpi div{padding:9px 10px;border-left:1px solid #ffffff2e}.kpi div:first-child{border:0}
+.kpi small{display:block;font-size:13px;color:#cfe3f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{font-size:23px;line-height:1.2;font-weight:600;white-space:nowrap}.kpi i{font-style:normal;font-size:13px;color:#cfe3f8;margin-left:4px}
+.kpi .bad{background:var(--red)}.kpi .warn{background:#b06400}
+main{display:grid;grid-template-columns:minmax(0,1fr) 410px}
+.left{padding:10px 14px 24px}
+.right{border-left:1px solid var(--line);background:#fff}
+@media(min-width:1100px){.right{position:sticky;top:0;height:100vh;display:flex;flex-direction:column}.pane{overflow-y:auto;flex:1}}
+.mim{overflow-x:auto}.mim svg{display:block;width:100%;min-width:880px;height:auto}
+h2{font-size:18px;margin:20px 0 8px;color:var(--blue)}h3{font-size:16px;margin:18px 0 6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
+.cv{display:block;text-align:left;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:9px 11px;font-weight:400}
+.cv .r{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.cv b{font-size:15px}.cv .m{font-size:13px;font-weight:600;color:var(--blue)}.cv .m.man{color:var(--amb)}
+.cv small{display:block;font-size:13px;color:var(--mut);line-height:1.3}.cv .o{font-size:19px;font-weight:600}
+.bar{height:6px;background:var(--pale);border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sky)}
+.eq{display:flex;flex-wrap:wrap;gap:8px}.eq button{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink);border-color:var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--red);flex:none}.dot.on{background:var(--sky)}
+.trs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 18px}.tr h3{margin:0 0 2px;font-size:14px;display:flex;justify-content:space-between;gap:8px;font-weight:600}.tr h3 span{color:var(--mut);font-weight:400}
+.tr svg{display:block;width:100%;height:120px;touch-action:pan-y}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--mut);padding:11px 12px;white-space:nowrap;min-height:46px;flex:1 0 auto}
+.tabs button[aria-selected=true]{color:var(--blue);border-color:var(--blue)}
+.pane{padding:12px 16px 40px}.pane[hidden]{display:none}
+.now{background:var(--pale);border-radius:8px;padding:11px 13px;margin-bottom:10px}
+.ph{margin:0 0 6px;border-bottom:1px solid var(--line)}
+.ph>summary{cursor:pointer;padding:10px 0;font-weight:600;min-height:44px}.ph.done>summary{color:var(--ok)}.ph.lock>summary{color:var(--mut)}
+.st{display:grid;grid-template-columns:24px 1fr;gap:4px 9px;padding:8px 0}
+.st .k{width:20px;height:20px;border:2px solid #8fb2d8;border-radius:50%;margin-top:2px;font-size:12px;line-height:16px;text-align:center;color:#fff}
+.st.ok .k{background:var(--ok);border-color:var(--ok)}.st.cur .k{border-color:var(--bog);background:var(--ambl)}
+.st.ok{color:var(--mut)}.st small{color:var(--mut);display:block;font-size:13px}.st .a{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.st .a button{padding:6px 11px;min-height:38px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mut)}
+.scroll{overflow-x:auto}
+.al{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:8px 8px;border-bottom:1px solid var(--line);font-size:14px}.al.on.p1{background:var(--redl)}.al.on.p2{background:var(--ambl)}.al.off{color:var(--mut)}.al b{display:block}
+.lg{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:5px 0;font-size:14px}.lg.bad{color:var(--red)}.lg.ok{color:var(--ok)}.lg.warn{color:var(--amb)}.lg time,.al time{color:var(--mut)}
+#fp{position:fixed;right:424px;bottom:16px;width:330px;background:#fff;border:2px solid var(--blue);border-radius:10px;box-shadow:0 10px 34px #0d27483d;z-index:20;padding:12px 14px}
+#fp[hidden]{display:none}#fp .hd{display:flex;justify-content:space-between;align-items:start;gap:8px}#fp .hd b{font-size:18px;color:var(--blue)}#fp p{margin:4px 0 8px;font-size:14px;color:var(--mut)}
+#fp .x{padding:2px 11px;min-height:36px}#fp .ln{display:flex;gap:7px;align-items:center;margin:9px 0;flex-wrap:wrap}#fp .ln>span{flex:0 0 64px;font-size:14px}#fp input[type=number]{width:96px}
+#fp input[type=range]{width:100%;accent-color:var(--blue);height:32px}#fp dl{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:6px 0;font-size:14px}#fp dd{margin:0;font-weight:600;text-align:right}
+#fp .ln button{padding:6px 10px;min-height:38px}#fp button[aria-pressed=true]{background:var(--blue);color:#fff}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);max-width:min(620px,92vw);background:var(--red);color:#fff;border-radius:8px;padding:11px 16px;z-index:40;font-weight:500;box-shadow:0 8px 26px #0d274855}#toast[hidden]{display:none}#toast.ok{background:var(--ok)}
+dialog{border:0;border-radius:12px;padding:20px 22px;max-width:580px;width:92vw;color:var(--ink)}dialog::backdrop{background:#0d274899}dialog h2{margin-top:0;font-size:22px}
+.tag{font-size:12px;font-weight:700;border-radius:4px;padding:1px 5px;white-space:nowrap}.TL{background:var(--pale);color:var(--blue)}.TI{background:var(--okl);color:var(--ok)}.MH{background:var(--ambl);color:var(--amb)}
+.pr{display:grid;grid-template-columns:1fr 104px 48px;gap:8px;align-items:center;padding:5px 0;font-size:14px}.pr input{width:100%}
+.alarmbar{display:flex;gap:12px;align-items:center;background:var(--redl);border-left:0;padding:8px 18px;color:#8f1d18;font-weight:600;flex-wrap:wrap}.alarmbar[hidden]{display:none}.alarmbar span{flex:1 1 260px}
+svg text{font-family:inherit;fill:var(--ink)}.click{cursor:pointer}.click:hover .vb{stroke-width:4}
+.flow{fill:none;stroke-linecap:butt}.an{stroke:#fff;stroke-width:2.4;stroke-dasharray:7 15;opacity:.95}
+@media(max-width:1099px){main{grid-template-columns:minmax(0,1fr)}.right{border-left:0;border-top:1px solid var(--line)}#fp{right:12px}.left{display:contents}main{padding-top:8px}main>.left>*{margin-inline:14px;order:3}main>.left>.mim{order:1;margin-top:6px}.right{order:2}main{padding-bottom:24px}.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi div:nth-child(5){border:0}}
+@media(max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr));position:sticky;top:0;z-index:10}.kpi div{padding:5px 9px}.kpi b{font-size:18px}.kpi div:nth-child(odd){border:0}header{padding:10px 12px}header img{height:46px}.left{padding:8px 12px 20px}#fp{left:8px;right:8px;bottom:8px;width:auto}.seg button{padding:8px 9px}}
+@media(prefers-reduced-motion:reduce){.an{display:none}}
+</style>
+</head>
+<body>
+<header>
+<img src="data:image/jpeg;base64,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" alt="PETROVIETNAM PV GAS">
+<div class="ttl"><h1>Mô phỏng ESD 3-B: mức đỉnh Recondenser cao</h1><p>Kho LNG Thị Vải, đang sendout 288 t/h qua Recondenser</p></div>
+<div class="ctl">
+<select id="cause" aria-label="Nguyên nhân sự cố"></select>
+<button class="d" id="go">Gây sự cố</button>
+<button id="demo" aria-pressed="false">Chạy mẫu</button>
+<button id="again">Làm lại</button>
+<span class="seg" id="spd" role="group" aria-label="Tốc độ mô phỏng"></span>
+<button id="snd" aria-pressed="false">Còi: tắt</button>
+</div>
+</header>
+<section class="kpi" id="kpi" aria-label="Thông số chính"></section>
+<div class="alarmbar" id="abar" hidden><span id="atx"></span><button class="d" id="ackb">Xác nhận cảnh báo</button></div>
+<main>
+<section class="left">
+<div class="mim" id="mim"></div>
+<h2>Van điều khiển</h2><div class="cards" id="cvs"></div>
+<h2>Thiết bị</h2><div class="eq" id="eqs"></div>
+<h2>Trend</h2>
+<div class="ctl" style="margin-bottom:8px"><span class="seg" id="win" role="group" aria-label="Khoảng thời gian trend"></span></div>
+<div class="trs" id="trs"></div>
+</section>
+<aside class="right">
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="pane" id="p0"></div><div class="pane" id="p1" hidden></div><div class="pane" id="p2" hidden></div><div class="pane" id="p3" hidden></div>
+</aside>
+</main>
+<div id="fp" hidden></div><div id="toast" hidden role="status"></div><dialog id="dlg"></dialog>
+<script>
+/* ===== LÕI MÔ PHỎNG =====
+   Đơn vị: m³/h (LNG), t/h, MPaG, kPaG (bồn, máy nén), °C, mm (mức lỏng tính từ Bottom TL).
+   [TL] = lấy từ tài liệu; [TÍNH] = suy ra từ tài liệu; [MH] = giả định mô hình, sửa được trong tab "Nguồn & giả định". */
+const PARAM = {
+  xvStroke:   {v:10,   u:'s',      t:'Hành trình đóng/mở van XV'},
+  cvStroke:   {v:10,   u:'s',      t:'Hành trình toàn phần van điều khiển'},
+  pcv85:      {v:411,  u:'m³/h',   t:'PCV-30505: lưu lượng tại độ mở 85%'},
+  pcv25:      {v:44,   u:'m³/h',   t:'PCV-30505: lưu lượng tại độ mở 25%'},
+  lpShut:     {v:1.5,  u:'MPaG',   t:'Bơm LP: cột áp khi lưu lượng bằng 0'},
+  hpShut:     {v:9.4,  u:'MPaG',   t:'Bơm HP: cột áp khi lưu lượng bằng 0'},
+  fcv50:      {v:50,   u:'%',      t:'Độ mở FCV-50111/50211 khi 144 t/h mỗi ORV'},
+  lcvMax:     {v:3,    u:'t/h',    t:'LCV-30511: lưu lượng NG khi mở 100%'},
+  ventMax:    {v:12,   u:'t/h',    t:'PCV-30512: lưu lượng xả khi mở 100%'},
+  flareMax:   {v:30,   u:'t/h',    t:'PCV-80101: lưu lượng xả đuốc khi mở 100%'},
+  tankFill:   {v:50,   u:'%',      t:'Mức LNG trong bồn TS-T-0201'},
+  tankP0:     {v:20,   u:'kPaG',   t:'Áp suất bồn ban đầu (TL cho dải 20 ± 3)'},
+  lineP0:     {v:5.5,  u:'MPaG',   t:'Áp suất PICA-60131 ban đầu (TL cho dải 4,5–6,0)'},
+  linePack:   {v:0.008,u:'MPa/t',  t:'Độ thay đổi áp tuyến ống khi lệch cấp/nhận 1 tấn'},
+  lt501span:  {v:2500, u:'mm',     t:'Dải đo LT-30501 (TL chỉ cho điểm 39,4%)'},
+  riverT:     {v:28,   u:'°C',     t:'Nhiệt độ nước sông vào ORV'},
+  fixTime:    {v:10,   u:'phút',   t:'Thời gian tankfarm khắc phục nguyên nhân'}
+};
+const RHO = 450;                       // kg/m³ [TL 926]
+const AREA = Math.PI/4*2.4*2.4;        // m² [TL] ID 2400
+const H0 = -650.2, H1 = 77.465;        // mm = H0+H1*%  [TÍNH] 78,1%↔5400 mm; 92,3%↔6500 mm
+const HHH = 6600;                      // mm [TL] LHH
+const l2h = L => H0+H1*L, h2l = h => (h-H0)/H1;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const psat = Tc => Math.pow(10, 3.9895-443.028/(Tc+273.15-0.49))/10-0.1013;   // CH4, MPaG
+
+const CAUSES = {
+  fic:  {t:'Cài sai FIC-30501, LNG vào quá lớn', fix:'Chuyển FIC-30501 về MAN, cài lại SP/tỉ lệ BOG:LNG = 1:8',
+         sign:'FIC-30501 và độ mở FCV-30501 tăng vọt, áp PIA-30501 tụt'},
+  vent: {t:'PCV-30512 mở lớn, áp Recondenser tụt', fix:'Cô lập VBA-30547/30549, khắc phục PCV-30512',
+         sign:'PCV-30512 mở 100% dù PIA-30501 thấp hơn SP'},
+  xv503:{t:'XV-30503 (đầu ra) đóng đột ngột', fix:'Khắc phục XV-30503 (khí điều khiển/solenoid/vị trí van)',
+         sign:'XV-30503 báo đóng trong khi LNG và BOG vẫn vào'},
+  xv502:{t:'XV-30502 (BOG vào) đóng đột ngột', fix:'Khắc phục XV-30502 (khí điều khiển/solenoid/vị trí van)',
+         sign:'XV-30502 báo đóng, FI-30503 về 0, FCV-30501 còn mở'},
+  false:{t:'LIAHH-30501 kích hoạt giả', fix:'Kiểm tra, hiệu chỉnh transmitter LT-30501',
+         sign:'LIA-30501 báo cao nhưng LIA-30502 vẫn 82–84%'}
+};
+// Các XV: tag -> [mô tả, trạng thái khi ESD 3-B]
+const XVS = {
+  'XV-30102':['BOG vào K.O. Drum',0], 'XV-30105':['LNG vào Desuperheater',0],
+  'XV-30202':['Đầu ra BOGC-0301A',0], 'XV-30302':['Đầu ra BOGC-0301B',0], 'XV-30402':['Đầu ra BOGC-0301C',0],
+  'XV-30501':['LNG vào Recondenser',0], 'XV-30502':['BOG vào Recondenser',0],
+  'XV-30503':['LNG ra Recondenser',0], 'XV-30504':['Padding gas (NG) vào đỉnh',0],
+  'XV-30506':['Hồi lưu bơm HP vào Recondenser',0]
+};
+
+class Sim {
+  constructor(cause='xv503', P={}) {
+    this.P={}; for(const k in PARAM) this.P[k]=P[k]??PARAM[k].v;
+    this.cause=cause; this.reset();
+  }
+  reset(){
+    const p=this.P;
+    this.t=0; this.log=[]; this.alarms=[]; this.active={}; this.score=[];
+    this.xv={}; for(const k in XVS) this.xv[k]={pos:1,cmd:1};
+    for(const k of ['XV-30302','XV-30402','XV-30506']) this.xv[k]={pos:0,cmd:0};
+    this.hcv={pos:0,cmd:0};                              // HCV-30203 kickback BOGC-A
+    const kq=Math.log(p.pcv85/p.pcv25)/.6; this.kq=kq;
+    const C=(mode,sp,op,min=0)=>({mode,sp,op,pos:op,i:op});
+    this.c={
+      'PCV-30505':C('AUTO',.75,62), 'FCV-30501':C('CAS',100,29), 'PCV-30512':C('AUTO',.77,0),
+      'LCV-30511':C('AUTO',92.3,0), 'PCV-80101':C('AUTO',26,0),
+      'FCV-50111':Object.assign(C('AUTO',144,p.fcv50),{spr:144,rate:1}),
+      'FCV-50211':Object.assign(C('AUTO',144,p.fcv50),{spr:144,rate:1}),
+      'VBA-30530':C('MAN',0,100)
+    };
+    this.lp=[1,1,1]; this.hp=[1,1,1]; this.hpF=[213,213,213]; this.riverLPG=1; this.fiallBy=0;
+    this.bogc={run:1,load:75,m:5.4}; this.pd=750; this.td=91; this.ts=-110;
+    this.h=l2h(84); this.p501=.72; this.T501=-129.5; this.p505=.75; this.p601=1.29; this.php=7.75;
+    this.qa=144; this.qb=144; this.tank=p.tankP0; this.pl=p.lineP0; this.take=288; this.Tng=[24,24];
+    this.q={pcv:170,ro:358,rec:112,lng:100,cond:5.4,bog:5.4,pad:0,vent:0,flare:0,dem:640,recirc:0};
+    this.T504=-154; this.flareT=0; this.lost=0; this.tESD=null; this.tDone=null; this.tFix=null; this.lowP=0;
+    this.esd=0; this.esd3v=0; this.ovr=0; this.ack=1; this.fault=0; this.fixed=0; this.identified=null;
+    this.told={bqd:0,ddk:0,flare:0,restore:0}; this.stable=0; this.vmin=99; this.maxTank=this.tank; this.minSO=288;
+    this.hist=[]; this.nextH=0; this.bad=0; this.acked=0; this.minP=9; this.done={}; this.ph=0; this.latch={}; this.L501b=0;
+  }
+  ackAll(){ this.ack=1; if(this.tESD!==null)this.acked=1; }
+  say(m,k='info'){ this.log.unshift({t:this.t,m,k}); if(this.log.length>300)this.log.pop(); }
+  /* ----- giá trị hiển thị ----- */
+  get L502(){return clamp(h2l(this.h),0,100)}
+  get L501(){return clamp(39.4+(this.h-HHH)/this.P.lt501span*100+this.L501b,0,100)}
+  get so(){return this.qa+this.qb}
+  get pdia(){return (this.p505-psat(this.T504))*1000}
+  get water(){return this.riverLPG?2300:2100}
+  get nlp(){return this.lp.reduce((a,b)=>a+b)} get nhp(){return this.hp.reduce((a,b)=>a+b)}
+
+  /* ----- thao tác của VHV ----- */
+  startFault(){ if(this.fault)return; this.fault=1; if(this.cause=='xv502')this.setMode('FCV-30501','MAN'); this.say('Bắt đầu kịch bản sự cố.','warn'); }
+  xvCmd(tag,open){
+    const x=this.xv[tag];
+    if(open){
+      if(this.esd && !(this.ovr && (tag=='XV-30503'||tag=='XV-30504')))
+        return this.no(`${tag}: lệnh mở bị khóa vì ESD 3-B đang chốt. Trước khi reset chỉ mở được XV-30503/30504 khi bật override hạ mức (LS-9001, Note 13).`);
+      if(this.stuck(tag)) return this.no(`${tag} không mở được: nguyên nhân tại van chưa được khắc phục.`);
+    }
+    x.cmd=open?1:0; this.say(`${open?'Mở':'Đóng'} ${tag}`); return 1;
+  }
+  no(m){ this.bad=(this.bad||0)+1; this.say(m,'bad'); this.refuse=m; return 0; }
+  stuck(tag){ return this.fault&&!this.fixed&&((this.cause=='xv503'&&tag=='XV-30503')||(this.cause=='xv502'&&tag=='XV-30502')); }
+  setMode(tag,m){ const c=this.c[tag]; if(c.mode==m)return; c.mode=m; c.i=c.op;
+    if(c.spr!==undefined) c.spr=tag=='FCV-50111'?this.qa:this.qb; this.say(`${tag} chuyển ${m=='CAS'?'CASCADE':m}`); }
+  setOp(tag,v){ const c=this.c[tag];
+    if(tag=='PCV-80101'&&v>0&&!this.told.flare) return this.no('PCV-80101: phải xin ý kiến BQĐ trước khi mở xả đuốc (9716 §6.1).');
+    c.op=c.i=clamp(v,0,100); return 1; }
+  setSp(tag,v){ this.c[tag].sp=v; }
+  target(total){ for(const k of ['FCV-50111','FCV-50211']){ const c=this.c[k]; if(c.mode!='AUTO')this.setMode(k,'AUTO'); c.sp=total/2; } }
+  tell(k){ if(this.told[k])return; this.told[k]=1;
+    this.say({bqd:'Đã báo BQĐ và VHV ca: ESD 3-B do LIAHH-30501.',ddk:'Đã thông báo ĐĐK/KĐN/GPP: sự cố ESD 3-B, cần giảm lưu lượng sendout.',
+      flare:'BQĐ đồng ý cho mở PCV-80101 khi áp bồn tăng cao.',restore:'Đã thông báo ĐĐK/KĐN/GPP: khôi phục về 288 t/h.'}[k],'ok'); }
+  diagnose(k){
+    if(k!==this.cause){ this.say(`Kiểm tra "${CAUSES[k].t}": không phải nguyên nhân.`,'bad'); this.refuse='Kiểm tra lại dấu hiệu: '+CAUSES[k].sign+'? Trend không khớp.'; return 0; }
+    this.identified=k; this.tFix=this.t+this.P.fixTime*60; this.say(`Xác định nguyên nhân: ${CAUSES[k].t}. Đang xử lý: ${CAUSES[k].fix}.`,'ok'); return 1; }
+  setOvr(v){ if(v&&!this.fixed)return this.no('Chưa loại bỏ nguyên nhân, không bật override LIAHH-30501.'); this.ovr=v; this.say(v?'Bật override LIAHH-30501 để hạ mức về bình thường.':'Tắt override LIAHH-30501.',v?'warn':'ok'); return 1; }
+  resetESD(){
+    if(!this.esd)return 0;
+    if(!this.fixed) return this.no('Chưa reset được: nguyên nhân chưa được khắc phục.');
+    if(this.L501>=39.4) return this.no('Chưa reset được: LIA-30501 còn ≥ 39,4%.');
+    if(this.p505*1000<50||this.pdia<50) return this.no('Chưa reset được: PDIA-30504 ≤ 50 kPa.');
+    this.esd=0; this.ovr=0; this.say('Reset ESD 3-B thành công. Các van XV vẫn đóng, chờ VHV mở lại.','ok'); return 1; }
+  startBOGC(){
+    if(this.bogc.run)return 1;
+    if(this.esd) return this.no('BOGC-0301A: còn tín hiệu ESD 3-B, chưa cho khởi động.');
+    for(const k of ['XV-30102','XV-30202']) if(this.xv[k].pos<.99) return this.no(`BOGC-0301A: ${k} chưa mở hoàn toàn (LS-9001, Note 21).`);
+    if(this.hcv.pos<.99) return this.no('BOGC-0301A: HCV-30203 phải mở ở chế độ Normal start-up (917 PL7).');
+    this.bogc.run=1; this.bogc.load=25; this.say('Khởi động BOGC-0301A, tải 25%.','ok'); return 1; }
+  setLoad(l){ if(!this.bogc.run)return 0; if(Math.abs(l-this.bogc.load)>25) return this.no('Tăng/giảm tải máy nén từng nấc 25%.'); this.bogc.load=l; this.say(`BOGC-0301A tải ${l}%.`); return 1; }
+  tripBOGC(w){ if(!this.bogc.run)return; this.bogc.run=0; this.bogc.load=0; this.hcv.cmd=1; this.say(`BOGC-0301A trip: ${w}`,'bad'); }
+  pump(kind,i,on){
+    const a=this[kind], nm=(kind=='lp'?'P-0401':'P-0402')+'ABC'[i];
+    if(a[i]==on)return 1;
+    if(kind=='hp'&&on){ if(this.esd3v)return this.no('ESD 3-V đang chốt, bơm HP chưa khởi động được.'); if(this.p505<.4)return this.no(`${nm}: áp đầu hút < 0,4 MPaG.`); }
+    if(kind=='hp'&&!on&&this.nhp==3&&this.so>193) return this.no(`Chỉ dừng ${nm} khi sendout ≤ 191 t/h (917 PL4).`);
+    if(kind=='lp'&&!on&&this.nhp==3&&this.nlp==3) return this.no('Dừng bơm HP trước, rồi mới dừng bơm LP (917 PL4, bước 7–8).');
+    a[i]=on; if(kind=='hp'&&on)this.hpF[i]=0; this.say(`${on?'Khởi động':'Dừng'} ${nm}`); return 1; }
+  setRiver(v){ if(!v&&this.so>235) return this.no('Chỉ dừng bơm nước sông LPG khi sendout ≤ 230 t/h.'); this.riverLPG=v; this.say(v?'Đưa 1 bơm nước sông LPG vào, mỗi ORV 2300 m³/h.':'Dừng 1 bơm nước sông LPG, mỗi ORV 2100 m³/h.'); return 1; }
+  reset3V(){ if(!this.esd3v)return 0; this.esd3v=0; this.pl=Math.max(this.pl,4.3); this.say('Reset ESD 3-V. Khởi động lại bơm HP và tăng dần lưu lượng.','ok'); return 1; }
+
+  trigger(why){
+    if(this.esd)return; this.esd=1; this.tESD??=this.t; this.ack=0; this.firstOut=why;
+    this.say(`ESD 3-B kích hoạt: ${why}`,'bad');
+    for(const k in XVS) this.xv[k].cmd=0;
+    for(const k of ['XV-30202','XV-30302','XV-30402']) if(this.xv[k].pos>0) this.xv[k].delay=5;    // [TL] LS-9001 Note 4
+    this.tripBOGC('ESD 3-B'); this.hcv.cmd=1;
+    const p=this.c['PCV-30505'], l=this.c['LCV-30511'];
+    p.mode='MAN'; p.op=p.i=100; l.mode='MAN'; l.op=l.i=0;
+    this.say('Tự động: đóng các XV cụm BOG/Recondenser, PCV-30505 mở 100% và về MAN, LCV-30511 đóng và về MAN.','warn');
+  }
+  tripHP(w){ if(!this.nhp)return; this.hp=[0,0,0]; this.lost=1; this.ack=0; this.say(`Trip toàn bộ bơm HP: ${w}. MẤT SENDOUT.`,'bad');
+    for(const k of ['FCV-50111','FCV-50211']){const c=this.c[k];c.mode='MAN';c.op=c.i=0;} }
+
+  step(dt){
+    const P=this.P,c=this.c,q=this.q; this.t+=dt;
+    /* sự cố */
+    if(this.fault&&!this.fixed){
+      if(this.cause=='xv503') this.xv['XV-30503'].cmd=0;
+      if(this.cause=='xv502') this.xv['XV-30502'].cmd=0;
+      if(this.cause=='false') this.L501b=clamp(this.L501b+dt*2,0,40);
+      if(this.tFix&&this.t>=this.tFix){ this.fixed=1; this.L501b=0; this.say('Tankfarm báo: đã khắc phục xong nguyên nhân.','ok');
+        if(this.cause=='fic'){c['FCV-30501'].mode='MAN';c['FCV-30501'].op=c['FCV-30501'].i=0;}
+        if(this.cause=='vent'){c['PCV-30512'].mode='MAN';c['PCV-30512'].op=c['PCV-30512'].i=0;} }
+    }
+    /* van XV */
+    const st=dt/P.xvStroke;
+    for(const k in this.xv){const x=this.xv[k]; if(x.delay>0){x.delay-=dt;continue;} x.pos+=clamp(x.cmd-x.pos,-st,st);}
+    this.hcv.pos+=clamp(this.hcv.cmd-this.hcv.pos,-st,st);
+    const X=k=>this.xv[k].pos;
+    /* bộ điều khiển */
+    const PI=(k,e,Kp,Ki)=>{const x=c[k]; if(x.mode=='MAN')return; x.i=clamp(x.i+Ki*e*dt,0,100); x.op=clamp(x.i+Kp*e,0,100);};
+    PI('PCV-30505',c['PCV-30505'].sp-this.p505,30,4);
+    PI('PCV-30512',this.p501-c['PCV-30512'].sp,300,20);
+    PI('PCV-80101',this.tank-c['PCV-80101'].sp,20,.05);
+    if(c['LCV-30511'].mode=='AUTO') c['LCV-30511'].op=clamp((this.L502-c['LCV-30511'].sp)*20,0,100);
+    const f=c['FCV-30501'];
+    if(f.mode=='CAS') f.sp=q.bog*8000/RHO*(1+clamp((84-this.L502)*.02,-.3,.3));
+    const wrong=this.fault&&!this.fixed&&this.cause=='fic';
+    if(f.mode!='MAN'){ const e=(wrong?300:f.sp)-q.lng; f.i=clamp(f.i+e*.03*dt,0,100); f.op=clamp(f.i+e*.05,0,100); }
+    for(const [k,v] of [['FCV-50111',this.qa],['FCV-50211',this.qb]]){ const x=c[k];
+      if(x.mode=='AUTO'){ const r=x.rate/60*dt/2; x.spr+=clamp(x.sp-x.spr,-r,r); const e=x.spr-v; x.i=clamp(x.i+e*.03*dt,0,100); x.op=clamp(x.i+e*.05,0,100);} }
+    if(this.fault&&!this.fixed&&this.cause=='vent') c['PCV-30512'].op=100;
+    const cs=100*dt/P.cvStroke; for(const k in c){const x=c[k]; x.pos+=clamp(x.op-x.pos,-cs,cs);}
+    /* bơm HP – ORV */
+    let n=this.nhp, soV=this.so*1000/RHO, per=n?soV/n:0, rec=0;
+    for(let i=0;i<3;i++){ const tg=this.hp[i]?Math.max(per,168):0; this.hpF[i]+=(tg-this.hpF[i])*Math.min(1,dt/3); }
+    q.dem=this.hpF.reduce((a,b)=>a+b); q.recirc=Math.max(0,q.dem-soV);
+    const fl=n?q.dem/n:0; this.php+=((n?P.hpShut-3.68e-5*fl*fl:0)-this.php)*Math.min(1,dt/4);
+    const kv=144/(P.fcv50/100)/Math.sqrt(7.75-5.9);
+    const go=(pos)=>n?kv*pos/100*Math.sqrt(Math.max(0,this.php-this.pl-.4)):0;
+    this.qa+=(go(c['FCV-50111'].pos)-this.qa)*Math.min(1,dt/5); this.qb+=(go(c['FCV-50211'].pos)-this.qb)*Math.min(1,dt/5);
+    this.Tng=[this.qa,this.qb].map((x,i)=>{const tg=P.riverT-4*(x/144)*(2300/this.water);return this.Tng[i]+(tg-this.Tng[i])*Math.min(1,dt/60)});
+    /* bơm LP, cụm PCV-30505 / RO-30501 / Recondenser */
+    const lpq=this.nlp?(q.pcv+q.ro+q.lng)/this.nlp:0;
+    this.p601+=((this.nlp?P.lpShut-4.66e-6*lpq*lpq:0)-this.p601)*Math.min(1,dt/3);
+    const dP0=.539, sg=x=>Math.sqrt(Math.max(0,x));
+    const pc=c['PCV-30505'].pos/100, fp=pc<.02?pc*.5*P.pcv25/.25/P.pcv85*0:P.pcv85*Math.exp((pc-.85)*this.kq);
+    const ro=358*c['VBA-30530'].pos/100, head=RHO*9.81*(4000+Math.max(0,this.h))/1e9;
+    const flo=p=>{const s=sg((this.p601-p)/dP0);return [fp*s,ro*s,this.h>20?960*X('XV-30503')*sg(this.p501+head-p):0]};
+    let a=0,b=this.p601; for(let i=0;i<26;i++){const m=(a+b)/2,z=flo(m); z[0]+z[1]+z[2]>q.dem?a=m:b=m;}
+    const ps=(a+b)/2, z=flo(ps); this.p505+=(ps-this.p505)*Math.min(1,dt/1.5);
+    q.pcv=z[0];q.ro=z[1];q.rec=z[2];
+    q.lng=350*f.pos/100*X('XV-30501')*sg((this.p601-this.p501)/.57);
+    /* máy nén BOG */
+    const B=this.bogc; const m=B.run?7.2*B.load/100*Math.min(1,X('XV-30102')):0; B.m+=(m-B.m)*Math.min(1,dt/3);
+    const toDis=B.m*(1-this.hcv.pos)*(this.xv['XV-30202'].pos>0.02?1:0);
+    const pdM=this.pd/1000; q.bog=pdM>this.p501?5.4/Math.sqrt(.03)*X('XV-30502')*sg(pdM-this.p501):0;
+    const mpk=(pdM+.1013)*1e6/(518*330);           // kg/m³
+    q.bog=Math.min(q.bog,(mpk*15+toDis/3.6*dt)/dt*3.6*.5);
+    this.pd=Math.max(0,this.pd+(toDis-q.bog)/3.6/15*518*330/1000*dt - (B.run?0:this.pd*this.hcv.pos*dt/300));
+    this.td+=((B.run?91:35)-this.td)*Math.min(1,dt/(B.run?300:3600)); this.ts+=((B.run&&X('XV-30105')>.9?-110:-40)-this.ts)*Math.min(1,dt/3600*(B.run?6:1));
+    if(B.run&&this.pd>900) this.tripBOGC('áp đầu ra PIAHH-30225 > 900 kPaG');
+    if(B.run&&X('XV-30202')<.5&&!this.esd) this.tripBOGC('XV-30202 đóng');
+    /* hơi trong Recondenser */
+    const pabs=this.p501+.1013, V=AREA*Math.max(.05,(8000-this.h)/1000)+1.81, Tg=170;
+    q.pad=P.lcvMax*c['LCV-30511'].pos/100*X('XV-30504')*(this.php>1||this.pl>1?1:0); if(this.p501>1.4)q.pad=0;
+    q.vent=P.ventMax*c['PCV-30512'].pos/100*Math.max(0,this.p501/.77);
+    q.cond=q.lng*RHO/8000*Math.pow(pabs/.8213,1.5)*(q.lng>0?1:0);
+    const mg=pabs*1e6/(518*Tg)*V, lim=(mg/dt*3.6)*.3; q.cond=Math.min(q.cond,lim+q.bog);
+    const dVl=(q.lng+q.cond*1000/RHO-q.rec)/3600*dt;
+    const mg2=Math.max(.5,mg+(q.bog+q.pad-q.vent-q.cond)/3.6*dt);
+    this.h=clamp(this.h+dVl/AREA*1000,0,7990);
+    const V2=AREA*Math.max(.05,(8000-this.h)/1000)+1.81;
+    this.p501=clamp(mg2*518*Tg/V2/1e6-.1013,Math.max(.02,psat(-155)),1.7);
+    const Vl=AREA*this.h/1000+1.81, Tin=-160+(q.lng>1?Math.min(33,q.cond/(q.lng*RHO/1000)*850/3.5):0);
+    this.T501+=q.lng>1?(Tin-this.T501)*(q.lng/3600*dt)/Vl:.3*dt/3600;
+    this.T504=q.dem>1?-160+(this.T501+160)*clamp(q.rec/q.dem,0,1):this.T504+dt/3600;
+    /* bồn LNG */
+    const Vg=180000*(1-P.tankFill/100)+2000, kT=(101.3+this.tank)/(1.95*Vg/1000);     // kPa mỗi tấn [TÍNH]
+    q.suck=B.m; const gen=5.4; const fc=c['PCV-80101'];
+    q.flare=P.flareMax*fc.pos/100; this.flareT+=q.flare*dt/3600;
+    this.tank+=(gen+q.vent-(q.suck)-q.flare)*kT*dt/3600*1; if(this.hcv.pos>0)this.tank+=B.m*this.hcv.pos*kT*dt/3600;
+    if(this.tank>29)this.tank=29; this.maxTank=Math.max(this.maxTank,this.tank);
+    /* tuyến ống */
+    if(this.told.ddk) this.take+=(this.so-this.take)*Math.min(1,dt/60);
+    this.pl=clamp(this.pl+(this.so-this.take)/3600*dt*P.linePack,0,7.2); this.minSO=Math.min(this.minSO,this.so); if(this.fault)this.minP=Math.min(this.minP,this.p505);
+    /* liên động */
+    if(!this.esd&&!this.ovr&&this.L501>=39.4) this.trigger('LIAHH-30501 ≥ 39,4%');
+    if(!this.esd&&this.p501>=1.5) this.trigger('PIAHH-30501 ≥ 1,5 MPaG');
+    if(!this.esd&&this.pdia<=50&&this.nhp) this.trigger('PDIALL-30504 ≤ 50 kPa');
+    if(this.L503<=76&&this.fault&&this.h<400&&this.nhp){ if(!this.esd)this.trigger('LIALL-30503'); this.tripHP('LIALL-30503'); }
+    this.lowP=this.p505<.4&&this.nhp?this.lowP+dt:0; if(this.lowP>2) this.tripHP('PIALL-40103/40203/40303 < 0,4 MPaG');
+    if(!this.esd3v&&this.fault&&(this.pl<4||this.pl>7)){ this.esd3v=1; this.tripHP(this.pl<4?'ESD 3-V do PIALL-60102 < 4,0 MPaG':'ESD 3-V do PIAHH-60102 > 7,0 MPaG'); }
+    if(this.nhp&&this.Tng.some(x=>x<5)&&this.so>10) this.tripHP('TIALL NG sau ORV < 5 °C');
+    this.alarm(); if(this.t>=this.nextH){ this.nextH=this.t+5; this.hist.push([this.t,this.so,this.L502,this.p501,this.p505,c['PCV-30505'].pos,this.tank,this.p601,q.lng,this.T501]); if(this.hist.length>8000)this.hist.shift(); }
+    /* hoàn thành: giữ ổn định 10 phút */
+    const ok=this.tESD!==null&&!this.esd&&Math.abs(this.so-288)<3&&Math.abs(this.p505-.75)<.05&&this.L502>78.1&&this.L502<92.3&&B.load==75&&this.nhp==3&&this.nlp==3&&c['PCV-30505'].mode=='AUTO'&&f.mode=='CAS'&&c['PCV-30512'].mode=='AUTO'&&c['LCV-30511'].mode=='AUTO'&&c['PCV-80101'].pos<1&&c['VBA-30530'].pos>99;
+    this.stable=ok?this.stable+dt:0; if(this.stable>600&&this.tDone===null){this.tDone=this.t;this.say('Hoàn thành: 288 t/h ổn định, toàn bộ vòng điều khiển về AUTO/CASCADE.','ok');}
+  }
+  get L503(){return this.h<=300?76:76+(this.h-300)/7700*24}   // chỉ dùng cho liên động LL
+  alarm(){
+    const A=(k,on,tag,txt,v,pr)=>{ const was=this.active[k]; if(on&&!was){ this.active[k]={k,tag,txt,v,pr,t:this.t}; this.alarms.unshift(this.active[k]); if(this.alarms.length>200)this.alarms.pop(); this.ack=0; this.newAl=1; } else if(!on&&was){ was.off=this.t; delete this.active[k]; } };
+    const r=(x,d)=>x.toFixed(d).replace('.',','), hy=(k,on,off)=>this.active[k]?!off:on;
+    A('e3b',!!this.esd,'ESD 3-B','BOG recovery system shutdown',this.firstOut,1);
+    A('hh',hy('hh',this.L501>=39.4,this.L501<39.2),'LIAHH-30501','Mức đỉnh Recondenser rất cao',r(this.L501,1)+' %',1);
+    A('l2h',hy('l2h',this.L502>=92.3,this.L502<92),'LIAH-30502','Mức Recondenser cao',r(this.L502,1)+' %',2);
+    A('l2l',hy('l2l',this.L502<=78.1,this.L502>78.4),'LIAL-30502','Mức Recondenser thấp',r(this.L502,1)+' %',2);
+    A('p1h',hy('p1h',this.p501>=.85,this.p501<.84),'PIAH-30501','Áp Recondenser cao',r(this.p501,2)+' MPaG',2);
+    A('p5h',hy('p5h',this.p505>=.9,this.p505<.88),'PICAH-30505','Áp đầu hút bơm HP cao',r(this.p505,2)+' MPaG',2);
+    A('p5l',hy('p5l',this.p505<=.6,this.p505>.62),'PICAL-30505','Áp đầu hút bơm HP thấp',r(this.p505,2)+' MPaG',1);
+    A('pdl',hy('pdl',this.pdia<=80&&this.nhp>0,this.pdia>90),'PDIAL-30504','Chênh áp điểm sôi LNG thấp',r(this.pdia,0)+' kPa',1);
+    A('bog',!this.bogc.run,'BOGC-0301A','Máy nén BOG dừng','',1);
+    A('pdh',hy('pdh',this.pd>=860,this.pd<840),'PIAH-30225','Áp đầu ra máy nén BOG cao',r(this.pd,0)+' kPaG',2);
+    A('tk',hy('tk',this.tank>=25,this.tank<24.5),'PICA-20103','Áp bồn LNG ≥ 25 kPaG, giới hạn vận hành',r(this.tank,1)+' kPaG',1);
+    A('tk2',hy('tk2',this.tank>=29,this.tank<28.5),'PSV bồn LNG','Áp bồn tới giới hạn thiết kế 29 kPaG',r(this.tank,1)+' kPaG',1);
+    A('hp',this.nhp==0,'P-0402A/B/C','Mất toàn bộ bơm HP','',1);
+    const mf=Math.max(...this.hpF); A('hpf',hy('hpf',mf>269,mf<265),'FIC-40X01A','Lưu lượng bơm HP vượt dải 95–269 m³/h',r(mf,0)+' m³/h',2);
+    A('tng',this.Tng.some(x=>x<10),'TIAL-50103/50203','Nhiệt độ NG sau ORV thấp',r(Math.min(...this.Tng),0)+' °C',2);
+    A('pl',hy('pl',this.pl<4.5,this.pl>4.55),'PICA-60131','Áp sendout dưới dải 4,5 MPaG',r(this.pl,2)+' MPaG',2);
+    A('fc',this.c['PCV-30505'].pos<25&&this.nhp>0,'PCV-30505','Độ mở dưới 25%',r(this.c['PCV-30505'].pos,0)+' %',3);
+    A('fc2',this.c['PCV-30505'].mode=='AUTO'&&this.c['PCV-30505'].pos>85,'PCV-30505','Độ mở trên 85%',r(this.c['PCV-30505'].pos,0)+' %',3);
+  }
+}
+</script>
+<script>
+/* ===== QUY TRÌNH XỬ LÝ =====
+   done(s): điều kiện hoàn thành đọc từ trạng thái mô phỏng. auto(s): thao tác của chế độ "Chạy mẫu" (gọi mỗi giây mô phỏng). go: nhãn nút thao tác nhanh. */
+const near=(x,a,b)=>x>=a&&x<=b;
+const reduceTo=(s,v,rate)=>{ for(const k of ['FCV-50111','FCV-50211']) s.c[k].rate=rate; s.target(v); };
+const spSum=s=>s.c['FCV-50111'].mode=='AUTO'&&s.c['FCV-50211'].mode=='AUTO'?s.c['FCV-50111'].sp+s.c['FCV-50211'].sp:s.so;
+const openXV=(s,list)=>list.forEach(k=>{ if(!s.xv[k].cmd) s.xvCmd(k,1); });
+const opened=(s,list)=>list.every(k=>s.xv[k].pos>.99);
+const PHASES=[
+ {t:'Ứng phó ngay', d:'Giữ cấp khí, giữ áp đầu hút bơm HP', steps:[
+  {id:'ack',t:'Xác nhận cảnh báo, đọc tín hiệu gây trip đầu tiên',src:'9716 §6.1',done:s=>s.acked,auto:s=>s.ackAll(),go:'Xác nhận'},
+  {id:'bqd',t:'Báo BQĐ và các VHV ca',src:'9716 §6.1 bước 1',done:s=>s.told.bqd,auto:s=>s.tell('bqd'),go:'Báo BQĐ'},
+  {id:'pcv',t:'PCV-30505 ở MAN, giảm dần từ 100% để PICA-30505 về khoảng 0,75 MPaG',src:'9716 §6.1 bước 2',done:s=>s.t>s.tESD+20&&s.c['PCV-30505'].mode=='MAN'&&s.c['PCV-30505'].op<95&&near(s.p505,.71,.79),auto:s=>{},tag:'PCV-30505'},
+  {id:'fcv',t:'Chuyển FCV-30501 về MAN 0%',src:'9716 §6.3',done:s=>s.c['FCV-30501'].mode=='MAN'&&s.c['FCV-30501'].op<1,auto:s=>{s.setMode('FCV-30501','MAN');s.setOp('FCV-30501',0)},tag:'FCV-30501'},
+  {id:'ddk',t:'Thông báo ĐĐK: có sự cố, cần giảm lưu lượng',src:'926 PL1 TT11',done:s=>s.told.ddk,auto:s=>s.tell('ddk'),go:'Báo ĐĐK'},
+  {id:'r233',t:'Giảm dần sendout về 233 t/h, chia đều 2 ORV, 1 t/phút',src:'926 PL1 TT11; tốc độ 926 §5.8',done:s=>spSum(s)<=233.5||s.so<=234,auto:s=>reduceTo(s,233,1),tag:'SENDOUT'},
+  {id:'flare',t:'Theo dõi áp bồn. Xin ý kiến BQĐ về việc mở PCV-80101: mở ở 25 kPaG, tránh để tới 26 kPaG',src:'9716 §6.1 bước 2, §6.3',done:s=>s.told.flare,auto:s=>s.tell('flare'),go:'Xin ý kiến'}]},
+ {t:'Tìm và loại bỏ nguyên nhân', d:'Chưa hết nguyên nhân thì không reset', steps:[
+  {id:'diag',t:'So LIA-30501 với LIA-30502, áp PIA-30501, FIC-30501, trạng thái XV-30502/30503 để xác định nguyên nhân',src:'9716 §6.1 bảng nguyên nhân, bước 3',done:s=>s.identified,auto:s=>s.diagnose(s.cause),diag:1},
+  {id:'fix',t:'Tankfarm khắc phục và báo sẵn sàng',src:'9716 §6.1 bước 3',done:s=>s.fixed,auto:s=>{}}]},
+ {t:'Hạ mức Recondenser', d:'Trường hợp LIAHH-30501 (TH2)', steps:[
+  {id:'ovr',t:'Bật override LIAHH-30501 để được phép mở van hạ mức',src:'LS-9001 Note 13',done:s=>s.ovr||!s.esd,auto:s=>s.setOvr(1),go:'Bật override'},
+  {id:'v512',t:'PICA-30512 AUTO, SP 0,88 MPaG để không xả mất khí nâng áp',src:'LS-0004; 9716 §6.3',done:s=>s.c['PCV-30512'].op<1&&(s.c['PCV-30512'].mode=='MAN'||s.c['PCV-30512'].sp>=.85),auto:s=>{s.setSp('PCV-30512',.88);s.setMode('PCV-30512','AUTO')},tag:'PCV-30512'},
+  {id:'x504',t:'Mở XV-30504 (NG vào đỉnh) và XV-30503 (LNG ra)',src:'9716 §6.1 bước 4 TH2',done:s=>opened(s,['XV-30504','XV-30503']),auto:s=>openXV(s,['XV-30504','XV-30503']),go:'Mở 2 van'},
+  {id:'lcv',t:'LIC-30511 về MAN, mở LCV-30511 5–10% để nâng áp, mục tiêu PIA-30501 0,80–0,85 MPaG. Quan sát LIA-30502 giảm từ từ',src:'9716 §6.1 bước 4 TH2',done:s=>s.L502<=88,auto:s=>{s.setMode('LCV-30511','MAN');s.setOp('LCV-30511',s.p501>.84?0:8)},tag:'LCV-30511'},
+  {id:'lvl',t:'Mức đã trong dải 78,1–92,3%: đóng LCV-30511',src:'9716 §6.1 bước 4; mức vận hành 80–84% theo 926',done:s=>s.c['LCV-30511'].pos<1&&near(s.L502,78.1,90)&&s.L501<39.4,auto:s=>{if(s.L502<=86.5)s.setOp('LCV-30511',0);else s.setOp('LCV-30511',s.p501>.84?0:8)},tag:'LCV-30511'}]},
+ {t:'Reset ESD 3-B', d:'', steps:[
+  {id:'reset',t:'Nhấn Reset ESD 3-B trên AUX console hoặc HMI',src:'9716 §6.1 bước 5',done:s=>!s.esd,auto:s=>s.resetESD(),go:'RESET ESD 3-B'},
+  {id:'pauto',t:'PCV-30505 về AUTO, SP 0,75 MPaG khi áp đã ổn định',src:'9716 §6.3; 926',done:s=>s.c['PCV-30505'].mode=='AUTO'&&near(s.c['PCV-30505'].sp,.74,.76),auto:s=>{s.setSp('PCV-30505',.75);if(Math.abs(s.p505-.75)<.03)s.setMode('PCV-30505','AUTO')},tag:'PCV-30505'}]},
+ {t:'Giảm về 171 t/h để chạy lại', d:'Mốc chạy lại Recondenser', steps:[
+  {id:'r230',t:'Giảm tiếp về 230 t/h. PCV-30505 xuống dưới 25% thì đóng VBA-30530 từng nấc 5% đến khi cô lập nhánh RO-30501',src:'917 PL4 bước 2',done:s=>s.so<=231&&(s.c['VBA-30530'].pos<1||s.c['PCV-30505'].pos>=25),auto:s=>reduceTo(s,230,1),tag:'VBA-30530'},
+  {id:'riv0',t:'Dừng 1 bơm nước sông LPG (mỗi ORV 2100 m³/h). Bypass FIALL-50103A/50203A trong lúc chuyển',src:'926 §5.8',done:s=>!s.riverLPG,auto:s=>s.setRiver(0),go:'Dừng bơm LPG'},
+  {id:'r191',t:'Giảm về 191 t/h',src:'917 PL4 bước 5',done:s=>s.so<=192,auto:s=>reduceTo(s,191,1),tag:'SENDOUT'},
+  {id:'hpoff',t:'Dừng bơm HP P-0402C rồi bơm LP P-0401C. Giữ PICA-30505 dưới 0,85 MPaG',src:'917 PL4 bước 7–8',done:s=>s.nhp==2&&s.nlp==2,auto:s=>{s.pump('hp',2,0);s.pump('lp',2,0)},go:'Dừng P-0402C, P-0401C'},
+  {id:'r171',t:'Giảm về 171 t/h, VBA-30530 đóng hoàn toàn',src:'926 PL1 TT11; 917 PL4 bước 9',done:s=>s.so<=172&&s.c['VBA-30530'].pos<1,auto:s=>reduceTo(s,171,1),tag:'SENDOUT'}]},
+ {t:'Chạy lại máy nén BOG và Recondenser', d:'', steps:[
+  {id:'line',t:'Mở XV-30102, 30105, 30202, 30501, 30502, 30503, 30504',src:'9716 §6.1 bước 6',done:s=>opened(s,['XV-30102','XV-30105','XV-30202','XV-30501','XV-30502','XV-30503','XV-30504']),auto:s=>openXV(s,['XV-30102','XV-30105','XV-30202','XV-30501','XV-30502','XV-30503','XV-30504']),go:'Mở các van'},
+  {id:'cool',t:'TI-30501 đạt −120 °C hoặc lạnh hơn. Chưa đạt thì cooldown, tối đa 50 °C/h',src:'9755; P&ID 0305',done:s=>s.T501<=-120,auto:s=>{}},
+  {id:'auto2',t:'PICA-30512 AUTO 0,77 MPaG, LIC-30511 AUTO 92,3%',src:'926; 9755',done:s=>s.c['PCV-30512'].mode=='AUTO'&&near(s.c['PCV-30512'].sp,.75,.81)&&s.c['LCV-30511'].mode=='AUTO',auto:s=>{s.setSp('PCV-30512',.77);s.setMode('PCV-30512','AUTO');s.setSp('LCV-30511',92.3);s.setMode('LCV-30511','AUTO')},go:'Cài AUTO'},
+  {id:'bogc',t:'Khởi động BOGC-0301A (Normal: kickback HCV-30203 mở), tải 25%',src:'9716 §6.1 bước 7; 9755',done:s=>s.bogc.run,auto:s=>s.startBOGC(),go:'Start BOGC-A'},
+  {id:'fman',t:'Mở FCV-30501 MAN cho LNG vào, đóng HCV-30203 đưa BOG vào Recondenser',src:'9755',done:s=>s.q.lng>25&&s.hcv.pos<.01&&s.bogc.run,auto:s=>{s.setMode('FCV-30501','MAN');s.setOp('FCV-30501',9.5);if(s.q.lng>25)s.hcv.cmd=0},tag:'FCV-30501'},
+  {id:'casc',t:'FIC-30501 về CASCADE khi lưu lượng khớp FY-30501 (BOG:LNG = 1:8)',src:'9755; 9716 §6.3',done:s=>s.c['FCV-30501'].mode=='CAS',auto:s=>{if(s.q.bog>1)s.setMode('FCV-30501','CAS')},tag:'FCV-30501'},
+  {id:'l50',t:'Tăng tải BOGC lên 50% rồi 75%, giữ LIA-30502 trong dải 80–86%',src:'9755; 926 §5.8.3.1',done:s=>s.bogc.load==75&&near(s.L502,79,88)&&s.q.bog>4.8,auto:s=>{s.hold??=s.t;if(s.t-s.hold>600&&s.bogc.load<75&&near(s.L502,79,89)){s.setLoad(s.bogc.load+25);s.hold=s.t}},go:'+25% tải'},
+  {id:'fl0',t:'Đóng PCV-80101, trả về AUTO SP 26 kPaG',src:'LS-0004',done:s=>s.c['PCV-80101'].mode=='AUTO'&&s.c['PCV-80101'].pos<1,auto:s=>{s.setSp('PCV-80101',26);if(s.tank<25.5){s.c['PCV-80101'].op=s.c['PCV-80101'].i=0;s.setMode('PCV-80101','AUTO')}},tag:'PCV-80101'}]},
+ {t:'Khôi phục 288 t/h', d:'', steps:[
+  {id:'up',t:'Thông báo ĐĐK/KĐN/GPP tăng lưu lượng',src:'917 PL3',done:s=>s.told.restore,auto:s=>s.tell('restore'),go:'Báo ĐĐK'},
+  {id:'u190',t:'Tăng 171 → 190 t/h, 1 t/phút',src:'917 §5.3; 926 §5.8',done:s=>s.so>=189,auto:s=>reduceTo(s,190.5,1),tag:'SENDOUT'},
+  {id:'hpon',t:'Khởi động P-0401C rồi P-0402C. PICA-30505 tụt tạm từ 0,75 về khoảng 0,65 MPaG rồi hồi lại; canh PIA-30501 dưới 0,85',src:'917 §5.3 bước 1–2',done:s=>s.nhp==3&&s.nlp==3,auto:s=>{if(s.pump('lp',2,1)&&Math.abs(s.p505-.75)<.03)s.pump('hp',2,1)},go:'Chạy P-0401C, P-0402C'},
+  {id:'u230',t:'Tăng lên 230 t/h, 1 t/phút',src:'917 §5.3 bước 3',done:s=>s.so>=229,auto:s=>reduceTo(s,230.5,1),tag:'SENDOUT'},
+  {id:'riv1',t:'Đưa 1 bơm nước sông LPG vào, mỗi ORV 2300 m³/h',src:'926 §5.8; 917 §5.3',done:s=>s.riverLPG,auto:s=>s.setRiver(1),go:'Chạy bơm LPG'},
+  {id:'vba',t:'Mở VBA-30530 từng nấc 5% đến mở hoàn toàn, giữ PCV-30505 trong dải 25–85%. Áp dao động quá 0,3 barg thì dừng lại',src:'917 §5.3 bước 4',done:s=>s.c['VBA-30530'].pos>10,auto:s=>{},tag:'VBA-30530'},
+  {id:'u288',t:'Tăng 230 → 288 t/h, 10–40 t/h mỗi giờ, 144 t/h mỗi ORV; VBA-30530 mở hoàn toàn',src:'917 §5.3 bước 5',done:s=>s.so>=286&&s.c['VBA-30530'].pos>99,auto:s=>reduceTo(s,288,40/60),tag:'SENDOUT'},
+  {id:'end',t:'Giữ ổn định 10 phút, kiểm tra toàn bộ thông số, tổng hợp báo cáo BQĐ',src:'9716 §6.1 bước 8',done:s=>s.tDone!==null,auto:s=>{}}]}
+];
+function checkSteps(s){
+  if(s.tESD===null)return;
+  while(s.ph<PHASES.length){ let all=1;
+    for(const st of PHASES[s.ph].steps){ if(!s.latch[st.id]&&st.done(s))s.latch[st.id]=s.t; if(!s.latch[st.id])all=0; }
+    if(!all)break; s.say(`Xong giai đoạn ${s.ph+1}: ${PHASES[s.ph].t}`,'ok'); s.ph++; }
+}
+/* Chạy mẫu: giữ các vòng nền + thực hiện bước chưa xong đầu tiên */
+function autoPilot(s){
+  if(s.tESD===null)return;
+  const p=s.c['PCV-30505'], v=s.c['VBA-30530'], fl=s.c['PCV-80101'];
+  if(p.mode=='MAN') s.setOp('PCV-30505',p.op+clamp((.75-s.p505)*12,-3,3));
+  const calm=Math.abs(s.p505-.75)<.03;
+  if(calm&&s.t-(s.tv||0)>60){
+    if(p.pos<27&&v.op>0&&s.ph<6){s.setOp('VBA-30530',v.op-5);s.tv=s.t;}
+    if(s.ph==4&&s.so<215&&v.op>0&&p.pos<84.5){s.setOp('VBA-30530',v.op-5);s.tv=s.t;}
+    if(s.ph==6&&s.riverLPG&&s.so>228&&v.op<100&&p.pos>32){s.setOp('VBA-30530',v.op+5);s.tv=s.t;}
+  }
+  if(s.told.flare&&s.ph<6&&!(s.ph==5&&s.latch.l50)){
+    if(s.tank>=25&&fl.op<20){s.setMode('PCV-80101','MAN');s.setOp('PCV-80101',20);}
+    if(s.tank<23.5&&fl.op>0&&fl.mode=='MAN')s.setOp('PCV-80101',0);
+  }
+  if(s.ph>=PHASES.length)return;
+  const st=PHASES[s.ph].steps.find(x=>!s.latch[x.id]); if(st)st.auto(s);
+}
+</script>
+<script>
+/* ===== GIAO DIỆN ===== */
+{
+const $=i=>document.getElementById(i), f=(x,d=0)=>(+x).toFixed(d).replace('.',',').replace(/^-/,'−');
+const hms=s=>{s=Math.max(0,Math.floor(s));return [s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
+const rel=t=>S.tESD===null?hms(t):(t<S.tESD?'−':'+')+hms(Math.abs(t-S.tESD));
+let PV={}, S=new Sim('xv503',PV), speed=1, auto=false, win=1800, tab=0, sel=null, finished=false, sound=false, ac=null;
+window.__sim=()=>S;
+/* --- điều khiển chung --- */
+$('cause').innerHTML=Object.entries(CAUSES).map(([k,c])=>`<option value="${k}">${c.t}</option>`).join('')+'<option value="?">Ngẫu nhiên (giấu nguyên nhân)</option>'; $('cause').value='xv503';
+const SPD=[[0,'Dừng'],[1,'1×'],[5,'5×'],[20,'20×'],[60,'60×'],[200,'200×']];
+$('spd').innerHTML=SPD.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v==speed}">${t}</button>`).join('');
+const setSpeed=v=>{speed=v;[...$('spd').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v==v))};
+$('spd').onclick=e=>{if(e.target.dataset.v)setSpeed(+e.target.dataset.v)};
+const WIN=[[600,'10 phút'],[1800,'30 phút'],[7200,'2 giờ'],[1e9,'Toàn bộ']];
+$('win').innerHTML=WIN.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v==win}">${t}</button>`).join('');
+$('win').onclick=e=>{if(!e.target.dataset.v)return;win=+e.target.dataset.v;[...$('win').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v==win));trends()};
+function restart(){ const v=$('cause').value, ks=Object.keys(CAUSES); S=new Sim(v=='?'?ks[Math.floor(Math.random()*ks.length)]:v,PV); S.hidden=v=='?'; for(let i=0;i<7200;i++)S.step(.25); S.t0=S.t;
+  finished=false; auto=false; $('demo').setAttribute('aria-pressed','false'); $('demo').textContent='Chạy mẫu'; $('go').disabled=false; setSpeed(1); closeFp(); steps(true); log(); trends(); paint(); }
+$('again').onclick=restart; $('cause').onchange=restart;
+$('go').onclick=()=>{S.startFault();$('go').disabled=true;setSpeed(5);toast('Sự cố đang diễn ra. Theo dõi LIA-30501 tiến tới 39,4%.',1)};
+$('demo').onclick=()=>{auto=!auto;$('demo').setAttribute('aria-pressed',auto);$('demo').textContent=auto?'Dừng chạy mẫu':'Chạy mẫu';if(auto){if(!S.fault){S.startFault();$('go').disabled=true}setSpeed(20)}};
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent='Còi: '+(sound?'bật':'tắt');$('snd').setAttribute('aria-pressed',sound);if(sound&&!ac)try{ac=new AudioContext()}catch(e){}};
+setInterval(()=>{if(sound&&ac&&!S.ack&&speed){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.06;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.18)}},600);
+$('ackb').onclick=()=>{S.ackAll();paint()};
+let tt; function toast(m,ok){const t=$('toast');t.textContent=m;t.className=ok?'ok':'';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ok?3500:6500)}
+function act(fn){S.refuse=null;fn();if(S.refuse)toast(S.refuse);checkSteps(S);steps();paint();fpLive()}
+
+/* --- KPI --- */
+const KPI=[['Sendout',()=>f(S.so),'t/h',()=>S.so<5?'bad':''],['LIA-30502, mức',()=>f(S.L502,1),'%',()=>S.L502>92.3||S.L502<78.1?'warn':''],['LIA-30501, mức đỉnh',()=>f(S.L501,1),'%',()=>S.L501>=39.4?'bad':''],
+ ['PIA-30501, áp đỉnh',()=>f(S.p501,2),'MPaG',()=>S.p501>=.85?'warn':''],['PICA-30505, hút HP',()=>f(S.p505,2),'MPaG',()=>S.p505<.4?'bad':S.p505>=.9||S.p505<=.6?'warn':''],['PCV-30505, độ mở',()=>f(S.c['PCV-30505'].pos),'%',()=>''],
+ ['PICA-20103, áp bồn',()=>f(S.tank,1),'kPaG',()=>S.tank>=26?'bad':S.tank>=25?'warn':''],['Thời gian từ ESD',()=>S.tESD===null?'chưa trip':rel(S.t),'',()=>S.esd?'bad':'']];
+$('kpi').innerHTML=KPI.map(([a,,u])=>`<div><small>${a}</small><b></b><i>${u}</i></div>`).join('');
+const kEl=[...$('kpi').children];
+
+/* --- sơ đồ --- */
+const COL={lng:'var(--lng)',bog:'var(--bog)',ng:'var(--ng)',w:'#7fb6df'};
+// [id, loại, đường, độ rộng, hàm lưu lượng chuẩn hóa]
+const PIPES=[
+ ['a','lng','M150 600H400',7,()=>(S.q.pcv+S.q.ro+S.q.lng)/640],['b','lng','M400 600H610',7,()=>S.q.pcv/300],['c','lng','M430 600V655H690V600',5,()=>S.q.ro/358],
+ ['d','lng','M610 600H860',7,()=>S.q.dem/640],['e','lng','M400 600V318H628',5,()=>S.q.lng/100],['f','lng','M672 470V600',5,()=>S.q.rec/110],
+ ['g','bog','M90 395V90H690V236',5,()=>S.q.bog/5.4],['h','bog','M655 240V190H205V90',4,()=>S.q.vent/3],['i','bog','M185 90V48H60',4,()=>S.q.flare/5],['j','bog','M455 90V52H364V90',3,()=>S.bogc.m*S.hcv.pos/2],
+ ['k','ng','M1140 330V215H706V240',4,()=>S.q.pad/.5],['l','lng','M985 560V400H716',3,()=>0],
+ ['m','lng','M900 600H985V455H1065',6,()=>S.qa/144],['n','lng','M985 600V565H1065',6,()=>S.qb/144],
+ ['o','ng','M1115 455H1140V330H1195',6,()=>S.so/288],['p','ng','M1115 565H1140V455',6,()=>S.qb/144],['q','lng','M300 162V98',3,()=>S.xv['XV-30105'].pos*.5*S.bogc.run]];
+const valve=(tag,x,y,o={})=>`<g class="click" data-s="${tag}" tabindex="0" role="button" aria-label="${tag}"><rect x="${x-22}" y="${y-22}" width="44" height="44" fill="transparent"/><g transform="translate(${x} ${y})${o.v?' rotate(90)':''}"><path class="vb" id="v_${tag}" d="M-13 -9L13 9V-9L-13 9Z" stroke="#0d2748" stroke-width="1.5"/>${o.c?'<path d="M0 0V-13M-8 -13a8 7 0 0 1 16 0z" fill="#fff" stroke="#0d2748" stroke-width="1.5"/>':''}</g><text x="${x+(o.dx??0)}" y="${y+(o.dy??30)}" font-size="12.5" font-weight="600" text-anchor="${o.a||'middle'}">${tag}</text>${o.c?`<text id="o_${tag}" x="${x+(o.dx??0)}" y="${y+(o.dy??30)+15}" font-size="14" font-weight="700" fill="var(--blue)" text-anchor="${o.a||'middle'}" style="fill:var(--blue)"></text>`:''}</g>`;
+const TAGS=[ // giá trị đo: id, x, y, nhãn, hàm
+ ['PI-10601',228,566,()=>f(S.p601,2)+' MPaG'],['FI-30502/30502A',258,640,()=>f(S.q.pcv+S.q.ro+S.q.lng)+' m³/h'],['FIC-30501',498,352,()=>f(S.q.lng)+' m³/h'],
+ ['Qua PCV-30505',565,566,()=>f(S.q.pcv)+' m³/h'],['RO-30501',545,688,()=>f(S.q.ro)+' m³/h'],['LNG ra Recondenser',755,560,()=>f(S.q.rec)+' m³/h'],
+ ['PICA-30505',800,640,()=>f(S.p505,2)+' MPaG'],['PDIA-30504',800,676,()=>f(S.pdia)+' kPa'],['FI-30503',755,75,()=>f(S.q.bog,1)+' t/h BOG'],
+ ['PI-10701',925,520,()=>f(S.php,2)+' MPaG'],['TI-30501',560,455,()=>f(S.T501)+' °C'],['PIA-30501',560,258,()=>f(S.p501,2)+' MPaG'],['LIA-30501',560,395,()=>f(S.L501,1)+' %'],['LIA-30502',560,425,()=>f(S.L502,1)+' %'],
+ ['PIA-30225',520,38,()=>f(S.pd)+' kPaG'],['TIA-30224',620,38,()=>f(S.td)+' °C'],['TIC-30106',240,34,()=>f(S.ts)+' °C'],
+ ['FICA-50111',1090,488,()=>f(S.qa)+' t/h'],['FICA-50211',1090,598,()=>f(S.qb)+' t/h'],['TIA-50103',1186,490,()=>f(S.Tng[0])+' °C'],['TIA-50203',1186,538,()=>f(S.Tng[1])+' °C'],['PICA-60131',1085,285,()=>f(S.pl,2)+' MPaG'],
+ ['PICA-20103',85,452,()=>f(S.tank,1)+' kPaG'],['Xả đuốc',42,16,()=>f(S.q.flare,1)+' t/h']];
+const yH=h=>470-(h/8000)*220;
+$('mim').innerHTML=`<svg viewBox="0 0 1220 710" role="img" aria-label="Sơ đồ công nghệ cụm BOG, Recondenser, bơm cao áp và ORV">
+${PIPES.map(([id,c,d,w])=>`<path class="flow" d="${d}" stroke="${COL[c]}" stroke-width="${w}"/><path class="flow an" id="f_${id}" d="${d}"/>`).join('')}
+<g stroke="#0d2748" stroke-width="1.6"><path d="M25 640V425Q90 375 155 425V640Z" fill="#fff"/><path d="M26 639V535H154V639Z" fill="#cfe4f8" stroke="none"/><path d="M25 640V425Q90 375 155 425V640Z" fill="none"/></g>
+<text x="90" y="490" text-anchor="middle" font-size="13" font-weight="600">TS-T-0201</text>
+<g id="lpS"></g>
+<path d="M52 62l8-22 8 22z" fill="var(--bog)"/><path d="M60 62V90" stroke="#0d2748" stroke-width="3"/><text x="28" y="106" font-size="12.5">Flare</text>
+<rect x="315" y="68" width="34" height="48" rx="10" fill="#fff" stroke="#0d2748" stroke-width="1.6"/><text x="326" y="62" font-size="12" text-anchor="middle">K.O. Drum</text>
+<g class="click" data-s="BOGC" tabindex="0" role="button" aria-label="BOGC-0301A"><circle id="bogcS" cx="405" cy="90" r="21" stroke="#0d2748" stroke-width="1.6"/><path d="M393 76L421 84V96L393 104Z" fill="#fff"/><text x="405" y="128" font-size="12.5" font-weight="600" text-anchor="middle">BOGC-0301A</text><text id="bogcT" x="405" y="145" font-size="14" font-weight="700" text-anchor="middle" style="fill:var(--blue)"></text></g>
+<clipPath id="vc"><rect x="628" y="240" width="88" height="240" rx="34"/></clipPath>
+<rect x="628" y="240" width="88" height="240" rx="34" fill="#fff" stroke="#0d2748" stroke-width="2"/>
+<g clip-path="url(#vc)"><rect id="lvl" x="628" width="88" fill="#7dbdf0"/><path d="M628 ${yH(6750)}H716M628 ${yH(5200)}H716" stroke="#0d2748" stroke-dasharray="3 3"/></g>
+<rect x="628" y="240" width="88" height="240" rx="34" fill="none" stroke="#0d2748" stroke-width="2"/>
+<g font-size="11.5">${[[6600,'HH 39,4%','var(--red)',-5],[6500,'H 92,3%','var(--amb)',9],[5400,'L 78,1%','var(--amb)',4],[300,'LL 76%','var(--red)',4]].map(([h,t,c,d])=>`<path d="M700 ${yH(h)}H724" stroke="${c}" stroke-width="2.5"/><text x="728" y="${yH(h)+d}" style="fill:${c}">${t}</text>`).join('')}</g>
+<text x="672" y="375" font-size="13" font-weight="700" text-anchor="middle">Recondenser</text><text x="672" y="391" font-size="11.5" text-anchor="middle">TS-PRV-0303</text>
+<g id="hpS"></g>
+${[[440,'ORV-A'],[550,'ORV-B']].map(([y,t])=>`<rect x="1065" y="${y}" width="50" height="32" fill="#d8eefb" stroke="#0d2748" stroke-width="1.6"/><text x="1090" y="${y+20}" font-size="12" text-anchor="middle" font-weight="600">${t}</text>`).join('')}
+<rect x="1152" y="318" width="26" height="24" fill="#fff" stroke="#0d2748" stroke-width="1.5"/><text x="1165" y="334" font-size="11" text-anchor="middle">ME</text><text x="1184" y="308" font-size="11.5" text-anchor="middle">Hộ tiêu thụ</text>
+<text x="1095" y="668" font-size="13" text-anchor="middle" id="riv"></text><text x="1095" y="686" font-size="12" text-anchor="middle" style="fill:var(--mut)">nước sông mỗi ORV</text>
+<text x="300" y="177" font-size="11.5" text-anchor="middle" style="fill:var(--mut)">LNG desuperheater</text>
+${valve('PCV-80101',140,48,{c:1,dy:-37})}${valve('XV-30102',245,90)}${valve('XV-30105',300,136,{v:1,a:'end',dx:-16,dy:5})}
+${valve('HCV-30203',409,52,{dy:-15})}${valve('XV-30202',500,90)}${valve('XV-30502',605,90)}
+${valve('PCV-30512',560,190,{c:1,dy:24})}${valve('XV-30501',400,500,{v:1,a:'end',dx:-16,dy:5})}${valve('FCV-30501',470,318,{c:1,dy:-38})}
+${valve('XV-30507',345,600,{dy:-17})}${valve('PCV-30505',505,600,{c:1,dy:26,dx:-4})}${valve('VBA-30530',650,655,{c:1,dy:24,dx:36})}
+${valve('XV-30503',672,535,{v:1,a:'end',dx:-16,dy:5})}${valve('LCV-30511',800,215,{c:1,dy:24})}${valve('XV-30504',920,215)}${valve('XV-30506',850,400)}
+${valve('FCV-50111',1025,455,{c:1,dy:-36,dx:8})}${valve('FCV-50211',1025,565,{c:1,dy:-36,dx:8})}
+${TAGS.map(([t,x,y],i)=>`<g text-anchor="middle"><text x="${x}" y="${y}" font-size="11.5" style="fill:var(--mut)">${t}</text><text id="g_${i}" x="${x}" y="${y+15}" font-size="14.5" font-weight="700"></text></g>`).join('')}
+</svg>`;
+$('lpS').innerHTML=[0,1,2].map(i=>`<g class="click" data-s="lp${i}" tabindex="0" role="button" aria-label="P-0401${'ABC'[i]}"><circle id="lp${i}" cx="${48+i*42}" cy="600" r="16" stroke="#0d2748" stroke-width="1.5"/><text x="${48+i*42}" y="605" font-size="13" font-weight="700" text-anchor="middle" style="fill:#fff">${'ABC'[i]}</text></g>`).join('')+'<text x="90" y="660" font-size="12.5" font-weight="600" text-anchor="middle">Bơm LP P-0401</text>';
+$('hpS').innerHTML=[0,1,2].map(i=>`<g class="click" data-s="hp${i}" tabindex="0" role="button" aria-label="P-0402${'ABC'[i]}"><circle id="hp${i}" cx="${868+i*36}" cy="600" r="16" stroke="#0d2748" stroke-width="1.5"/><text x="${868+i*36}" y="605" font-size="13" font-weight="700" text-anchor="middle" style="fill:#fff">${'ABC'[i]}</text></g>`).join('')+'<text x="915" y="636" font-size="12.5" font-weight="600" text-anchor="middle">Bơm HP P-0402</text>';
+const pick=e=>{const g=e.target.closest('[data-s]');if(g)openFp(g.dataset.s)};
+$('mim').onclick=pick; $('mim').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}};
+
+/* --- thẻ van điều khiển, thiết bị --- */
+const CVS={'PCV-30505':['Bypass Recondenser, áp hút bơm HP','MPaG',()=>f(S.p505,2),2,.01],'FCV-30501':['LNG vào Recondenser','m³/h',()=>f(S.q.lng),0,1],'PCV-30512':['Xả áp Recondenser ra BOG header','MPaG',()=>f(S.p501,2),2,.01],
+ 'LCV-30511':['NG nâng áp, khống chế mức cao','%',()=>f(S.L502,1),1,.1],'FCV-50111':['LNG vào ORV-A','t/h',()=>f(S.qa),0,1],'FCV-50211':['LNG vào ORV-B','t/h',()=>f(S.qb),0,1],'PCV-80101':['Xả BOG ra đuốc','kPaG',()=>f(S.tank,1),1,.5],'VBA-30530':['Van tay nhánh 6" RO-30501','',()=>'',0,1]};
+$('cvs').innerHTML=Object.entries(CVS).map(([k,c])=>`<button class="cv" data-s="${k}"><span class="r"><b>${k}</b><span class="m"></span></span><small>${c[0]}</small><span class="r"><span class="o"></span><small class="pv"></small></span><span class="bar" style="display:block"><i></i></span></button>`).join('');
+$('cvs').onclick=pick;
+const EQ=[['lp0','P-0401A'],['lp1','P-0401B'],['lp2','P-0401C'],['hp0','P-0402A'],['hp1','P-0402B'],['hp2','P-0402C'],['BOGC','BOGC-0301A'],['RIV','Bơm nước sông LPG'],['SENDOUT','Lưu lượng sendout']];
+$('eqs').innerHTML=EQ.map(([k,t])=>`<button data-s="${k}"><span class="dot"></span>${t}</button>`).join(''); $('eqs').onclick=pick;
+const eqOn=k=>k=='BOGC'?S.bogc.run:k=='RIV'?S.riverLPG:k=='SENDOUT'?S.so>5:S[k.slice(0,2)][+k[2]];
+
+/* --- faceplate --- */
+const SRC={'PCV-30505':'SP 0,75; L 0,6 / H 0,9 MPaG (LS-0004). Giữ 25–85% (917).','FCV-30501':'Tỉ lệ BOG:LNG = 1:8. FDIA-30502 L 25 m³/h (LS-0004).','PCV-30512':'926: SP 0,77. P&ID: 0,75–0,81. LS-0004: 0,88 MPaG.','LCV-30511':'LIC-30511 AUTO SP 92,3%. Khi hạ mức: MAN 5–10% (9716).','PCV-80101':'SP 26 kPaG (LS-0004). Mở ở 25 kPaG khi BQĐ đồng ý (9716).','VBA-30530':'Mỗi nấc 5%, tankfarm thao tác (917).','FCV-50111':'Bước 0,1–0,3% khi tăng, 1–2% khi giảm (917).','FCV-50211':'Bước 0,1–0,3% khi tăng, 1–2% khi giảm (917).'};
+function closeFp(){sel=null;$('fp').hidden=true}
+function openFp(k){ sel=k; const E=$('fp'); E.hidden=false; let h='',t=k,d='';
+  const hd=()=>`<div class="hd"><b>${t}</b><button class="x" data-a="x" aria-label="Đóng bảng điều khiển">✕</button></div><p>${d}</p>`;
+  if(CVS[k]){ const c=S.c[k],v=CVS[k]; d=v[0]+'. '+SRC[k]; const modes=k=='VBA-30530'?[]:k=='FCV-30501'?['CAS','AUTO','MAN']:['AUTO','MAN'];
+    h=hd()+(modes.length?`<div class="ln"><span>Chế độ</span>${modes.map(m=>`<button data-a="mode" data-v="${m}" aria-pressed="${c.mode==m}">${m=='CAS'?'CASCADE':m}</button>`).join('')}</div>`:'')+
+    `<dl><dt>PV</dt><dd id="fpv"></dd><dt>Độ mở thực</dt><dd id="fpo"></dd></dl>`+
+    (c.mode=='MAN'?`<div class="ln"><span>Độ mở</span><input type="number" id="fop" min="0" max="100" step="0.5" value="${c.op.toFixed(1)}" aria-label="Độ mở %"><button data-a="op">Đặt</button></div><input type="range" id="frg" min="0" max="100" step="0.5" value="${c.op}" aria-label="Độ mở"><div class="ln">${(k=='VBA-30530'?[-5,5]:[-5,-1,1,5]).map(x=>`<button data-a="d" data-v="${x}">${x>0?'+':'−'}${Math.abs(x)}%</button>`).join('')}</div>`
+      :c.mode=='AUTO'?`<div class="ln"><span>SP ${v[1]}</span><input type="number" id="fsp" step="${v[4]}" value="${c.sp.toFixed(v[3])}" aria-label="Setpoint"><button data-a="sp">Đặt</button></div>`+(c.rate?`<div class="ln"><span>t/phút</span><input type="number" id="frt" step="0.1" min="0.1" max="10" value="${c.rate.toFixed(2)}" aria-label="Tốc độ"><button data-a="rt">Đặt</button></div>`:''):`<p>SP lấy từ bộ tính FY-30501A theo lưu lượng BOG và mức.</p>`);
+  } else if(k=='SENDOUT'){ t='Lưu lượng sendout'; d='Chia đều 2 ORV. Giảm/tăng đến 230 t/h: 1 t/phút. 230→288: 10–40 t/h mỗi giờ (917).';
+    h=hd()+`<dl><dt>FICA-50111 + 50211</dt><dd id="fpv"></dd></dl><div class="ln">${[288,233,230,191,171].map(x=>`<button data-a="so" data-v="${x}">${x}</button>`).join('')}</div><div class="ln"><span>t/phút</span><input type="number" id="frt" step="0.1" min="0.1" max="10" value="${S.c['FCV-50111'].rate.toFixed(2)}" aria-label="Tốc độ tăng giảm"><button data-a="rt2">Đặt</button></div>`;
+  } else if(k=='BOGC'){ t='BOGC-0301A'; d='Tải 4 nấc 25%. Mỗi lần đổi 1 nấc. Áp đầu ra H 860, HH 900 kPaG (LS-0004).';
+    h=hd()+`<dl><dt>Trạng thái</dt><dd id="fpv"></dd><dt>HCV-30203 kickback</dt><dd id="fpo"></dd></dl><div class="ln"><button data-a="bs" class="p">Khởi động</button><button data-a="bt">Dừng</button></div><div class="ln">${[25,50,75,100].map(x=>`<button data-a="ld" data-v="${x}">${x}%</button>`).join('')}</div><div class="ln"><button data-a="hc" data-v="0">Đóng kickback</button><button data-a="hc" data-v="1">Mở kickback</button></div>`;
+  } else if(k=='RIV'){ t='Bơm nước sông LPG'; d='Nối hỗ trợ khi sendout 230–288 t/h (917 §5).'; h=hd()+`<div class="ln"><button data-a="rv" data-v="1">Chạy</button><button data-a="rv" data-v="0">Dừng</button></div>`;
+  } else if(/^[lh]p\d/.test(k)){ const l=k[0]=='l'; t=(l?'P-0401':'P-0402')+'ABC'[k[2]]; d=l?'Bơm thấp áp trong bồn.':'Dải 95–269 m³/h. Trip khi áp hút dưới 0,4 MPaG (LS-0004).';
+    h=hd()+(l?'':`<dl><dt>Lưu lượng</dt><dd id="fpv"></dd></dl>`)+`<div class="ln"><button data-a="pm" data-v="1" class="p">Start</button><button data-a="pm" data-v="0">Stop</button></div>`+(S.esd3v?'<div class="ln"><button data-a="r3" class="d">Reset ESD 3-V</button></div>':'');
+  } else if(k=='XV-30507'){ d='Trên đường LNG chính. Thuộc ESD 1, 2, 3-V, không thuộc ESD 3-B nên vẫn mở (P&ID 0305).'; h=hd();
+  } else if(k=='HCV-30203'){ return openFp('BOGC');
+  } else { d=(XVS[k]?XVS[k][0]:'')+'. ESD 3-B đóng van này.'; h=hd()+`<dl><dt>Vị trí</dt><dd id="fpo"></dd></dl><div class="ln"><button data-a="xv" data-v="1" class="p">Mở</button><button data-a="xv" data-v="0">Đóng</button></div>`; }
+  E.innerHTML=h; fpLive(); }
+function fpLive(){ if(!sel)return; const v=$('fpv'),o=$('fpo'),c=S.c[sel];
+  if(c){ v&&(v.textContent=sel=='VBA-30530'?f(S.q.ro)+' m³/h':CVS[sel][2]()+' '+CVS[sel][1]); o&&(o.textContent=f(c.pos,1)+' %'); const shown=$('fp').querySelector('[data-a=mode][aria-pressed=true]'); if(shown&&shown.dataset.v!=c.mode)openFp(sel); }
+  else if(sel=='SENDOUT')v.textContent=f(S.so)+' t/h'; else if(sel=='BOGC'){v.textContent=S.bogc.run?`chạy ${S.bogc.load}%`:'dừng';o.textContent=f(S.hcv.pos*100)+' %'}
+  else if(sel[0]=='h'&&v)v.textContent=f(S.hpF[+sel[2]])+' m³/h'; else if(S.xv[sel]&&o)o.textContent=S.xv[sel].pos>.99?'MỞ':S.xv[sel].pos<.01?'ĐÓNG':'đang chạy '+f(S.xv[sel].pos*100)+'%'; }
+$('fp').onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b)return; const a=b.dataset.a,v=b.dataset.v,k=sel,num=i=>parseFloat(String($(i).value).replace(',','.'));
+  if(a=='x')return closeFp();
+  act(()=>{ ({mode(){S.setMode(k,v)},op(){const n=num('fop');if(!isNaN(n)&&S.setOp(k,n))S.say(`${k} đặt độ mở ${f(n,1)}%`)},d(){if(S.setOp(k,S.c[k].op+ +v))S.say(`${k} đặt độ mở ${f(S.c[k].op,1)}%`)},sp(){const n=num('fsp');if(!isNaN(n)){S.setSp(k,n);S.say(`${k} SP = ${f(n,2)}`)}},rt(){const n=num('frt');if(n>0)S.c[k].rate=n},
+    so(){if(!S.nhp)return S.no('Không còn bơm HP chạy.');S.target(+v);S.say(`Đặt sendout ${v} t/h, tốc độ ${f(S.c['FCV-50111'].rate,2)} t/phút`)},rt2(){const n=num('frt');if(n>0){S.c['FCV-50111'].rate=S.c['FCV-50211'].rate=n;S.say(`Tốc độ đổi lưu lượng ${f(n,2)} t/phút`)}},
+    bs(){S.startBOGC()},bt(){S.tripBOGC('VHV dừng')},ld(){S.bogc.run?S.setLoad(+v):S.no('Máy nén đang dừng.')},hc(){S.hcv.cmd=+v;S.say(`${+v?'Mở':'Đóng'} HCV-30203`)},rv(){S.setRiver(+v)},pm(){S.pump(k.slice(0,2),+k[2],+v)},r3(){S.reset3V()},xv(){S.xvCmd(k,+v)}})[a](); });
+  openFp(k); };
+$('fp').oninput=e=>{if(e.target.id=='frg'){if(S.setOp(sel,+e.target.value))$('fop').value=e.target.value;else{toast(S.refuse);e.target.value=S.c[sel].op}}};
+$('fp').onkeydown=e=>{if(e.key=='Escape')closeFp();if(e.key=='Enter'&&e.target.type=='number')e.target.nextElementSibling?.click()};
+
+/* --- vẽ mỗi khung --- */
+const ofs={};
+function paint(dt=0){
+  KPI.forEach((k,i)=>{const e=kEl[i];e.children[1].textContent=k[1]();e.className=k[3]()});
+  TAGS.forEach((t,i)=>$('g_'+i).textContent=t[3]());
+  for(const [id,,,,fn] of PIPES){const q=Math.max(0,fn()),e=$('f_'+id);e.style.opacity=q<.01?0:1;ofs[id]=((ofs[id]||0)-dt*(speed?1:0)*(14+50*Math.min(1.6,q)))%22;e.style.strokeDashoffset=ofs[id]}
+  const col=p=>p>.99?'#1fa3e0':p<.01?'#e0403a':'#ffb52e';
+  for(const k in S.xv){const e=$('v_'+k);if(e)e.setAttribute('fill',col(S.xv[k].pos))}
+  $('v_XV-30507').setAttribute('fill',col(1)); $('v_HCV-30203').setAttribute('fill',col(S.hcv.pos));
+  for(const k in S.c){const c=S.c[k],e=$('v_'+k);e.setAttribute('fill',c.pos<.5?'#e0403a':'#1fa3e0');$('o_'+k).textContent=f(c.pos)+'% '+(k=='VBA-30530'?'':c.mode)}
+  for(let i=0;i<3;i++){$('lp'+i).setAttribute('fill',S.lp[i]?'#0a63c2':'#e0403a');$('hp'+i).setAttribute('fill',S.hp[i]?'#0a63c2':'#e0403a')}
+  $('bogcS').setAttribute('fill',S.bogc.run?'#0a63c2':'#e0403a');$('bogcT').textContent=S.bogc.run?`tải ${S.bogc.load}%`:'DỪNG';
+  const y=yH(S.h);$('lvl').setAttribute('y',y);$('lvl').setAttribute('height',Math.max(0,482-y));$('riv').textContent=f(S.water)+' m³/h';
+  [...$('cvs').children].forEach(b=>{const k=b.dataset.s,c=S.c[k],q=s=>b.querySelector(s);q('.m').textContent=k=='VBA-30530'?'VAN TAY':c.mode=='CAS'?'CASCADE':c.mode;q('.m').className='m'+(c.mode=='MAN'?' man':'');q('.o').textContent=f(c.pos,1)+' %';q('.pv').textContent=k=='VBA-30530'?f(S.q.ro)+' m³/h':`${CVS[k][2]()} ${CVS[k][1]}`;q('.bar i').style.width=c.pos+'%'});
+  [...$('eqs').children].forEach(b=>b.firstChild.className='dot'+(eqOn(b.dataset.s)?' on':''));
+  const a=Object.values(S.active).sort((x,y)=>x.pr-y.pr||y.t-x.t); $('abar').hidden=S.ack||!a.length; if(a[0])$('atx').textContent=`${a[0].tag}: ${a[0].txt} ${a[0].v}`;
+}
+/* --- trend --- */
+const TR=[['Sendout','t/h',[[1,'#0a4f9e']],0,300,[]],['Mức LIA-30502','%',[[2,'#0a4f9e']],70,100,[[92.3,'H'],[78.1,'L']]],['Áp hút HP và Recondenser','MPaG',[[4,'#0a4f9e','30505'],[3,'#dd8500','30501']],0,1.4,[[.75,'SP']]],['Độ mở PCV-30505','%',[[5,'#0a4f9e']],0,100,[[85,''],[25,'']]],['Áp bồn PICA-20103','kPaG',[[6,'#0a4f9e']],16,30,[[26,'26']]],['LNG vào Recondenser FIC-30501','m³/h',[[8,'#0a4f9e']],0,320,[]]];
+$('trs').innerHTML=TR.map((t,i)=>`<div class="tr"><h3>${t[0]}<span id="tv${i}"></span></h3><svg id="ts${i}" role="img" aria-label="Trend ${t[0]}"></svg></div>`).join('');
+let hov=null; $('trs').onpointermove=e=>{const s=e.target.closest('svg');hov=s?(e.clientX-s.getBoundingClientRect().left):null;trends()}; $('trs').onpointerleave=()=>{hov=null;trends()};
+function trends(){ let a=S.hist; const t1=S.t, t0=Math.max(a.length?a[0][0]:0,t1-win); a=a.filter(r=>r[0]>=t0); const st=Math.ceil(a.length/380)||1; const last=a[a.length-1]; a=a.filter((r,i)=>i%st==0); if(last&&a[a.length-1]!==last)a.push(last);
+  TR.forEach(([,u,ser,lo,hi,lim],i)=>{ const s=$('ts'+i),W=s.clientWidth||300,H=120,L=34,x=t=>L+(W-L-6)*(t-t0)/Math.max(1,t1-t0),y=v=>H-18-(H-26)*clamp((v-lo)/(hi-lo),0,1); const d=hi<2?1:0;
+    let h=[lo,(lo+hi)/2,hi].map(v=>`<path d="M${L} ${y(v)}H${W-6}" stroke="#dce8f5"/><text x="${L-5}" y="${y(v)+4}" font-size="11.5" text-anchor="end" style="fill:var(--mut)">${f(v,d)}</text>`).join('')+lim.map(([v,t])=>`<path d="M${L} ${y(v)}H${W-6}" stroke="#d2312b" stroke-dasharray="4 4" opacity=".7"/><text x="${W-8}" y="${y(v)-3}" font-size="11.5" text-anchor="end" style="fill:var(--red)">${t}</text>`).join('');
+    if(S.tESD!==null&&S.tESD>=t0)h+=`<path d="M${x(S.tESD)} 6V${H-18}" stroke="#d2312b"/><text x="${x(S.tESD)+(x(S.tESD)>W-40?-4:4)}" y="15" font-size="11.5" text-anchor="${x(S.tESD)>W-40?'end':'start'}" style="fill:var(--red)">ESD</text>`;
+    h+=ser.map(([c,k])=>`<path fill="none" stroke="${k}" stroke-width="2" d="${a.map((r,j)=>(j?'L':'M')+x(r[0]).toFixed(1)+' '+y(r[c]).toFixed(1)).join('')}"/>`).join('');
+    h+=`<text x="${L}" y="${H-4}" font-size="11.5" style="fill:var(--mut)">${rel(t0)}</text><text x="${W-6}" y="${H-4}" font-size="11.5" text-anchor="end" style="fill:var(--mut)">${rel(t1)}</text>`;
+    let r=last; if(hov!==null&&a.length){const tt=t0+(hov-L)/(W-L-6)*(t1-t0);r=a.reduce((p,q)=>Math.abs(q[0]-tt)<Math.abs(p[0]-tt)?q:p,a[0]);h+=`<path d="M${x(r[0])} 6V${H-18}" stroke="#4b6483" stroke-dasharray="2 3"/>`}
+    s.innerHTML=h; if(r)$('tv'+i).innerHTML=(hov!==null?rel(r[0])+'  ':'')+ser.map(([c,k,n])=>`<b style="color:${n?k=='#dd8500'?'#a85f00':k:'inherit'}">${n?n+': ':''}${f(r[c],hi<2?2:hi<=100&&lo>0?1:0)}</b>`).join('  ')+' '+u; }); }
+
+/* --- tab --- */
+const TB=['Xử lý','Cảnh báo','Nhân quả','Nguồn, giả định'];
+$('tabs').innerHTML=TB.map((t,i)=>`<button role="tab" data-i="${i}" aria-selected="${!i}">${t}</button>`).join('');
+$('tabs').onclick=e=>{if(!e.target.dataset.i)return;tab=+e.target.dataset.i;[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-selected',i==tab));[0,1,2,3].forEach(i=>$('p'+i).hidden=i!=tab);log();ce()};
+let sk='';
+function steps(force){ const key=S.ph+Object.keys(S.latch).join()+(S.tESD!==null)+S.identified+S.fault+S.lost+S.esd3v; if(key==sk&&!force)return; sk=key;
+  let h=''; if(S.tESD===null)h=`<div class="now"><b>${S.fault?'Sự cố đang diễn ra':'Kho đang ổn định ở 288 t/h'}</b><br>${S.fault?'Khi LIA-30501 đạt 39,4%, ESD 3-B tự kích hoạt.':'Chọn nguyên nhân ở đầu trang rồi bấm “Gây sự cố” để tự xử lý, hoặc “Chạy mẫu” để xem quy trình tự chạy.'}</div>`;
+  else if(S.tDone!==null)h='<div class="now"><b>Đã khôi phục 288 t/h ổn định.</b></div>';
+  else if(!S.nhp)h=`<div class="now" style="background:var(--redl)"><b>Mất sendout.</b> ${S.esd3v?'ESD 3-V đang chốt. ':''}Dừng nhanh 2 bơm LP để tránh quá áp, khắc phục, rồi chạy lại từng bơm HP và tăng FCV-50111/50211 (917 PL6, TT5).<div class="ln" style="margin-top:8px">${S.esd3v?'<button data-r3="1" class="d">Reset ESD 3-V</button>':''}</div></div>`;
+  const cur=S.ph<PHASES.length&&PHASES[S.ph].steps.find(x=>!S.latch[x.id]);
+  h+=PHASES.map((p,i)=>`<details class="ph ${i<S.ph?'done':i>S.ph||S.tESD===null?'lock':''}" ${i==S.ph&&S.tESD!==null?'open':''}><summary>${i+1}. ${p.t}${i<S.ph?' ✓':''}</summary>${p.steps.map(x=>{const ok=S.latch[x.id]!==undefined&&S.latch[x.id]!==null&&S.latch[x.id];const act=i==S.ph&&!ok&&S.tESD!==null;
+    return `<div class="st ${ok?'ok':x==cur&&S.tESD!==null?'cur':''}"><span class="k">${ok?'✓':''}</span><div>${x.t}<small>${x.src}${ok?' · xong lúc '+rel(S.latch[x.id]):''}</small>${act&&x.diag&&!S.identified?`<div class="a">${Object.entries(CAUSES).map(([k,c])=>`<button data-dx="${k}">${c.t}</button>`).join('')}</div>`:act&&x.go?`<div class="a"><button class="p" data-go="${x.id}">${x.go}</button></div>`:act&&x.tag?`<div class="a"><button data-s="${x.tag}">Điều khiển ${x.tag=='SENDOUT'?'lưu lượng':x.tag}</button></div>`:''}</div></div>`}).join('')}</details>`).join('');
+  $('p0').innerHTML=h; }
+$('p0').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.s)openFp(D.s);if(D.dx)act(()=>S.diagnose(D.dx));if(D.r3)act(()=>S.reset3V());if(D.go)act(()=>{const x=PHASES.flatMap(p=>p.steps).find(x=>x.id==D.go);
+  if(D.go=='l50'){if(S.bogc.load<75)S.setLoad(S.bogc.load+25);else S.no('Đã ở 75%. Chờ mức và lưu lượng BOG ổn định.')}else x.auto(S)})};
+function log(){ if(tab!=1)return; const on=Object.values(S.active).sort((a,b)=>a.pr-b.pr||b.t-a.t);
+  $('p1').innerHTML=`<h3 style="margin-top:0">Đang có ${on.length} cảnh báo</h3>`+(on.map(a=>`<div class="al on p${a.pr}"><time>${rel(a.t)}</time><span><b>${a.tag}</b>${a.txt} ${a.v}</span></div>`).join('')||'<p>Không có.</p>')+
+  '<h3>Nhật ký sự kiện và thao tác</h3>'+(S.log.slice(0,120).map(l=>`<div class="lg ${l.k}"><time>${rel(l.t)}</time><span>${l.m}</span></div>`).join('')||'<p>Chưa có sự kiện.</p>'); }
+const CE=[...Object.entries(XVS).map(([k,v])=>[k,v[0],'Đóng',()=>S.xv[k].pos,k=='XV-30202'||k=='XV-30302'||k=='XV-30402'?'Trễ 5 s, Note 4':'']),
+ ['LCV-30511','NG nâng áp','Đóng, về MAN',()=>S.c['LCV-30511'].pos/100,'Note 15'],['PCV-30505','Bypass Recondenser','Mở 100%, về MAN',()=>S.c['PCV-30505'].pos/100,'Note 14'],['HCV-30203','Kickback BOGC-A','Mở, về MAN',()=>S.hcv.pos,'Note 38'],['HCV-30303/30403','Kickback BOGC-B/C','Mở, về MAN',null,'Note 38'],['BOGC-0301A','Máy nén BOG','Trip',null,''],['Booster BOGC-0302A/B, XV-36101/36302','Nếu đang chạy','Trip, đóng van',null,'Kịch bản này không chạy Booster']];
+function ce(){ if(tab!=2)return; const s=p=>p>.99?'MỞ':p<.01?'ĐÓNG':f(p*100)+'%';
+ $('p2').innerHTML=`<p style="margin-top:0">LIAHH-30501 ≥ 39,4% gây ESD 3-B. Tác động theo Cause &amp; Effect LS-9001 và 9716 §6.1:</p><div class="scroll"><table><tr><th>Tag</th><th>Tác động</th><th>Hiện tại</th></tr>${CE.map(r=>`<tr><td><b>${r[0]}</b><br><small>${r[1]}</small></td><td>${r[2]}${r[4]?`<br><small>${r[4]}</small>`:''}</td><td style="font-weight:600;color:${r[3]&&r[3]()<.01?'var(--red)':'var(--blue)'}">${r[0]=='BOGC-0301A'?(S.bogc.run?'CHẠY':'DỪNG'):r[3]?s(r[3]()):'không mô phỏng'}</td></tr>`).join('')}</table></div>
+ <h3>Không tác động</h3><p>Bơm LP, bơm HP, ORV, XV-30507 và sendout vẫn chạy. Cấp khí không gián đoạn nếu giữ được áp đầu hút bơm HP.</p>
+ <h3>Hậu quả tiếp theo</h3><ul style="padding-left:18px"><li>Recondenser bị cô lập: toàn bộ 640 m³/h LNG phải đi qua PCV-30505 và RO-30501.</li><li>PCV-30505 mở 100% đẩy áp đầu hút bơm HP lên cao hơn 0,75 MPaG, phải chỉnh tay.</li><li>BOG không còn được thu hồi: áp bồn tăng, tới 25–26 kPaG thì phải xả đuốc.</li><li>Áp hút bơm HP dưới 0,4 MPaG: trip bơm HP, mất sendout.</li><li>Giảm lưu lượng mà không báo ĐĐK: áp tuyến ống tụt, PIALL-60102 4,0 MPaG gây ESD 3-V.</li><li>Mở padding gas quá nhiều: đẩy mức xuống tới LIALL-30503 76%, trip bơm HP.</li></ul>`; }
+/* --- nguồn & giả định --- */
+const DT=[['LIAHH-30501','39,4% → ESD 3-B','LS-0004; 9716'],['LIA-30502','L 78,1% / H 92,3%','LS-0004'],['LIALL-30503','76% → ESD 3-B, trip bơm HP','9716'],['Cao độ mức','HH 6600, H 6500, L 5400, LL 300 mm từ Bottom TL','DS-0003 note 5'],['Recondenser','ID 2400 × TL 8000 mm, đáy cao 4000 mm so với nền','DS-0003; P&ID 0305'],['VCH-30513','Van một chiều sau XV-30503, không chảy ngược','P&ID 0305'],['PIA-30501','H 0,85 / HH 1,5 MPaG','LS-0004'],['PICA-30505','L 0,6 / SP 0,75 / H 0,9 MPaG','LS-0004'],['PDIA-30504','L 80 / LL 50 kPa','LS-0004'],['Bơm HP','PALL hút 0,4 MPaG; 95–269 m³/h; hồi lưu SP 168 m³/h','LS-0004; 917'],['RO-30501','358 m³/h khi VBA-30530 mở hoàn toàn','926; 917 §5'],['BOG 75% tải','5,4 t/h, cần khoảng 100 m³/h LNG (1:8)','926 §5.8.3.1'],['LP header','1,3–1,5 MPaG','917'],['HP header PI-10701','7–9 MPaG','917'],['PICA-60131','4,5–6,0 MPaG; PALL-60102 4,0','917; LS-0004'],['Áp bồn','20 ± 3 kPaG; mở đuốc 25, tránh 26; thiết kế 29','PHY-9003; 9716'],['Bồn TS-T-0201','180.000 m³','9716'],['BOGC','P.d H 860 / HH 900 kPaG; T.d 91,3 °C','LS-0004; DS-0003'],['Nước sông','2300 m³/h mỗi ORV ở 288; 2100 ở 230','917; 926']];
+const DR=[['Tổng LNG 288 t/h','640 m³/h','288.000 kg / 450 kg/m³ (926)'],['Qua PCV-30505 trước sự cố','khoảng 170–182 m³/h','640 − 358 − LNG vào Recondenser (công thức 917)'],['Qua PCV-30505 sau khi cô lập Recondenser','282 m³/h ở 0,75 MPaG','640 − 358'],['Thời gian đầy khi XV-30503 đóng','khoảng 2 phút','0,74 m × 4,52 m² / (LNG vào + BOG ngưng)'],['Áp bồn tăng khi mất máy nén','khoảng 3,6 kPa/giờ','5,4 t/h BOG vào khoang hơi 50% bồn']];
+function src(){ $('p3').innerHTML=`<p style="margin-top:0"><span class="tag TL">TL</span> lấy từ tài liệu, <span class="tag TI">TÍNH</span> suy ra từ tài liệu, <span class="tag MH">MH</span> giả định mô hình. Diễn biến theo thời gian và độ mở van là kết quả mô hình, chưa so với trend DCS thật. Không dùng để vận hành trực tiếp.</p>
+ <h3><span class="tag MH">MH</span> Giả định cần anh/chị xác nhận</h3><p>Tài liệu không có các số này. Sửa theo số thật rồi bấm Áp dụng, mô phỏng chạy lại từ đầu.</p>${Object.entries(PARAM).map(([k,p])=>`<label class="pr"><span>${p.t}</span><input type="number" step="any" id="pr_${k}" value="${PV[k]??p.v}"><span>${p.u}</span></label>`).join('')}<div class="ctl" style="margin-top:8px"><button class="p" id="apl">Áp dụng</button><button id="def">Về mặc định</button></div>
+ <h3><span class="tag TL">TL</span> Số liệu từ tài liệu</h3><table><tr><th>Mục</th><th>Giá trị</th><th>Nguồn</th></tr>${DT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+ <h3><span class="tag TI">TÍNH</span> Số suy ra</h3><table><tr><th>Mục</th><th>Giá trị</th><th>Cách tính</th></tr>${DR.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+ <h3>Điểm tài liệu chưa thống nhất</h3><ul style="padding-left:18px"><li>9716 ghi: trên 171 t/h không dùng Recondenser nên bypass tín hiệu ESD 3-B. 926 Rev.02 và 917 Rev.03 (mới hơn) chạy Recondenser tới 288 t/h. Mô phỏng theo 926/917.</li><li>Mốc giảm đầu tiên: 233 t/h (926) và 230 t/h (917).</li><li>PCV-30505 tối thiểu: 20% (926) và 25% (917). Dùng 25%.</li><li>SP PICA-30512: 0,77 (926), 0,75–0,81 (P&amp;ID), 0,78–0,79 và 0,88 (9716, LS-0004).</li><li>PICA-30505 H: 0,9 (LS-0004) và 0,85 (9755).</li><li>LP header: khoảng 1,1 (926) và 1,3–1,5 MPaG (917). Dùng 917.</li><li>9716 TH1 ghi hạ áp Recondenser về “7,7 MPaG”, có thể là 0,77. Cần xác nhận.</li></ul>
+ <h3>Giới hạn của mô hình</h3><ul style="padding-left:18px"><li>Chưa kể thể tích chiếm chỗ của lớp đệm trong Recondenser.</li><li>Khi chạy P-0402C, mô hình cho áp hút tụt ít hơn mức 0,75 → 0,65 MPaG ghi trong 917.</li><li>Bơm chạy/dừng ngay, chưa mô phỏng HCV đầu ra và 15–20 phút ổn định (917).</li><li>Khi hạ mức, LNG bắt đầu chảy ra trước khi PIA-30501 lên tới 0,80–0,85 MPaG vì cột lỏng cao hơn đầu hút bơm.</li><li>Không mô phỏng BOGC-0301B/C, Booster, nhập tàu, nhiệt trị tại GDCPM.</li><li>Giữ 2 ORV chạy ở 171 t/h để nâng lại nhanh. Tài liệu không nói rõ với tình huống này.</li></ul>
+ <h3>Tài liệu gốc</h3><table>${[['926','LOGISTICS.KCTV.CAM.01.926 Rev.02, chạy thử sendout có Recondenser trên 171 t/h'],['917','LOGISTICS.KCTV.CAM.01.917 Rev.03, vận hành sendout'],['9716','KCTV.CAM.01.9716 Rev.01, xử lý sự cố'],['9755','KCTV.CAM.01.9755 Rev.01, vận hành Recondenser'],['LS-9001','195363-01-LS-9001 Rev.1, Process Cause & Effect'],['LS-0004','Alarm & trip set point list Rev.2 (Phụ lục 5 của 926)'],['PHY-9003','195363-01-PHY-9003 Rev.1, Process Control and Shutdown Philosophy'],['DS-0003','195363-02-DS-0003, Recondenser datasheet'],['P&ID 0305','195363-01-PID-0305, Recondenser']].map(r=>`<tr><td><b>${r[0].replace('&','&amp;')}</b></td><td>${r[1].replace('&','&amp;')}</td></tr>`).join('')}</table>`;
+ $('apl').onclick=()=>{PV={};for(const k in PARAM){const n=parseFloat($('pr_'+k).value);if(n>0)PV[k]=n}restart();toast('Đã áp dụng thông số, mô phỏng chạy lại từ đầu.',1)}; $('def').onclick=()=>{PV={};src();restart()}; }
+/* --- báo cáo --- */
+function report(){ const r=[['Nguyên nhân',CAUSES[S.cause].t],['Thời gian khôi phục 288 t/h',hms(S.tDone-S.tESD)],['Từ ESD đến khi reset',S.latch.reset?hms(S.latch.reset-S.tESD):'–'],['Sendout thấp nhất',f(S.minSO)+' t/h'],['Mất sendout',S.lost?'Có':'Không'],['Áp đầu hút bơm HP thấp nhất',f(S.minP,2)+' MPaG'],['Áp bồn cao nhất',f(S.maxTank,1)+' kPaG'],['BOG xả đuốc',f(S.flareT,1)+' t'],['Thao tác bị từ chối hoặc sai',S.bad]];
+ const d=$('dlg');d.innerHTML=`<h2>Đã khôi phục cấp khí 288 t/h</h2><table>${r.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join('')}</table><p>Các số là kết quả mô hình với bộ giả định hiện tại.</p><div class="ctl"><button class="p" id="cpy">Chép kết quả</button><button id="cls">Đóng</button></div>`;
+ d.showModal();$('cls').onclick=()=>d.close();$('cpy').onclick=async()=>{try{await navigator.clipboard.writeText('Mô phỏng ESD 3-B\n'+r.map(x=>x.join(': ')).join('\n'));$('cpy').textContent='Đã chép'}catch(e){$('cpy').textContent='Không chép được'}}; }
+
+/* --- vòng lặp --- */
+let lt=performance.now(),acc=0,slow=0,tk=0,wasESD=0;
+function frame(now){ const d=Math.min(.1,(now-lt)/1000); lt=now; acc+=d*speed; const end=performance.now()+30;
+  while(acc>=.25){ S.step(.25);acc-=.25; if(++tk%4==0){checkSteps(S);if(auto)autoPilot(S)}
+    if(S.tESD!==null&&!wasESD){wasESD=1;if(!auto&&speed>1)setSpeed(1);break} if(S.tDone!==null&&!finished){finished=true;auto=false;$('demo').textContent='Chạy mẫu';$('demo').setAttribute('aria-pressed','false');setSpeed(1);report();break} if(performance.now()>end){acc=0;break} }
+  if(S.tESD===null)wasESD=0;
+  paint(d); if(now-slow>300){slow=now;steps();trends();log();ce();fpLive()} requestAnimationFrame(frame); }
+src(); restart(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
