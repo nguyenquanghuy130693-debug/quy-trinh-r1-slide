@@ -29,6 +29,7 @@ Lưu ý:
 - Phiếu chưa nộp được (mất mạng, kho chưa bật) giữ trên máy người thi và tự nộp khi mở lại trang trên máy đó.
 - Không hỏi họ tên và ca. Chế độ "Tính điểm" lưu mỗi lượt chơi với một mã riêng, LNG-XXXXXX cho rò rỉ LNG, OD-XXXXXX cho rò rỉ Odorant, hiện ở màn hình kết quả. Chế độ "Chơi thử" không lưu điểm, chỉ đếm thêm một lượt.
 - Mỗi lần mở trang diễn tập ghi một dòng "Truy cập" vào Google Sheet, chỉ có giờ, không có thông tin người xem. Đây là lượt mở trang, không phải số người. Tổng hợp theo ngày ở trang tính "Thống kê". Bản chạy ngoại tuyến không đếm.
+- Trang mô phỏng `esd-3b/` ghi vào cùng kho với nhãn "Truy cập ESD 3-B", đếm riêng, không cộng vào lượt của trang diễn tập.
 - Kho lưu tối đa 20000 dòng, tính cả dòng "Truy cập". Trang xem kết quả đọc 3000 dòng mới nhất. Khi gần đầy, xóa bớt dòng "Truy cập" cũ trong trang tính "Kết quả".
 - Tên sự cố ghi ở cột "Ca, đơn vị" của Google Sheet. Trang xem kết quả có bộ lọc theo sự cố.
 - Trang xem kết quả ở địa chỉ `ket-qua.html`, không có liên kết từ trang diễn tập.
