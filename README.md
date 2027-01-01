@@ -8,7 +8,7 @@ Bộ slide HTML tóm tắt dự thảo Quy trình KVN.ĐĐK.CAM.007.04 Rev.03 (T
 
 ## Mô phỏng ESD 3-B (`esd-3b/`)
 
-Mô phỏng cho vận hành viên: ESD 3-B do LIAHH-30501 (mức đỉnh Recondenser cao) khi kho LNG đang sendout 288 t/h, gồm sơ đồ động, van, cảnh báo, trend và 7 giai đoạn xử lý tới khi khôi phục 288 t/h.
+Mô phỏng cho vận hành viên: ESD 3-B do LIAHH-30501 (mức đỉnh Recondenser cao) khi kho LNG đang sendout 288 t/h, gồm sơ đồ động, van, cảnh báo, trend và 6 giai đoạn xử lý. Sendout giữ nguyên 288 t/h, không giảm dòng; BOGC và Recondenser chạy lại ngay tại 288 t/h.
 
 - Mở `esd-3b/index.html` bằng trình duyệt. Chọn nguyên nhân, bấm "Gây sự cố" để tự xử lý hoặc "Chạy mẫu" để xem quy trình tự chạy.
 - Tab "Nguồn, giả định" ghi nguồn từng số liệu, các giả định mô hình (sửa được) và những điểm tài liệu chưa thống nhất.
