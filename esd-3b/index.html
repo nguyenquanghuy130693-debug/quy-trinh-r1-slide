@@ -131,6 +131,7 @@ const PARAM = {
   linePack:   {v:0.008,u:'MPa/t',  t:'Độ thay đổi áp tuyến ống khi lệch cấp/nhận 1 tấn'},
   lt501span:  {v:2500, u:'mm',     t:'Dải đo LT-30501 (TL chỉ cho điểm 39,4%)'},
   riverT:     {v:28,   u:'°C',     t:'Nhiệt độ nước sông vào ORV'},
+  kickTime:   {v:60,   u:'s',      t:'Kickback HCV-30203 tự đóng sau khi khởi động BOGC'},
   fixTime:    {v:10,   u:'phút',   t:'Thời gian tankfarm khắc phục nguyên nhân'}
 };
 const RHO = 450;                       // kg/m³ [TL 926]
@@ -240,7 +241,7 @@ class Sim {
     if(this.esd) return this.no('BOGC-0301A: còn tín hiệu ESD 3-B, chưa cho khởi động.');
     for(const k of ['XV-30102','XV-30202']) if(this.xv[k].pos<.99) return this.no(`BOGC-0301A: ${k} chưa mở hoàn toàn (LS-9001, Note 21).`);
     if(this.hcv.pos<.99) return this.no('BOGC-0301A: HCV-30203 phải mở ở chế độ Normal start-up (917 PL7).');
-    this.bogc.run=1; this.bogc.load=25; this.say('Khởi động BOGC-0301A, tải 25%.','ok'); return 1; }
+    this.bogc.run=1; this.bogc.load=25; this.bogc.t0=this.t; this.say('Khởi động BOGC-0301A, tải 25%.','ok'); return 1; }
   setLoad(l){ if(!this.bogc.run)return 0; if(Math.abs(l-this.bogc.load)>25) return this.no('Tăng/giảm tải máy nén từng nấc 25%.'); this.bogc.load=l; this.say(`BOGC-0301A tải ${l}%.`); return 1; }
   tripBOGC(w){ if(!this.bogc.run)return; this.bogc.run=0; this.bogc.load=0; this.hcv.cmd=1; this.say(`BOGC-0301A trip: ${w}`,'bad'); }
   pump(kind,i,on){
@@ -317,7 +318,8 @@ class Sim {
     q.pcv=z[0];q.ro=z[1];q.rec=z[2];
     q.lng=350*f.pos/100*X('XV-30501')*sg((this.p601-this.p501)/.57);
     /* máy nén BOG */
-    const B=this.bogc; const m=B.run?7.2*B.load/100*Math.min(1,X('XV-30102')):0; B.m+=(m-B.m)*Math.min(1,dt/3);
+    const B=this.bogc; if(B.run&&this.hcv.cmd&&this.t-(B.t0||0)>=P.kickTime){this.hcv.cmd=0;this.say('Kickback HCV-30203 tự đóng, BOG đi vào Recondenser.');}
+    const m=B.run?7.2*B.load/100*Math.min(1,X('XV-30102')):0; B.m+=(m-B.m)*Math.min(1,dt/3);
     const toDis=B.m*(1-this.hcv.pos)*(this.xv['XV-30202'].pos>0.02?1:0);
     const pdM=this.pd/1000; q.bog=pdM>this.p501?5.4/Math.sqrt(.03)*X('XV-30502')*sg(pdM-this.p501):0;
     const mpk=(pdM+.1013)*1e6/(518*330);           // kg/m³
@@ -418,8 +420,9 @@ const PHASES=[
   {id:'line',t:'Mở XV-30102, 30105, 30202, 30501, 30502, 30503, 30504',src:'9716 §6.1 bước 6',done:s=>opened(s,['XV-30102','XV-30105','XV-30202','XV-30501','XV-30502','XV-30503','XV-30504']),auto:s=>openXV(s,['XV-30102','XV-30105','XV-30202','XV-30501','XV-30502','XV-30503','XV-30504']),go:'Mở các van'},
   {id:'cool',t:'TI-30501 đạt −120 °C hoặc lạnh hơn. Chưa đạt thì cooldown, tối đa 50 °C/h',src:'9755; P&ID 0305',done:s=>s.T501<=-120,auto:s=>{}},
   {id:'auto2',t:'PICA-30512 AUTO 0,77 MPaG, LIC-30511 AUTO 92,3%',src:'926; 9755',done:s=>s.c['PCV-30512'].mode=='AUTO'&&near(s.c['PCV-30512'].sp,.75,.81)&&s.c['LCV-30511'].mode=='AUTO',auto:s=>{s.setSp('PCV-30512',.77);s.setMode('PCV-30512','AUTO');s.setSp('LCV-30511',92.3);s.setMode('LCV-30511','AUTO')},go:'Cài AUTO'},
-  {id:'bogc',t:'Khởi động BOGC-0301A (Normal: kickback HCV-30203 mở), tải 25%',src:'9716 §6.1 bước 7; 9755',done:s=>s.bogc.run,auto:s=>s.startBOGC(),go:'Start BOGC-A'},
-  {id:'fman',t:'Mở FCV-30501 MAN cho LNG vào, đóng HCV-30203 đưa BOG vào Recondenser',src:'9755',done:s=>s.q.lng>25&&s.hcv.pos<.01&&s.bogc.run,auto:s=>{s.setMode('FCV-30501','MAN');s.setOp('FCV-30501',9.5);if(s.q.lng>25)s.hcv.cmd=0},tag:'FCV-30501'},
+  {id:'bogc',t:'Khởi động BOGC-0301A (Normal: kickback HCV-30203 đang mở), tải 25%',src:'9716 §6.1 bước 7; 9755',done:s=>s.bogc.run,auto:s=>s.startBOGC(),go:'Start BOGC-A'},
+  {id:'kb',t:'Theo dõi kickback HCV-30203 tự đóng và FI-30503 có dòng BOG. Chưa có BOG thì chưa mở FCV-30501, nếu mở sớm mức sẽ dâng lại',src:'917 PL7 (theo dõi trên DCS); 9716 §6.1 bảng nguyên nhân',done:s=>s.bogc.run&&s.hcv.pos<.01&&s.q.bog>1,auto:s=>{}},
+  {id:'fman',t:'Mở ngay FCV-30501 MAN khoảng 9–10% cho LNG vào, tỉ lệ BOG:LNG = 1:8',src:'9755; độ mở theo mô hình',done:s=>s.q.lng>25&&s.q.bog>1,auto:s=>{s.setMode('FCV-30501','MAN');s.setOp('FCV-30501',9.5)},tag:'FCV-30501'},
   {id:'casc',t:'FIC-30501 về CASCADE khi lưu lượng khớp FY-30501 (BOG:LNG = 1:8)',src:'9755; 9716 §6.3',done:s=>s.c['FCV-30501'].mode=='CAS',auto:s=>{if(s.q.bog>1)s.setMode('FCV-30501','CAS')},tag:'FCV-30501'},
   {id:'l50',t:'Tăng tải BOGC lên 50% rồi 75%, giữ LIA-30502 trong dải 80–86%',src:'9755; 926 §5.8.3.1',done:s=>s.bogc.load==75&&near(s.L502,79,88)&&s.q.bog>4.8,auto:s=>{s.hold??=s.t;if(s.t-s.hold>600&&s.bogc.load<75&&near(s.L502,79,89)){s.setLoad(s.bogc.load+25);s.hold=s.t}},go:'+25% tải'}]},
  {t:'Xác nhận ổn định 288 t/h', d:'', steps:[
@@ -576,12 +579,12 @@ function openFp(k){ sel=k; const E=$('fp'); E.hidden=false; let h='',t=k,d='';
   } else if(k=='SENDOUT'){ t='Lưu lượng sendout'; d='ESD 3-B không yêu cầu giảm sendout (9716 §6.1). Chỉ dùng khi buộc phải đổi lưu lượng, và phải báo ĐĐK trước.';
     h=hd()+`<dl><dt>FICA-50111 + 50211</dt><dd id="fpv"></dd></dl><div class="ln">${[288,233,230,191,171].map(x=>`<button data-a="so" data-v="${x}">${x}</button>`).join('')}</div><div class="ln"><span>t/phút</span><input type="number" id="frt" step="0.1" min="0.1" max="10" value="${S.c['FCV-50111'].rate.toFixed(2)}" aria-label="Tốc độ tăng giảm"><button data-a="rt2">Đặt</button></div><div class="ln"><button data-a="dk">${S.told.ddk?'Đã báo ĐĐK':'Báo ĐĐK'}</button></div>`;
   } else if(k=='BOGC'){ t='BOGC-0301A'; d='Tải 4 nấc 25%. Mỗi lần đổi 1 nấc. Áp đầu ra H 860, HH 900 kPaG (LS-0004).';
-    h=hd()+`<dl><dt>Trạng thái</dt><dd id="fpv"></dd><dt>HCV-30203 kickback</dt><dd id="fpo"></dd></dl><div class="ln"><button data-a="bs" class="p">Khởi động</button><button data-a="bt">Dừng</button></div><div class="ln">${[25,50,75,100].map(x=>`<button data-a="ld" data-v="${x}">${x}%</button>`).join('')}</div><div class="ln"><button data-a="hc" data-v="0">Đóng kickback</button><button data-a="hc" data-v="1">Mở kickback</button></div>`;
+    h=hd()+`<dl><dt>Trạng thái</dt><dd id="fpv"></dd><dt>HCV-30203 kickback</dt><dd id="fpo"></dd></dl><div class="ln"><button data-a="bs" class="p">Khởi động</button><button data-a="bt">Dừng</button></div><div class="ln">${[25,50,75,100].map(x=>`<button data-a="ld" data-v="${x}">${x}%</button>`).join('')}</div>`;
   } else if(k=='RIV'){ t='Bơm nước sông LPG'; d='Nối hỗ trợ khi sendout 230–288 t/h (917 §5).'; h=hd()+`<div class="ln"><button data-a="rv" data-v="1">Chạy</button><button data-a="rv" data-v="0">Dừng</button></div>`;
   } else if(/^[lh]p\d/.test(k)){ const l=k[0]=='l'; t=(l?'P-0401':'P-0402')+'ABC'[k[2]]; d=l?'Bơm thấp áp trong bồn.':'Dải 95–269 m³/h. Trip khi áp hút dưới 0,4 MPaG (LS-0004).';
     h=hd()+(l?'':`<dl><dt>Lưu lượng</dt><dd id="fpv"></dd></dl>`)+`<div class="ln"><button data-a="pm" data-v="1" class="p">Start</button><button data-a="pm" data-v="0">Stop</button></div>`+(S.esd3v?'<div class="ln"><button data-a="r3" class="d">Reset ESD 3-V</button></div>':'');
   } else if(k=='XV-30507'){ d='Trên đường LNG chính. Thuộc ESD 1, 2, 3-V, không thuộc ESD 3-B nên vẫn mở (P&ID 0305).'; h=hd();
-  } else if(k=='HCV-30203'){ d='Kickback máy nén BOG-A. Mở khi khởi động Normal (917 PL7). ESD 3-B tự mở van này.'; h=hd()+`<dl><dt>Vị trí</dt><dd id="fpo"></dd></dl><div class="ln"><button data-a="hc" data-v="1" class="p">Mở</button><button data-a="hc" data-v="0">Đóng</button></div>`;
+  } else if(k=='HCV-30203'){ d='Kickback máy nén BOG-A. DCS chỉ theo dõi vị trí, không đóng/mở được. Mở khi khởi động Normal (917 PL7), ESD 3-B tự mở van này.'; h=hd()+`<dl><dt>Vị trí</dt><dd id="fpo"></dd></dl>`;
   } else { d=(XVS[k]?XVS[k][0]:'')+'. ESD 3-B đóng van này.'; h=hd()+`<dl><dt>Vị trí</dt><dd id="fpo"></dd></dl><div class="ln"><button data-a="xv" data-v="1" class="p">Mở</button><button data-a="xv" data-v="0">Đóng</button></div>`; }
   E.innerHTML=h; fpLive(); }
 function fpLive(){ if(!sel)return; const v=$('fpv'),o=$('fpo'),c=S.c[sel];
@@ -593,7 +596,7 @@ $('fp').onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b)return; const a
   if(a=='x')return closeFp(); if(a=='nav')return openFp(v);
   act(()=>{ ({mode(){S.setMode(k,v)},op(){const n=num('fop');if(!isNaN(n)&&S.setOp(k,n))S.say(`${k} đặt độ mở ${f(n,1)}%`)},d(){if(S.setOp(k,S.c[k].op+ +v))S.say(`${k} đặt độ mở ${f(S.c[k].op,1)}%`)},sp(){const n=num('fsp');if(!isNaN(n)){S.setSp(k,n);S.say(`${k} SP = ${f(n,2)}`)}},rt(){const n=num('frt');if(n>0)S.c[k].rate=n},
     so(){if(!S.nhp)return S.no('Không còn bơm HP chạy.');S.target(+v);S.say(`Đặt sendout ${v} t/h, tốc độ ${f(S.c['FCV-50111'].rate,2)} t/phút`)},rt2(){const n=num('frt');if(n>0){S.c['FCV-50111'].rate=S.c['FCV-50211'].rate=n;S.say(`Tốc độ đổi lưu lượng ${f(n,2)} t/phút`)}},
-    dk(){S.tell('ddk')},bf(){S.tell('flare')},bs(){S.startBOGC()},bt(){S.tripBOGC('VHV dừng')},ld(){S.bogc.run?S.setLoad(+v):S.no('Máy nén đang dừng.')},hc(){S.hcv.cmd=+v;S.say(`${+v?'Mở':'Đóng'} HCV-30203`)},rv(){S.setRiver(+v)},pm(){S.pump(k.slice(0,2),+k[2],+v)},r3(){S.reset3V()},xv(){S.xvCmd(k,+v)}})[a](); });
+    dk(){S.tell('ddk')},bf(){S.tell('flare')},bs(){S.startBOGC()},bt(){S.tripBOGC('VHV dừng')},ld(){S.bogc.run?S.setLoad(+v):S.no('Máy nén đang dừng.')},rv(){S.setRiver(+v)},pm(){S.pump(k.slice(0,2),+k[2],+v)},r3(){S.reset3V()},xv(){S.xvCmd(k,+v)}})[a](); });
   openFp(k); };
 $('fp').oninput=e=>{if(e.target.id=='frg'){if(S.setOp(sel,+e.target.value))$('fop').value=e.target.value;else{toast(S.refuse);e.target.value=S.c[sel].op}}};
 $('fp').onkeydown=e=>{if(e.key=='Escape')closeFp();if(e.key=='Enter'&&e.target.type=='number')e.target.nextElementSibling?.click()};
