@@ -686,6 +686,12 @@ function frame(now){ const d=Math.min(.1,(now-lt)/1000); lt=now; acc+=d*speed; c
   paint(d); if(now-slow>300){slow=now;steps();trends();log();ce();fpLive()} requestAnimationFrame(frame); }
 src(); restart(); requestAnimationFrame(frame);
 }
+/* Đếm lượt mở trang như trang diễn tập: mỗi lần mở ghi một dòng, chỉ có giờ, không ghi gì về người xem.
+   Chỉ đếm trên GitHub Pages; địa chỉ kho lấy từ config.js chung của trang diễn tập. */
+(function demTruy(){ if(!location.hostname.endsWith('.github.io')||navigator.webdriver)return;
+  const s=document.createElement('script'); s.src='../config.js'; s.onload=()=>{ const url=window.DRILL_CONFIG?.khoKetQua; if(!url)return; const T='Truy cập ESD 3-B';
+    fetch(url,{method:'POST',body:JSON.stringify({loai:'nop',phieu:{id:'e3-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10).padEnd(8,'0'),ten:T,donvi:'',vitri:T,batdau:new Date().toISOString(),diem:0,xeploai:'',dungngay:0,solenh:0,sai:0,tb:0,tong:0,ct:[{n:T,ok:false,t:0,p:0,s:[]}]}})}).catch(()=>{}) };
+  document.head.append(s); })();
 </script>
 </body>
 </html>
